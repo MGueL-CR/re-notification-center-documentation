@@ -1,27 +1,305 @@
-<div class="markdown prose dark:prose-invert wrap-break-word w-full light markdown-new-styling">
-
-    <h2 data-start="392" data-end="427">
-        <span role="text">¿Qué es <code data-start="398" data-end="413">metadata.json</code> ?</span>
-    </h2>
-    <hr>
-    <p data-start="429" data-end="458">Es el archivo más importante. Es la "cédula de identidad" de la extensión es
-        decir, sin este archivo, GNOME ni siquiera reconoce la extensión.</p>
-    <p data-start="506" data-end="522">Le dice a GNOME:</p>
-    <ul data-start="524" data-end="642">
-        <li data-start="524" data-end="540">
-            <p data-start="526" data-end="540">cómo se llama;</p>
-        </li>
-        <li data-start="541" data-end="559">
-            <p data-start="543" data-end="559">cuál es su UUID;</p>
-        </li>
-        <li data-start="560" data-end="584">
-            <p data-start="562" data-end="584">qué versiones soporta;</p>
-        </li>
-        <li data-start="585" data-end="606">
-            <p data-start="587" data-end="606">cuál es la versión;</p>
-        </li>
-        <li data-start="607" data-end="642">
-            <p data-start="609" data-end="642">dónde encontrar su configuración.</p>
-        </li>
-    </ul>
-</div>
+<h2>¿Qué es <code class="inline-code">metadata.json</code>?</h2>
+<hr />
+<p>
+  Es el archivo más importante. Es la "cédula de identidad" de la extensión es decir, sin este archivo, GNOME ni
+  siquiera reconoce la extensión.
+</p>
+<p>Le dice a GNOME:</p>
+<ul>
+  <li>Cómo se llama;</li>
+  <li>Cuál es su UUID;</li>
+  <li>Qué versiones soporta;</li>
+  <li>Cuál es la versión;</li>
+  <li>Dónde encontrar su configuración.</li>
+</ul>
+<p>
+  El problema es que
+  <strong data-start="688" data-end="729">cada campo tiene una semántica propia</strong>, y algunos no hacen exactamente
+  lo que su nombre intuitivamente sugiere. <code data-start="803" data-end="812">version</code> es el ejemplo perfecto.
+  <code data-start="837" data-end="852">shell-version</code> es otro.
+</p>
+<p>Prodemos estudiar campo por campo qué significa, quién lo consume, quién lo modifica y qué consecuencias tiene.</p>
+<table>
+  <thead>
+    <tr>
+      <th>Campo</th>
+      <th>Pregunta que debemos responder</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>uuid</code></td>
+      <td>¿Cómo identifica GNOME la extensión?</td>
+    </tr>
+    <tr>
+      <td><code>name</code></td>
+      <td>¿Es solamente visual o tiene algún efecto?</td>
+    </tr>
+    <tr>
+      <td><code>description</code></td>
+      <td>¿Quién la utiliza?</td>
+    </tr>
+    <tr>
+      <td><code>shell-version</code></td>
+      <td>¿Qué significa realmente declarar una versión?</td>
+    </tr>
+    <tr>
+      <td><code>version</code></td>
+      <td>¿Quién controla este número?</td>
+    </tr>
+    <tr>
+      <td><code>version-name</code></td>
+      <td>¿Qué versión ve el usuario?</td>
+    </tr>
+    <tr>
+      <td><code>settings-schema</code></td>
+      <td>¿Cómo se relaciona con <code>schemas/</code>?</td>
+    </tr>
+    <tr>
+      <td><code>url</code></td>
+      <td>¿Para qué lo utiliza GNOME/EGO?</td>
+    </tr>
+    <tr>
+      <td>otros campos</td>
+      <td>¿Son opcionales, obligatorios, obsoletos o específicos de EGO?</td>
+    </tr>
+  </tbody>
+</table>
+<p>
+  Vamos a estudiar el <strong><code>metadata.json</code></strong> y lo analizamos <strong>campo por campo</strong>, pero
+  con una regla:
+</p>
+<blockquote>No modificamos absolutamente nada.</blockquote>
+<p>Para cada propiedad vamos a determinar:</p>
+<ul>
+  <li><strong>Qué significa.</strong><span></span></li>
+  <li><strong>Quién la utiliza</strong> — GNOME Shell, GNOME Extensions/EGO, herramientas de instalación, etc.</li>
+  <li><strong>Si es obligatoria u opcional.</strong></li>
+  <li><strong>Qué tipo de valor acepta.</strong></li>
+  <li><strong>Qué pasa si la quitamos o la cambiamos.</strong></li>
+  <li><strong>Si es responsabilidad nuestra o de GNOME/EGO.</strong></li>
+  <li><strong>Si tiene relación con otros archivos del proyecto.</strong></li>
+  <li>
+    <strong>Si debemos conservarla, modificarla o dejarla para una fase posterior.</strong>
+  </li>
+</ul>
+<p>Y al final tendremos algo que nos faltó desde el principio:</p>
+<blockquote>
+  “Mapa completo de
+  <code data-start="1402" data-end="1417">metadata.json</code> de RE: Notification Center”
+</blockquote>
+<p>Tenemos <strong data-start="300" data-end="318">10 propiedades</strong>:</p>
+<pre><samp>_generated
+comment
+description
+name
+settings-schema
+shell-version
+status
+url
+uuid
+version</samp></pre>
+<p>Y ya podemos separar algunas categorías:</p>
+<table>
+  <thead>
+    <tr>
+      <th>Campo</th>
+      <th>Primera clasificación</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>_generated</code></td>
+      <td>⚠️ Especial — generado automáticamente</td>
+    </tr>
+    <tr>
+      <td><code>comment</code></td>
+      <td>📝 Información/descripción</td>
+    </tr>
+    <tr>
+      <td><code>description</code></td>
+      <td>📝 Información para el usuario</td>
+    </tr>
+    <tr>
+      <td><code>name</code></td>
+      <td>📝 Identidad visible</td>
+    </tr>
+    <tr>
+      <td><code>settings-schema</code></td>
+      <td>⚙️ Configuración</td>
+    </tr>
+    <tr>
+      <td><code>shell-version</code></td>
+      <td>🧩 Compatibilidad</td>
+    </tr>
+    <tr>
+      <td><code>status</code></td>
+      <td>❓ Hay que investigar</td>
+    </tr>
+    <tr>
+      <td><code>url</code></td>
+      <td>🔗 Información del proyecto</td>
+    </tr>
+    <tr>
+      <td><code>uuid</code></td>
+      <td>🆔 Identidad técnica</td>
+    </tr>
+    <tr>
+      <td><code>version</code></td>
+      <td>🔢 Versión interna/publicación</td>
+    </tr>
+  </tbody>
+</table>
+<p>Y aquí aparece algo muy interesante:</p>
+<pre><code><span class="ͼz">"_generated"</span>: <span class="ͼz">"Generated by SweetTooth, do not edit"</span></code></pre>
+<p>Eso prácticamente nos está gritando:</p>
+<blockquote>
+  <strong data-start="1079" data-end="1134">“¡Muchachos, este campo no lo escribieron ustedes!”</strong>
+</blockquote>
+<p>
+  Y también tenemos: <span class="ͼz">"version"</span>: <span class="ͼy">24</span> que ahora sabemos que
+  <strong data-start="1208" data-end="1265">no debemos interpretar como “versión 24 del proyecto”</strong>. Mientras
+  que:
+</p>
+<p>
+  Pero hagámoslo como corresponde. Propongo que ahora estudiemos
+  <strong data-start="1465" data-end="1480">uno por uno</strong>, empezando por
+  <code data-start="1496" data-end="1508">_generated</code>. Y para cada uno mantendremos este formato:
+</p>
+<blockquote>
+  <strong data-start="1557" data-end="1567">Campo:</strong>
+  <code data-start="1568" data-end="1580">_generated</code><br data-start="1580" data-end="1583" />
+  <strong data-start="1585" data-end="1604">Valor original:</strong>
+  <code data-start="1605" data-end="1645">"Generated by SweetTooth, do not edit"</code
+  ><br data-start="1645" data-end="1648" />
+  <strong data-start="1650" data-end="1670">Quién lo genera:</strong> ...<br data-start="1674" data-end="1677" />
+  <strong data-start="1679" data-end="1700">Quién lo utiliza:</strong> ...<br data-start="1704" data-end="1707" />
+  <strong data-start="1709" data-end="1730">¿Es obligatorio?:</strong> ...<br data-start="1734" data-end="1737" />
+  <strong data-start="1739" data-end="1764">¿Se puede modificar?:</strong>
+  ...<br data-start="1768" data-end="1771" />
+  <strong data-start="1773" data-end="1804">¿Qué ocurre si desaparece?:</strong>
+  ...<br data-start="1808" data-end="1811" />
+  <strong data-start="1813" data-end="1862">¿Qué significa para RE: Notification Center?:</strong>
+  ...
+</blockquote>
+<p>
+  Así vamos construyendo nuestro verdadero mapa de
+  <code data-start="1917" data-end="1932">metadata.json</code>.
+</p>
+<p>
+  Hay una regla adicional que me parece importante: No vamos a asumir que un campo sirve para algo solamente porque su
+  nombre parece indicarlo. Y voy a hacer una pequeña corrección metodológica:
+  <strong data-start="98" data-end="177"
+    >sí voy a consultar documentación oficial para contrastar lo que encontremos</strong
+  >, pero no para saltarnos el análisis del archivo original. La idea es entender primero qué representa cada campo y
+  luego comprobarlo con GNOME/SweetTooth.
+</p>
+<h3><code class="inline-code">_generated</code></h3>
+<hr />
+<p>
+  Este es probablemente el mejor campo para empezar porque
+  <strong data-start="486" data-end="549"
+    >ya nos está diciendo quién intervino en ese <code data-start="532" data-end="547">metadata.json</code></strong
+  >.
+</p>
+<pre><code><span class="ͼz">"_generated"</span>: <span class="ͼz">"Generated by SweetTooth, do not edit"</span></code></pre>
+<h4>¿Qué es SweetTooth?</h4>
+<p>
+  <strong data-start="577" data-end="591">SweetTooth</strong> es el nombre histórico del sistema/infraestructura detrás
+  de GNOME Extensions, especialmente de <code data-start="688" data-end="710">extensions.gnome.org</code>.
+</p>
+<p>
+  El propio sitio de extensiones muestra este campo en metadatos publicados, por ejemplo:
+  <span class="ͼz">"_generated"</span>: <span class="ͼz">"Generated by SweetTooth, do not edit"</span> en extensiones
+  revisadas por GNOME.
+</p>
+<p>Por tanto, en nuestro archivo original de Selenium-H:</p>
+<pre><samp>metadata.json
+        ↓
+publicado/procesado por SweetTooth
+        ↓
+metadata generado/modificado para la distribución</samp></pre>
+<h4>¿Significa que Selenium-H no escribió ese archivo?</h4>
+<p>No necesariamente y esto es importante, No debemos interpretar:</p>
+<blockquote>
+  <code data-start="1258" data-end="1270">_generated</code> → “SweetTooth escribió absolutamente todo el archivo”.
+</blockquote>
+<p>Más bien:</p>
+<blockquote>
+  “Esta copia de <code data-start="1357" data-end="1372">metadata.json</code> es una representación generada/procesada
+  por SweetTooth; este campo no está destinado a ser editado manualmente.”
+</blockquote>
+<p>
+  De hecho, la documentación histórica de GNOME presenta
+  <code data-start="1545" data-end="1560">metadata.json</code> como parte esencial de la extensión y muestra que
+  contiene información básica como UUID, nombre, descripción, versión, compatibilidad y URL.
+</p>
+<p>Así que probablemente el flujo era conceptualmente algo parecido a:</p>
+<pre><samp>Selenium-H
+   │
+   │ sube extensión
+   ▼
+SweetTooth / extensions.gnome.org
+   │
+   │ procesa/publica
+   ▼
+metadata.json distribuido</samp></pre>
+<p>
+  Y esa copia publicada lleva la marca: <span class="ͼz">"_generated"</span>:
+  <span class="ͼz">"Generated by SweetTooth, do not edit"</span>
+</p>
+<h4>
+  ¿GNOME Shell necesita
+  <code data-start="2090" data-end="2102">_generated</code>?
+</h4>
+<p>Aquí viene la parte importante:</p>
+<blockquote>No debemos confundir este campo con un campo funcional obligatorio de GNOME Shell.</blockquote>
+<p>
+  El archivo <code data-start="2237" data-end="2252">metadata.json</code> sí es fundamental: GNOME lo utiliza para
+  conocer información básica de la extensión. La documentación histórica lo identifica como un archivo requerido. Pero
+  <code data-start="2450" data-end="2462">_generated</code> es diferente, es un
+  <strong data-start="2484" data-end="2531">metadato especial del ecosistema SweetTooth</strong>, no algo que nuestra
+  extensión necesite para funcionar como:
+</p>
+<pre><samp>uuid
+name
+shell-version</samp></pre>
+<p>
+  Por eso el mensaje es literalmente:
+  <var class="inline-code">Generated by SweetTooth, do not edit</var>. No dice:
+  <var class="inline-code">Required by GNOME Shell</var>.
+</p>
+<h4>
+  ¿Y qué debemos hacer nosotros con
+  <code data-start="2811" data-end="2823">_generated</code>?
+</h4>
+<p>
+  Aquí tenemos que separar
+  <strong data-start="2851" data-end="2874">fuente del proyecto</strong> de
+  <strong data-start="2878" data-end="2906">paquete publicado en EGO</strong>. Nuestro proyecto independiente:
+  <var class="inline-code">RE: Notification Center</var> no tiene por qué pretender reproducir exactamente la forma en
+  que SweetTooth genera sus metadatos.
+</p>
+<p>Por eso, para nuestra futura versión del proyecto, yo anotaría:</p>
+<blockquote>
+  🟡 <strong data-start="3149" data-end="3163">Pendiente:</strong> determinar si
+  <code data-start="3178" data-end="3190">_generated</code> debe conservarse en el
+  <code data-start="3214" data-end="3229">metadata.json</code> fuente de RE: Notification Center o si solamente
+  pertenece al metadata generado por la plataforma.
+</blockquote>
+<h3>comment</h3>
+<hr />
+<p>
+  Este sí me parece
+  <strong data-start="5421" data-end="5440">muy interesante</strong>, porque no aparece en el ejemplo clásico de
+  <code data-start="5485" data-end="5500">metadata.json</code> de la documentación histórica de GNOME, pero Selenium-H
+  lo tenía:
+</p>
+<pre><code><span class="ͼz">"comment"</span>: <span class="ͼz">"Detach notification center to top panel and customizations."</span></code></pre>
+<p>
+  Así que aquí toca investigar
+  <strong data-start="5683" data-end="5738"
+    >qué significa <code data-start="5708" data-end="5717">comment</code> y quién lo consume</strong
+  >
+  antes de decidir si tiene algún propósito real o simplemente quedó de alguna herramienta/proceso de publicación.
+</p>
