@@ -21,6 +21,11 @@ p > span {
 	border-radius: 4px;
 }
 
+details summary {
+	font-size: 1.1em;
+	font-weight: 400;
+}
+
 .row {
 	flex-wrap: wrap;
 }
@@ -604,13 +609,11 @@ article:has(.error-404-page) {
 
 .ͼf,
 .ͼo {
-	/* color: #1f4e94; */
-	color: var(--clink);
-	filter: brightness(33%);
+	color: light-dark(#1f4e94, #63a8f8);
 }
 
 .ͼg {
-	color: #ab4f7a;
+	color: light-dark(#ab4f7a, #f8a6c8);
 	padding: 0 3px;
 	font-weight: bold;
 }
@@ -621,11 +624,11 @@ article:has(.error-404-page) {
 }
 
 .ͼk {
-	color: #3a843f;
+	color: light-dark(#3a843f, #83d197);
 }
 
 .ͼl {
-	color: #ac4f23;
+	color: light-dark(#ac4f23, #f1a275);
 }
 
 .ͼm {
@@ -634,23 +637,23 @@ article:has(.error-404-page) {
 }
 
 .ͼn {
-	color: #b8802b;
+	color: light-dark(#b8802b, #f9dc78);
 }
 
 .ͼt {
-	color: #8d8d8d;
+	color: light-dark(#4f4f4f, #b9b9b9);
 }
 
 .ͼv {
-	color: #f8a6c8;
-}
-
-.ͼz {
-	color: #83d197;
+	color: light-dark(#ab4f7a, #f8a6c8);
 }
 
 .ͼy {
-	color: #f1a275;
+	color: light-dark(#ac4f23, #f1a275);
+}
+
+.ͼz {
+	color: light-dark(#3a843f, #83d197);
 }
 
 .cm-line {
@@ -659,17 +662,49 @@ article:has(.error-404-page) {
 }
 
 .ͼ10 {
-	color: #f1a275;
+	color: light-dark(#ac4f23, #f1a275);
 }
 
 .ͼ11 {
-	color: #b897f4;
+	color: light-dark(#643cae, #b897f4);
 }
 
 .ͼ12 {
-	color: #f9dc78;
+	color: light-dark(#b8802b, #f9dc78);
 }
 
 .ͼ13 {
-	color: #63a8f8;
+	color: light-dark(#1f4e94, #63a8f8);
+}
+
+.text-codex-syntax-attribute {
+	color: light-dark(#b8802b, #f9dc78);
+}
+
+.text-codex-syntax-variable {
+	color: light-dark(#643cae, #b897f4);
+}
+
+.text-codex-syntax-keyword {
+	color: light-dark(#ab4f7a, #f8a6c8);
+}
+
+.text-codex-syntax-string {
+	color: light-dark(#3a843f, #83d197);
+}
+
+.text-codex-syntax-literal {
+	color: light-dark(#ac4f23, #f1a275);
+}
+
+.text-codex-syntax-comment {
+	color: light-dark(#4f4f4f, #b9b9b9);
+}
+
+.text-codex-syntax-name {
+	color: light-dark(#1f4e94, #63a8f8);
+}
+
+.text-codex-syntax-error {
+	color: light-dark(#ba2623, #ff8583);
 }

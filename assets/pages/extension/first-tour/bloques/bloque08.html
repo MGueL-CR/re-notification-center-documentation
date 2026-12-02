@@ -1,13 +1,77 @@
 <h2>Preferencias visuales</h2>
 <hr>
-<pre><samp><span class="hljs-title class_">Main</span>.<span class="hljs-property">panel</span>.<span class="hljs-property">statusArea</span>.<span class="hljs-property">dateMenu</span>.<span class="hljs-property">_date</span>.<span class="hljs-property">visible</span> = !<span class="hljs-variable language_">this</span>.<span class="hljs-property">prefs</span>.<span class="hljs-title function_">get_boolean</span>(<span class="hljs-string">"hide-date-section"</span>);
-
-  <span class="hljs-keyword">if</span>(<span class="hljs-variable language_">this</span>.<span class="hljs-property">prefs</span>.<span class="hljs-title function_">get_boolean</span>(<span class="hljs-string">"hide-weather-section"</span>)) {
-    <span class="hljs-variable language_">this</span>.<span class="hljs-property">originalEventsSectionParent</span>.<span class="hljs-title function_">remove_actor</span>(<span class="hljs-title class_">Main</span>.<span class="hljs-property">panel</span>.<span class="hljs-property">statusArea</span>.<span class="hljs-property">dateMenu</span>.<span class="hljs-property">_weatherItem</span>);
-  }
-  
-  <span class="hljs-keyword">if</span>(<span class="hljs-variable language_">this</span>.<span class="hljs-property">prefs</span>.<span class="hljs-title function_">get_boolean</span>(<span class="hljs-string">"hide-clock-section"</span>)) {
-    <span class="hljs-variable language_">this</span>.<span class="hljs-property">originalEventsSectionParent</span>.<span class="hljs-title function_">remove_actor</span>(<span class="hljs-title class_">Main</span>.<span class="hljs-property">panel</span>.<span class="hljs-property">statusArea</span>.<span class="hljs-property">dateMenu</span>.<span class="hljs-property">_clocksItem</span>);
-  }</samp></pre>
-<p>Material incompleto, la documentacion no es la correcta al comparar lo entragado por ChatGPT y el codigo real.</p>
-<p>Se reconstruira este apartado en el segundo recorrido.</p>
+<p>Este último bloque va a ser uno de los más fáciles de entender. Ya tenemos el contexto de casi toda la extensión y
+  con esto cerramos <code>startNotificationCenter()</code>.</p>
+<h3>Mostrar u ocultar la fecha</h3>
+<hr>
+<pre><code><span class="text-codex-syntax-variable">Main</span><span>.</span><span class="text-codex-syntax-attribute">panel</span><span>.</span><span class="text-codex-syntax-attribute">statusArea</span><span>.</span><span class="text-codex-syntax-attribute">dateMenu</span><span>.</span><span class="text-codex-syntax-attribute">_date</span><span>.</span><span class="text-codex-syntax-attribute">visible </span><span class="text-codex-syntax-keyword">=</span><span>
+</span><span class="text-codex-syntax-keyword">    !</span><span class="text-codex-syntax-variable">this</span><span>.</span><span class="text-codex-syntax-attribute">prefs</span><span>.</span><span class="text-codex-syntax-variable">get_boolean</span><span>(</span><span class="text-codex-syntax-string">"hide-date-section"</span><span>);</span></code></pre>
+<ul>
+  <li><code>Main.panel.statusArea.dateMenu._date</code> hace referencia al componente de fecha dentro del menú del reloj
+    del panel de GNOME.</li>
+  <li><code>this.prefs.get_boolean("hide-date-section")</code> consulta la preferencia que indica si queremos ocultar
+    esa sección.</li>
+  <li>El operador <code>!</code> invierte el valor booleano.</li>
+</ul>
+<p>Por tanto, si <code>hide-date-section</code> es <code>true</code>, <code>_date.visible</code> pasa a
+  <code>false</code>; si es <code>false</code>, la fecha queda visible.
+</p>
+<p>Aquí no se elimina el componente: simplemente se cambia su visibilidad.</p>
+<h3>Ocultar la sección del clima</h3>
+<hr>
+<p>Si la preferencia <code>hide-weather-section</code> está activada, se ejecuta <code>remove_actor()</code> sobre
+  <code>_weatherItem</code>.
+</p>
+<pre><code><span class="text-codex-syntax-keyword">if </span><span>(</span><span class="text-codex-syntax-variable">this</span><span>.</span><span class="text-codex-syntax-attribute">prefs</span><span>.</span><span class="text-codex-syntax-variable">get_boolean</span><span>(</span><span class="text-codex-syntax-string">"hide-weather-section"</span><span>)) {
+    </span><span class="text-codex-syntax-variable">this</span><span>.</span><span class="text-codex-syntax-attribute">originalEventsSectionParent</span><span>.</span><span class="text-codex-syntax-variable">remove_actor</span><span>(
+        </span><span class="text-codex-syntax-variable">Main</span><span>.</span><span class="text-codex-syntax-attribute">panel</span><span>.</span><span class="text-codex-syntax-attribute">statusArea</span><span>.</span><span class="text-codex-syntax-attribute">dateMenu</span><span>.</span><span class="text-codex-syntax-attribute">_weatherItem</span><span>
+</span><span class="text-codex-syntax-attribute">    </span><span>);
+}</span></code></pre>
+<p><code>_weatherItem</code> es la sección del clima que aparece en el menú del reloj. El método
+  <code>remove_actor()</code> la retira de su contenedor, que en este código está referenciado por
+  <code>this.originalEventsSectionParent</code>.
+</p>
+<blockquote>La diferencia con la fecha es importante: aquí no se cambia <code>visible</code>; se retira el componente de
+  su contenedor. Eso no equivale a destruirlo.</blockquote>
+<h3>Ocultar la sección de relojes</h3>
+<hr>
+<p>Si <code>hide-clock-section</code> está activada, el componente se retira de su contenedor. Si está desactivada, este
+  bloque no hace nada.</p>
+<pre><code><span class="text-codex-syntax-keyword">if </span><span>(</span><span class="text-codex-syntax-variable">this</span><span>.</span><span class="text-codex-syntax-attribute">prefs</span><span>.</span><span class="text-codex-syntax-variable">get_boolean</span><span>(</span><span class="text-codex-syntax-string">"hide-clock-section"</span><span>)) {
+    </span><span class="text-codex-syntax-variable">this</span><span>.</span><span class="text-codex-syntax-attribute">originalEventsSectionParent</span><span>.</span><span class="text-codex-syntax-variable">remove_actor</span><span>(
+        </span><span class="text-codex-syntax-variable">Main</span><span>.</span><span class="text-codex-syntax-attribute">panel</span><span>.</span><span class="text-codex-syntax-attribute">statusArea</span><span>.</span><span class="text-codex-syntax-attribute">dateMenu</span><span>.</span><span class="text-codex-syntax-attribute">_clocksItem</span><span>
+</span><span class="text-codex-syntax-attribute">    </span><span>);
+}</span></code></pre>
+<p>La estructura es prácticamente idéntica a la anterior, pero trabaja con <code>_clocksItem</code>, que corresponde a
+  la sección de relojes mundiales.</p>
+<h3>¿Qué nos deja este último fragmento?</h3>
+<hr>
+<table>
+  <thead>
+    <tr>
+      <th>Sección</th>
+      <th>Componente</th>
+      <th>Acción</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Fecha</td>
+      <td><code>_date</code></td>
+      <td>Cambia <code>visible</code></td>
+    </tr>
+    <tr>
+      <td>Clima</td>
+      <td><code>_weatherItem</code></td>
+      <td>Retira el componente del contenedor</td>
+    </tr>
+    <tr>
+      <td>Relojes</td>
+      <td><code>_clocksItem</code></td>
+      <td>Retira el componente del contenedor</td>
+    </tr>
+  </tbody>
+</table>
+<p>Hay un detalle que conviene guardar para cuando estudiemos la desactivación de la extensión: estos bloques modifican
+  componentes que pertenecen al menú original de GNOME Shell. Para que la extensión se comporte correctamente al
+  desactivarse, tendremos que comprobar cómo restaura los cambios que ha realizado.</p>

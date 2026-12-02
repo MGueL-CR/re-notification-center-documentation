@@ -1,97 +1,145 @@
 <!doctype html>
 <html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Documentación de Re: Notification Center</title>
+    <link
+      rel="shortcut icon"
+      href="/assets/images/favicon.ico"
+      type="image/x-icon"
+    />
+    <link rel="stylesheet" href="/assets/css/hljs-style.css" />
+    <link rel="stylesheet" href="/assets/css/tabbox.css" />
+    <link rel="stylesheet" href="/assets/css/classless.css" />
+    <link rel="stylesheet" href="/assets/css/styles.css" />
+  </head>
 
-<head>
-	<meta charset="UTF-8" />
-	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-	<title>Documentación de Re: Notification Center</title>
-	<link rel="shortcut icon" href="/assets/images/favicon.ico" type="image/x-icon">
-	<link rel="stylesheet" href="/assets/css/hljs-style.css" />
-	<link rel="stylesheet" href="/assets/css/tabbox.css" />
-	<link rel="stylesheet" href="/assets/css/classless.css" />
-	<link rel="stylesheet" href="/assets/css/styles.css" />
-</head>
-
-<body>
-	<header id="headerPage" class="px-1">
-		<nav id="menuTop" class="menu-top">
-			<ul>
-				<li class="logo-web">Notification Center</li>
-				<li class="menu-item" data-name="intro-main">Inicio </li>
-				<li class="menu-item" data-section="extension" data-name="sections/extension-folder">Extension <a
-						href="#">&#8964;</a>
-					<ul>
-						<li class="submenu-item" data-name="ext-folder/metadata">metadata.json</li>
-						<li class="submenu-item" data-name="ext-folder/extension">extension.js</li>
-						<li class="submenu-item" data-name="ext-folder/stylesheet">stylesheet.css</li>
-						<li class="submenu-item" data-name="ext-folder/preferences">prefs.js</li>
-					</ul>
-				</li>
-				<li class="menu-item" data-section="schemas" data-name="sections/schemas-folder">Schemas <a
-						href="#">&#8964;</a>
-					<ul>
-						<li class="submenu-item" data-name="schemas/info">Información</li>
-						<li class="submenu-item" data-name="schemas/enums">Enumeraciones</li>
-						<li class="submenu-item" data-name="schemas/keys">Keys</li>
-					</ul>
-				</li>
-				<li class="menu-item" data-section="locale" data-name="sections/locale-folder">Locale <a
-						href="#">&#8964;</a>
-					<ul>
-						<li class="submenu-item" data-name="locale/info">Información</li>
-						<li class="submenu-item" data-name="locale/file-pot">Archivo .POT</li>
-						<li class="submenu-item" data-name="locale/file-po">Archivo .PO</li>
-						<li class="submenu-item" data-name="locale/file-mo">Archivo .MO</li>
-					</ul>
-				</li>
-				<li class="menu-item" data-section="extras" data-name="sections/extras-folder">Otros <a
-						href="#">&#8964;</a>
-					<ul>
-						<li class="submenu-item" data-name="extras/install">INSTALL</li>
-						<hr>
-						<li class="submenu-item" data-name="extras/readme">README </li>
-						<li class="submenu-item" data-name="extras/license">LICENSE </li>
-						<hr>
-						<li class="submenu-item" data-name="extras/images-folder">IMAGES/</li>
-					</ul>
-				</li>
-				<li class="menu-item float-right" data-name="extension/second-tour/langclass">Ver pagina...</li>
-				<li class="menu-item float-right" data-name="intro-main">Anotaciones <a href="#">&#8964;</a>
-					<ul>
-						<li class="submenu-item" data-name="annotations/translate">Las Traduciones</li>
-						<hr>
-						<li class="submenu-item" data-name="annotations/filestypemo">Archivos .MO</li>
-						<hr>
-						<li class="submenu-item" data-name="annotations/magicNums">Números Mágicos</li>
-						<hr>
-						<li class="submenu-item" data-name="annotations/animateBanner">Animar Banner</li>
-						<hr>
-						<li class="submenu-item" data-name="annotations/classNamePrefs">Eliminar Sufijos</li>
-						<hr>
-						<li class="submenu-item" data-name="annotations/theoryPrefCombo">Teoría en prefCombo()</li>
-					</ul>
-				</li>
-			</ul>
-		</nav>
-	</header>
-	<main id="mainContent" class="main-content px-1 fade-in">
-	</main>
-	<footer class="hint mt-1" style="overflow: unset">
-		<hr />
-		<div class="row px-1">
-			<div class="col">
-				<span>versión: 1.0 </span>
-			</div>
-			<div class="col" style="text-align: center">
-				Estado: En Edición
-			</div>
-			<div class="col">
-				<span>Github</span>
-				<span class="float-right">MGueL-CR</span>
-			</div>
-		</div>
-	</footer>
-	<script src="/assets/scripts/main.js"></script>
-</body>
-
+  <body>
+    <header id="headerPage" class="px-1">
+      <nav id="menuTop" class="menu-top">
+        <ul>
+          <li class="logo-web">Notification Center</li>
+          <li class="menu-item" data-name="intro-main">Inicio</li>
+          <li
+            class="menu-item"
+            data-section="extension"
+            data-name="sections/extension-folder"
+          >
+            Extension <a href="#">&#8964;</a>
+            <ul>
+              <li class="submenu-item" data-name="ext-folder/metadata">
+                metadata.json
+              </li>
+              <li class="submenu-item" data-name="ext-folder/extension">
+                extension.js
+              </li>
+              <li class="submenu-item" data-name="ext-folder/stylesheet">
+                stylesheet.css
+              </li>
+              <li class="submenu-item" data-name="ext-folder/preferences">
+                prefs.js
+              </li>
+            </ul>
+          </li>
+          <li
+            class="menu-item"
+            data-section="schemas"
+            data-name="sections/schemas-folder"
+          >
+            Schemas <a href="#">&#8964;</a>
+            <ul>
+              <li class="submenu-item" data-name="schemas/info">Información</li>
+              <li class="submenu-item" data-name="schemas/enums">
+                Enumeraciones
+              </li>
+              <li class="submenu-item" data-name="schemas/keys">Keys</li>
+            </ul>
+          </li>
+          <li
+            class="menu-item"
+            data-section="locale"
+            data-name="sections/locale-folder"
+          >
+            Locale <a href="#">&#8964;</a>
+            <ul>
+              <li class="submenu-item" data-name="locale/info">Información</li>
+              <li class="submenu-item" data-name="locale/file-pot">
+                Archivo .POT
+              </li>
+              <li class="submenu-item" data-name="locale/file-po">
+                Archivo .PO
+              </li>
+              <li class="submenu-item" data-name="locale/file-mo">
+                Archivo .MO
+              </li>
+            </ul>
+          </li>
+          <li
+            class="menu-item"
+            data-section="extras"
+            data-name="sections/extras-folder"
+          >
+            Otros <a href="#">&#8964;</a>
+            <ul>
+              <li class="submenu-item" data-name="extras/install">INSTALL</li>
+              <hr />
+              <li class="submenu-item" data-name="extras/readme">README</li>
+              <li class="submenu-item" data-name="extras/license">LICENSE</li>
+              <hr />
+              <li class="submenu-item" data-name="extras/images-folder">
+                IMAGES/
+              </li>
+            </ul>
+          </li>
+          <li class="menu-item float-right" data-name="ext-folder/metadata">
+            Ver pagina...
+          </li>
+          <li class="menu-item float-right" data-name="intro-main">
+            Anotaciones <a href="#">&#8964;</a>
+            <ul>
+              <li class="submenu-item" data-name="annotations/translate">
+                Las Traduciones
+              </li>
+              <hr />
+              <li class="submenu-item" data-name="annotations/filestypemo">
+                Archivos .MO
+              </li>
+              <hr />
+              <li class="submenu-item" data-name="annotations/magicNums">
+                Números Mágicos
+              </li>
+              <hr />
+              <li class="submenu-item" data-name="annotations/animateBanner">
+                Animar Banner
+              </li>
+              <hr />
+              <li class="submenu-item" data-name="annotations/classNamePrefs">
+                Eliminar Sufijos
+              </li>
+              <hr />
+              <li class="submenu-item" data-name="annotations/theoryPrefCombo">
+                Teoría en prefCombo()
+              </li>
+            </ul>
+          </li>
+        </ul>
+      </nav>
+    </header>
+    <main id="mainContent" class="main-content px-1 fade-in"></main>
+    <footer class="hint mt-1" style="overflow: unset">
+      <hr />
+      <div class="row px-1">
+        <div class="col">
+          <span>versión: 1.0 </span>
+        </div>
+        <div class="col" style="text-align: center">Estado: En Edición</div>
+        <div class="col">
+          <span>Github</span>
+          <span class="float-right">MGueL-CR</span>
+        </div>
+      </div>
+    </footer>
+    <script src="/assets/scripts/main.js"></script>
+  </body>
 </html>
