@@ -287,7 +287,7 @@ shell-version</samp></pre>
   <code data-start="3214" data-end="3229">metadata.json</code> fuente de RE: Notification Center o si solamente
   pertenece al metadata generado por la plataforma.
 </blockquote>
-<h3>comment</h3>
+<h3><code>comment</code></h3>
 <hr />
 <p>
   Este sí me parece
@@ -303,3 +303,318 @@ shell-version</samp></pre>
   >
   antes de decidir si tiene algún propósito real o simplemente quedó de alguna herramienta/proceso de publicación.
 </p>
+<h4>¿Qué parece ser?</h4>
+<blockquote>"Detach notification center to top panel and customizations."</blockquote>
+<p>El contenido describe básicamente <strong>qué hace la extensión</strong>:</p>
+<blockquote>“Separar el centro de notificaciones hacia el panel superior y personalizaciones.”</blockquote>
+<p>
+  Pero tenemos una pista muy importante:
+  <strong>esa información ya está contenida en <code dir="ltr">description</code>. </strong>Por lo tanto,
+  <code dir="ltr">comment</code> no parece estar aportando información esencial para GNOME Shell.
+</p>
+<p>Y eso nos deja varias posibilidades:</p>
+<ol>
+  <li>Un campo utilizado por alguna herramienta del ecosistema de GNOME.</li>
+  <li>Un campo histórico que SweetTooth aceptaba.</li>
+  <li>Un campo utilizado internamente durante alguna etapa de publicación.</li>
+  <li>Simplemente un metadato adicional que el autor dejó allí.</li>
+</ol>
+<p>
+  Lo que sí podemos concluir por ahora comment no parece ser equivalente a description ni un identificador funcional de
+  la extensión. Y, sobre todo:
+</p>
+<blockquote>
+  <strong
+    >No debemos copiarlo automáticamente a RE: Notification Center simplemente porque estaba en el metadata
+    original.</strong
+  >
+</blockquote>
+<p>Y aquí hay una diferencia interesante con <code dir="ltr">_generated</code>:</p>
+<ul>
+  <li><code>_generated</code> <strong>sabemos quién lo puso</strong> porque el propio valor lo dice.</li>
+  <li><code>comment</code> <strong>no nos dice quién lo puso ni quién lo consume</strong>.</li>
+</ul>
+<p>Así que para <code dir="ltr">comment</code> debemos investigar un poco más antes de clasificarlo definitivamente.</p>
+<h3><code dir="ltr">description</code></h3>
+<hr />
+<pre><samp>"description": "Detach notification center to top panel and customizations.Please reset the extension after updating.\nThe Extension will stop when upgraded to an incompatible version.\nIn that case an Update tab is created to easily reset the extension.\nA Reset button is also always present in Preferences option in the Top Right Application menu of the extension preferences window."</samp></pre>
+<p>
+  Ahora sí llegamos a uno de los campos importantes y aquí tenemos <strong>mucho material para estudiar</strong>, porque
+  no es simplemente una descripción.
+</p>
+<p>Selenium-H metió dentro de <code dir="ltr">description</code>:</p>
+<ul>
+  <li>qué hace la extensión;</li>
+  <li>instrucciones después de actualizar;</li>
+  <li>comportamiento cuando cambia la compatibilidad;</li>
+  <li>existencia de una pestaña <code>Update</code>;</li>
+  <li>existencia del botón <code>Reset</code>.</li>
+</ul>
+<p>O sea que este campo ya nos va a permitir descubrir otra cosa importante:</p>
+<blockquote>
+  <strong
+    ><code dir="ltr">description</code> es información destinada principalmente al usuario, pero también forma parte de
+    los metadatos que EGO muestra y utiliza para presentar la extensión.</strong
+  >
+</blockquote>
+<p>
+  Y además tendremos que distinguir entre <strong>qué significa el campo <code dir="ltr">description</code></strong> y
+  <strong>qué significa el texto concreto que Selenium-H decidió poner dentro de él</strong>.
+</p>
+<p>De <code dir="ltr">description</code> ya entendimos lo importante para nuestro propósito:</p>
+<ol>
+  <li>Es un <strong>campo oficial de metadatos</strong>.</li>
+  <li>Su contenido está destinado a describir la extensión al usuario.</li>
+  <li>Selenium-H aprovechó el campo para incluir también instrucciones y advertencias.</li>
+  <li>
+    Eso no significa que <strong>esas instrucciones sean parte del significado del campo</strong>; son simplemente
+    contenido que el autor decidió poner ahí.
+  </li>
+  <li>
+    Nuestra idea de separar descripción e instrucciones es buena, pero
+    <strong>la decisión de dónde ponerlas la tomaremos después de entender <code>comment</code></strong
+    >.
+  </li>
+</ol>
+<p>
+  Así que no necesitamos diseccionar cada frase de esa descripción original. Lo importante es distinguir
+  <strong>qué hace el campo</strong> de <strong>qué decidió escribir Selenium-H dentro de él</strong>.
+</p>
+<h3><code dir="ltr">name</code></h3>
+<hr />
+<p>Este es bastante más sencillo. Tenemos:</p>
+<blockquote>"name": "Notification Center"</blockquote>
+<h4>¿Qué representa?</h4>
+<p>
+  Es el <strong>nombre legible de la extensión</strong>. Es decir, es el nombre que identifica a la extensión desde el
+  punto de vista del usuario.
+</p>
+<p>
+  Hay que distinguirlo de: <code class="inline-code">uuid</code> que identifica técnicamente la extensión. Por ejemplo:
+</p>
+<pre><samp>name → Notification Center
+uuid → notification-center@Selenium-H</samp></pre>
+<p>El usuario ve y reconoce principalmente:</p>
+<blockquote><strong>Notification Center</strong></blockquote>
+<p>Mientras que GNOME utiliza el UUID para identificar inequívocamente cuál extensión es.</p>
+<h4>¿Es obligatorio?</h4>
+<p>
+  Sí, <code dir="ltr">name</code> forma parte de los metadatos básicos de una extensión y es un campo que debemos
+  proporcionar.
+</p>
+<h4>¿Podemos cambiarlo?</h4>
+<p><b>Sí</b><strong>. </strong>Y aquí precisamente hicimos nuestro cambio:</p>
+<pre><samp>Notification Center
+        ↓
+RE: Notification Center</samp></pre>
+<p>Eso es un cambio de <strong>identidad visible</strong>, no solamente cosmético.</p>
+<h4>¿Cambiar <code dir="ltr">name</code> cambia la identidad técnica?</h4>
+<p><strong>No. </strong>Esto es muy importante: <kbd class="inline-code">name ≠ uuid</kbd></p>
+<p>Podríamos tener:</p>
+<pre><samp>"name": "Mi Super Centro",
+"uuid": "notification-center@Selenium-H"</samp></pre>
+<p>
+  Y seguiríamos hablando técnicamente de la misma extensión identificada por ese UUID. En nuestro proyecto decidimos
+  cambiar ambos porque estamos creando una continuación independiente:
+</p>
+<pre><samp>name:
+Notification Center
+        ↓
+RE: Notification Center
+
+uuid:
+notification-center@Selenium-H
+        ↓
+re-notification-center@mguel-cr</samp></pre>
+<p>
+  Y aquí tenemos otro pequeño descubrimiento interesante:
+  <strong><code dir="ltr">name</code> sí es nuestro campo. </strong>A diferencia de <code dir="ltr">_generated</code> y
+  <code dir="ltr">version</code>, aquí no estamos pisando territorio de GNOME/EGO. Podemos decidir cómo queremos llamar
+  nuestro proyecto.
+</p>
+<h3><code dir="ltr">settings-schema</code></h3>
+<hr />
+<p>
+  Este sí merece la lupa porque
+  <strong
+    ><code dir="ltr">settings-schema</code> es uno de los campos que conecta <code dir="ltr">metadata.json</code> con
+    todo el sistema de configuración de la extensión, </strong
+  >ya vimos que cambiarlo implicó tocar <code dir="ltr">metadata.json</code>, <code dir="ltr">extension.js</code>,
+  <code dir="ltr">prefsGtk3.js</code>, <code dir="ltr">prefsGtk4.js</code> y el archivo de schema.
+</p>
+<p>Tenemos originalmente:</p>
+<pre><code><span class="text-codex-syntax-string">"settings-schema"</span><span>: </span><span class="text-codex-syntax-string">"org.gnome.shell.extensions.notification-center"</span></code></pre>
+<h4>¿Qué representa?</h4>
+<p>
+  Representa el <strong>ID del esquema GSettings que utiliza la extensión</strong>. En otras palabras, le está diciendo
+  a GNOME:
+</p>
+<blockquote>“Las preferencias de esta extensión están definidas por este esquema de configuración.”</blockquote>
+<p>
+  La documentación actual de GJS confirma que <code dir="ltr">settings-schema</code> es precisamente el ID de
+  <code dir="ltr">Gio.Settings</code> que utilizan <code dir="ltr">Extension.getSettings()</code> y
+  <code dir="ltr">ExtensionPreferences.getSettings()</code>. Y hay una relación directa:
+</p>
+<pre><samp>metadata.json
+       │
+       │ settings-schema
+       ▼
+org.gnome.shell.extensions.notification-center
+       │
+       ▼
+schemas/
+org.gnome.shell.extensions.notification-center.gschema.xml
+       │
+       ▼
+GSettings
+       │
+       ▼
+settings de la extensión</samp></pre>
+<h4>¿Por qué el nombre tiene esa forma?</h4>
+<p>
+  Selenium-H utilizó:
+  <span>org.gnome.shell.extensions.notification-center</span>
+  GNOME recomienda precisamente que los schemas de extensiones utilicen el prefijo:
+  <span>org.gnome.shell.extensions</span>
+  y que el identificador sea único para la extensión. Por eso nuestro nuevo:
+  <span>org.gnome.shell.extensions.re-notification-center</span>
+  tiene sentido.<br />
+</p>
+<h4>Pero aquí viene lo importante</h4>
+<p>
+  <code dir="ltr">settings-schema</code> <strong>no es solamente información descriptiva</strong>. Es un dato que el
+  sistema puede utilizar directamente.
+</p>
+<p>
+  La documentación de GNOME muestra que, si <code dir="ltr">settings-schema</code> está definido en
+  <code dir="ltr">metadata.json</code>, podemos hacer: <span>this</span><span>.</span><span>getSettings</span
+  ><span>()</span> sin tener que escribir manualmente el ID del schema.<br />
+</p>
+<p>
+  En las versiones antiguas, <code dir="ltr">ExtensionUtils.getSettings()</code> también podía utilizar automáticamente
+  el valor de <code dir="ltr">settings-schema</code> cuando no se proporcionaba un schema explícitamente. Y eso explica
+  algo que vimos en nuestro código original.
+</p>
+<p>Tenías llamadas como:</p>
+<pre>
+ExtensionUtils.getSettings(
+    "org.gnome.shell.extensions.notification-center"
+)</pre
+>
+<p>
+  Por eso, cuando cambiamos el schema, <strong>no bastaba con modificar <code dir="ltr">metadata.json</code></strong
+  >.
+</p>
+<p>Había que mantener consistencia entre:</p>
+<pre><samp>metadata.json
+extension.js
+prefsGtk3.js
+prefsGtk4.js
+schemas/*.gschema.xml</samp></pre>
+<p>Y aquí aparece nuestro cambio de identidad.</p>
+<p>
+  Originalmente:
+  <span>org.gnome.shell.extensions.notification-center</span>
+</p>
+<p>
+  Nuestro proyecto ahora:
+  <span>org.gnome.shell.extensions.re-notification-center</span>
+</p>
+<p>
+  Y eso está relacionado con:
+  <span>re-notification-center@mguel-cr</span>
+</p>
+<p>Pero <strong>ojo con una distinción importante</strong>:</p>
+<div>
+  <div>
+    <h5>UUID</h5>
+    <p><span>re-notification-center@mguel-cr</span> identifica <strong>la extensión</strong>.</p>
+  </div>
+  <div>
+    <h5>Schema ID</h5>
+    <p>
+      <span>org.gnome.shell.extensions.re-notification-center</span> identifica
+      <strong>su esquema de configuración GSettings</strong>.
+    </p>
+  </div>
+</div>
+<p>Son dos identificadores diferentes, aunque normalmente los diseñamos de forma relacionada.</p>
+<h4>¿Y qué pasa con el archivo XML?</h4>
+<p>Aquí está la otra mitad de la relación. GNOME establece que, cuando una extensión utiliza un GSettings schema:</p>
+<ul>
+  <li>el schema debe utilizar el prefijo <code>org.gnome.shell.extensions</code>;</li>
+  <li>el path debe utilizar <code>/org/gnome/shell/extensions</code>;</li>
+  <li>el archivo XML debe estar dentro de <code>schemas/</code>;</li>
+  <li>y el nombre del archivo debe seguir el patrón <code>&lt;schema-id&gt;.gschema.xml</code>.</li>
+</ul>
+<p>Por eso originalmente teníamos:</p>
+<pre><samp>schemas/
+└── org.gnome.shell.extensions.notification-center.gschema.xml</samp></pre>
+<p>Y dentro:</p>
+<pre><code><span>&lt;</span><span class="text-codex-syntax-name">schema</span><span>
+</span><span class="text-codex-syntax-name">    </span><span class="text-codex-syntax-attribute">id</span><span>=</span><span class="text-codex-syntax-string">"org.gnome.shell.extensions.notification-center"</span><span>
+</span><span class="text-codex-syntax-string">    </span><span class="text-codex-syntax-attribute">path</span><span>=</span><span class="text-codex-syntax-string">"/org/gnome/shell/extensions/notification-center/"</span><span>&gt;</span></code></pre>
+<p>Nuestro cambio correcto fue entonces:</p>
+<pre><samp>schemas/
+└── org.gnome.shell.extensions.re-notification-center.gschema.xml</samp></pre>
+<p>Con:</p>
+<pre><code><span>&lt;</span><span class="text-codex-syntax-name">schema</span><span>
+</span><span class="text-codex-syntax-name">    </span><span class="text-codex-syntax-attribute">id</span><span>=</span><span class="text-codex-syntax-string">"org.gnome.shell.extensions.re-notification-center"</span><span>
+</span><span class="text-codex-syntax-string">    </span><span class="text-codex-syntax-attribute">path</span><span>=</span><span class="text-codex-syntax-string">"/org/gnome/shell/extensions/re-notification-center/"</span><span>&gt;</span></code></pre>
+<p>
+  Ahí ya podemos ver que <strong>no fue un simple cambio de nombre</strong>. Estamos cambiando la identidad de un
+  esquema que tiene tres piezas relacionadas:
+</p>
+<pre><samp>metadata.json
+       │
+       └── settings-schema
+               │
+               ▼
+       schema XML
+               │
+               ├── schema id
+               └── schema path</samp></pre>
+<p>Y nuestro código también puede referirse a ese ID.</p>
+<h4>¿Entonces hicimos bien en cambiarlo?</h4>
+<p>
+  <strong>Sí. </strong>En el contexto de convertir la extensión en un proyecto independiente, mantener:
+  <code class="inline-code">org.gnome.shell.extensions.re-notification-center</code> habría significado continuar
+  utilizando el espacio de configuración del proyecto original.
+</p>
+<p>
+  Nuestro:
+  <span
+    style="
+      background-color: rgb(30, 41, 59);
+      color: rgb(191, 219, 254);
+      font-family: &quot;JetBrains Mono&quot;, &quot;Courier New&quot;, monospace;
+      font-size: 1em;
+    "
+    >org.gnome.shell.extensions.re-notification-center</span
+  >
+  separa correctamente la configuración del fork.<br />
+</p>
+<p>
+  Eso es especialmente importante porque GSettings persiste los valores. Dos extensiones diferentes que compartieran
+  accidentalmente el mismo schema podrían terminar utilizando el mismo espacio de configuración.
+</p>
+<h5>Un detalle MUY interesante para nosotros</h5>
+<p>
+  La documentación actual recomienda precisamente poner el <code dir="ltr">settings-schema</code> en
+  <code dir="ltr">metadata.json</code>, en vez de repetir el ID por todo el código y pasar manualmente el schema a
+  <code dir="ltr">getSettings()</code>.
+</p>
+<p>Nuestro código original es antiguo y utiliza:</p>
+<pre><code><span class="text-codex-syntax-variable">ExtensionUtils</span><span>.</span><span class="text-codex-syntax-variable">getSettings</span><span>(
+    </span><span class="text-codex-syntax-string">"org.gnome.shell.extensions.notification-center"</span><span>
+)</span></code></pre>
+<p>Así que esto nos deja una observación para <strong>más adelante</strong>, cuando lleguemos a la modernización:</p>
+<blockquote>
+  🟡
+  <strong
+    >Investigar si podemos aprovechar <code dir="ltr">settings-schema</code> de
+    <code dir="ltr">metadata.json</code> para eliminar la repetición del schema ID en
+    <code dir="ltr">extension.js</code>, <code dir="ltr">prefsGtk3.js</code> y
+    <code dir="ltr">prefsGtk4.js</code>.</strong
+  >
+</blockquote>
