@@ -13,7 +13,7 @@ b {
 	font-weight: bold;
 }
 
-p > span {
+p>span {
 	background-color: var(--cemphbg);
 	padding-left: 2px;
 	padding-right: 2px;
@@ -35,12 +35,12 @@ details summary {
 	max-width: 100%;
 }
 
-.row > .col > li {
+.row>.col>li {
 	margin-left: 1rem;
 }
 
 @media (width <=720px) {
-	.row > [class^="col"] {
+	.row>[class^="col"] {
 		flex: 1 1 100%;
 	}
 }
@@ -84,6 +84,7 @@ body {
 	position: relative;
 }
 
+.class-metadata,
 .class-install,
 .class-enums,
 .keys-schemas,
@@ -212,9 +213,9 @@ body {
 	content: "bloque 0" counter(bloque) ":";
 }
 
-pre + hr,
-p + hr,
-table + hr {
+pre+hr,
+p+hr,
+table+hr {
 	margin-top: 1.75rem;
 }
 
@@ -239,13 +240,13 @@ pre:has(> samp) {
 	color: var(--cfg);
 }
 
-pre > code {
+pre>code {
 	border-top: 1px solid var(--cemphbg);
 	border-right: 1px solid var(--cemphbg);
 	border-bottom: 1px solid var(--cemphbg);
 }
 
-pre > samp {
+pre>samp {
 	display: block;
 }
 
@@ -258,7 +259,7 @@ pre:has(> .cm-line) {
 	color: var(--cfg);
 }
 
-pre > .cm-line {
+pre>.cm-line {
 	font: var(--font-c);
 	margin: 0;
 	position: relative;
@@ -407,7 +408,7 @@ table :is(th, td) {
 	color: var(--cemph);
 }
 
-.menu-top li > a {
+.menu-top li>a {
 	font-size: large;
 }
 
@@ -417,16 +418,16 @@ table :is(th, td) {
 	background-color: var(--cemphbg);
 }
 
-.menu-top ul > li > ul {
+.menu-top ul>li>ul {
 	margin-top: 0.75rem;
 	padding: 0.5rem 0;
 }
 
-.menu-top ul > li > ul hr {
+.menu-top ul>li>ul hr {
 	margin: 0.5rem;
 }
 
-.menu-top ul > li > ul > li {
+.menu-top ul>li>ul>li {
 	padding: 0.5rem 1rem;
 }
 
@@ -496,7 +497,7 @@ article:has(.error-404-page) {
 	counter-reset: section;
 }
 
-.main-list > li {
+.main-list>li {
 	counter-reset: section-1;
 	cursor: pointer;
 }
@@ -515,24 +516,24 @@ article:has(.error-404-page) {
 	background-color: var(--cemphbg);
 }
 
-.main-list .list-item + .list-level-1,
-.main-list .list-item + .list-level-2,
-.main-list .list-item + .list-level-3 {
+.main-list .list-item+.list-level-1,
+.main-list .list-item+.list-level-2,
+.main-list .list-item+.list-level-3 {
 	visibility: collapse;
 	height: 0;
 	transition: height 350ms ease-in 150ms;
 }
 
-.main-list .list-item:hover + .list-level-1,
-.main-list .list-item:hover + .list-level-2,
-.main-list .list-item:hover + .list-level-3 {
+.main-list .list-item:hover+.list-level-1,
+.main-list .list-item:hover+.list-level-2,
+.main-list .list-item:hover+.list-level-3 {
 	height: auto;
 	visibility: visible;
 }
 
-.main-list .list-item + .list-level-1:hover,
-.main-list .list-item + .list-level-2:hover,
-.main-list .list-item + .list-level-3:hover {
+.main-list .list-item+.list-level-1:hover,
+.main-list .list-item+.list-level-2:hover,
+.main-list .list-item+.list-level-3:hover {
 	height: fit-content;
 	visibility: visible;
 }
@@ -542,17 +543,17 @@ article:has(.error-404-page) {
 	background-color: var(--cbg);
 }
 
-.main-list > li::before {
+.main-list>li::before {
 	counter-increment: section;
 	content: counter(section) ". ";
 }
 
-.main-list .list-level-1 > li {
+.main-list .list-level-1>li {
 	counter-reset: section-2;
 	cursor: pointer;
 }
 
-.main-list .list-level-1 > li::before {
+.main-list .list-level-1>li::before {
 	counter-increment: section-1;
 	content: counter(section) "." counter(section-1) ". ";
 }
@@ -566,31 +567,31 @@ article:has(.error-404-page) {
 	transition: all 350ms ease;
 }
 
-.main-list .list-level-1 .list-level-2 > li {
+.main-list .list-level-1 .list-level-2>li {
 	counter-reset: section-3;
 	cursor: pointer;
 }
 
-.main-list .list-level-1 .list-level-2 > li::before {
+.main-list .list-level-1 .list-level-2>li::before {
 	counter-increment: section-2;
 	content: counter(section) "." counter(section-1) "." counter(section-2) ". ";
 }
 
-.main-list .list-level-1 .list-level-2 .list-level-3 > li {
+.main-list .list-level-1 .list-level-2 .list-level-3>li {
 	counter-reset: section-4;
 	cursor: pointer;
 }
 
-.main-list .list-level-1 .list-level-2 .list-level-3 > li::before {
+.main-list .list-level-1 .list-level-2 .list-level-3>li::before {
 	counter-increment: section-3;
 	content: counter(section) "." counter(section-1) "." counter(section-2) "." counter(section-3) ". ";
 }
 
-.main-list .list-level-1 .list-level-2 .list-level-3 .list-level-4 > li {
+.main-list .list-level-1 .list-level-2 .list-level-3 .list-level-4>li {
 	cursor: pointer;
 }
 
-.main-list .list-level-1 .list-level-2 .list-level-3 .list-level-4 > li::before {
+.main-list .list-level-1 .list-level-2 .list-level-3 .list-level-4>li::before {
 	counter-increment: section-4;
 	content: counter(section) "." counter(section-1) "." counter(section-2) "." counter(section-3) "."
 		counter(section-4) ". ";
