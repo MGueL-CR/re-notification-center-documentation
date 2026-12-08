@@ -337,7 +337,8 @@ shell-version</samp></pre>
 <p>Así que para <code dir="ltr">comment</code> debemos investigar un poco más antes de clasificarlo definitivamente.</p>
 <h3><code dir="ltr">description</code></h3>
 <hr />
-<pre><samp>"description": "Detach notification center to top panel and customizations.Please reset the extension after updating.\nThe Extension will stop when upgraded to an incompatible version.\nIn that case an Update tab is created to easily reset the extension.\nA Reset button is also always present in Preferences option in the Top Right Application menu of the extension preferences window."</samp></pre>
+<pre><code><span class="text-codex-syntax-string">"description"</span><span>: </span
+  ><span class="text-codex-syntax-string">"Detach notification center to top panel and customizations. Please reset the extension after updating. The Extension will stop when upgraded to an incompatible version. In that case an Update tab is created to easily reset the extension. A Reset button is also always present in Preferences option in the Top Right Application menu of the extension preferences window."</span></code></pre>
 <p>
   Ahora sí llegamos a uno de los campos importantes y aquí tenemos <strong>mucho material para estudiar</strong>, porque
   no es simplemente una descripción.
@@ -383,7 +384,7 @@ shell-version</samp></pre>
 <h3><code dir="ltr">name</code></h3>
 <hr />
 <p>Este es bastante más sencillo. Tenemos:</p>
-<blockquote>"name": "Notification Center"</blockquote>
+<pre><code><span class="text-codex-syntax-string">"name"</span><span>: </span><span class="text-codex-syntax-string">"Notification Center"</span></code></pre>
 <h4>¿Qué representa?</h4>
 <p>
   Es el <strong>nombre legible de la extensión</strong>. Es decir, es el nombre que identifica a la extensión desde el
@@ -411,8 +412,8 @@ RE: Notification Center</samp></pre>
 <h4>¿Cambiar <code dir="ltr">name</code> cambia la identidad técnica?</h4>
 <p><strong>No. </strong>Esto es muy importante: <kbd class="inline-code">name ≠ uuid</kbd></p>
 <p>Podríamos tener:</p>
-<pre><samp>"name": "Mi Super Centro",
-"uuid": "notification-center@Selenium-H"</samp></pre>
+<pre><samp><span class="text-codex-syntax-string">"name"</span><span>: </span><span class="text-codex-syntax-string">"Mi Super Centro"</span><span>,
+</span><span class="text-codex-syntax-string">"uuid"</span><span>: </span><span class="text-codex-syntax-string">"notification-center@Selenium-H"</span></samp></pre>
 <p>
   Y seguiríamos hablando técnicamente de la misma extensión identificada por ese UUID. En nuestro proyecto decidimos
   cambiar ambos porque estamos creando una continuación independiente:
@@ -496,11 +497,9 @@ settings de la extensión</samp></pre>
   algo que vimos en nuestro código original.
 </p>
 <p>Tenías llamadas como:</p>
-<pre>
-ExtensionUtils.getSettings(
-    "org.gnome.shell.extensions.notification-center"
-)</pre
->
+<pre><code><span class="text-codex-syntax-variable">ExtensionUtils</span><span>.</span><span class="text-codex-syntax-variable">getSettings</span><span>(
+    </span><span class="text-codex-syntax-string">"org.gnome.shell.extensions.notification-center"</span><span>
+)</span></code></pre>
 <p>
   Por eso, cuando cambiamos el schema, <strong>no bastaba con modificar <code dir="ltr">metadata.json</code></strong
   >.
@@ -511,26 +510,18 @@ extension.js
 prefsGtk3.js
 prefsGtk4.js
 schemas/*.gschema.xml</samp></pre>
-<p>Y aquí aparece nuestro cambio de identidad.</p>
 <p>
-  Originalmente:
-  <span>org.gnome.shell.extensions.notification-center</span>
+  Y aquí aparece nuestro cambio de identidad. Originalmente:
+  <span>org.gnome.shell.extensions.notification-center</span>. Nuestro proyecto ahora:
+  <span>org.gnome.shell.extensions.re-notification-center</span> y eso está relacionado con:
+  <span>re-notification-center@mguel-cr</span>. Pero <strong>ojo con una distinción importante</strong>:
 </p>
-<p>
-  Nuestro proyecto ahora:
-  <span>org.gnome.shell.extensions.re-notification-center</span>
-</p>
-<p>
-  Y eso está relacionado con:
-  <span>re-notification-center@mguel-cr</span>
-</p>
-<p>Pero <strong>ojo con una distinción importante</strong>:</p>
-<div>
-  <div>
+<div class="row">
+  <div class="col">
     <h5>UUID</h5>
     <p><span>re-notification-center@mguel-cr</span> identifica <strong>la extensión</strong>.</p>
   </div>
-  <div>
+  <div class="col">
     <h5>Schema ID</h5>
     <p>
       <span>org.gnome.shell.extensions.re-notification-center</span> identifica
@@ -582,17 +573,8 @@ schemas/*.gschema.xml</samp></pre>
   utilizando el espacio de configuración del proyecto original.
 </p>
 <p>
-  Nuestro:
-  <span
-    style="
-      background-color: rgb(30, 41, 59);
-      color: rgb(191, 219, 254);
-      font-family: &quot;JetBrains Mono&quot;, &quot;Courier New&quot;, monospace;
-      font-size: 1em;
-    "
-    >org.gnome.shell.extensions.re-notification-center</span
-  >
-  separa correctamente la configuración del fork.<br />
+  Nuestro: <code>org.gnome.shell.extensions.re-notification-center</code> separa correctamente la configuración del
+  fork.
 </p>
 <p>
   Eso es especialmente importante porque GSettings persiste los valores. Dos extensiones diferentes que compartieran
@@ -618,3 +600,424 @@ schemas/*.gschema.xml</samp></pre>
     <code dir="ltr">prefsGtk4.js</code>.</strong
   >
 </blockquote>
+<h3><code dir="ltr">shell-version</code></h3>
+<hr />
+<pre><code><span class="text-codex-syntax-string">"shell-version"</span><span>: [
+  </span><span class="text-codex-syntax-string">"3.38"</span><span>,
+  </span><span class="text-codex-syntax-string">"40"</span><span>
+]</span></code></pre>
+<h4>¿Qué significa <code dir="ltr">shell-version</code>?</h4>
+<p>Indica <strong>qué versiones de GNOME Shell son compatibles con esa versión concreta de la extensión</strong>.</p>
+<p>En el caso original de Selenium-H: 3.38 y 40 la declaración es, conceptualmente:</p>
+<blockquote>“Esta versión de Notification Center es compatible con GNOME Shell 3.38 y GNOME Shell 40.”</blockquote>
+<p>
+  No significa: “<dfn class="inline-code">La extensión nació en 3.38 y posteriormente fue actualizada para 40.</dfn>” Ni
+  tampoco: “<dfn class="inline-code">Estas son todas las versiones de GNOME que alguna vez soportó.</dfn>”
+</p>
+<h4>¿Quién utiliza este campo?</h4>
+<p>Aquí tenemos una distinción importante.</p>
+<p>
+  <b>GNOME Extensions / EGO</b>: Lo utiliza para determinar
+  <strong>qué versiones de GNOME Shell declara soportar la extensión</strong> y para gestionar su disponibilidad para
+  esas versiones.
+</p>
+<p>
+  <b>GNOME Shell</b>: También puede utilizar la información de compatibilidad de la extensión al cargarla/gestionarla.
+</p>
+<p>Por eso no es un simple texto descriptivo como <code dir="ltr">description</code>. Es una declaración técnica:</p>
+<pre><samp>metadata.json
+      │
+      └── shell-version
+              │
+              ├── 3.38
+              └── 40
+                    ↓
+          compatibilidad declarada</samp></pre>
+<h4>¿Es obligatorio?</h4>
+<p>
+  Para una extensión distribuida correctamente,
+  <strong>sí debemos proporcionar las versiones de GNOME Shell que soporta</strong>. Pero aquí viene la parte más
+  importante:
+</p>
+<blockquote>No debemos poner versiones simplemente porque queremos que funcione allí.</blockquote>
+<p>Por ejemplo, esto no hace que la extensión sea compatible con todas ellas:</p>
+<pre><samp>"shell-version": [
+    "40",
+    "41",
+    "42",
+    "43",
+    "44",
+    "45"
+]</samp></pre>
+<p>Es simplemente una <strong>declaración,</strong> el código tiene que ser realmente compatible.</p>
+<h4>Una versión puede declarar varias versiones</h4>
+<p>Por ejemplo, imaginemos que tenemos un código que funciona correctamente en:</p>
+<pre>
+"shell-version": [
+    "40",
+    "41",
+    "42"
+]</pre
+>
+<p>
+  Perfectamente válido. No necesitamos crear obligatoriamente tres ramas solamente porque existen tres versiones. Pero
+  <strong>nuestro proyecto decidió utilizar ramas por versión de GNOME</strong> porque queremos poder mantener y
+  evolucionar específicamente cada generación.
+</p>
+<blockquote>
+  Eso es una decisión de <strong>nuestro proyecto</strong>, no una exigencia de <code dir="ltr">shell-version</code>.
+</blockquote>
+<h3><code dir="ltr">status</code></h3>
+<hr />
+<p>
+  Aquí vale la pena detenernos un poco más que con <code dir="ltr">shell-version</code>, porque
+  <strong
+    ><code dir="ltr">status</code> parece tener una historia relacionada con EGO/SweetTooth y sus estados de
+    publicación</strong
+  >.
+</p>
+<pre><code><span class="text-codex-syntax-string">"status"</span><span>: </span><span class="text-codex-syntax-string">""</span></code></pre>
+<h4>¿Qué es <code dir="ltr">status</code>?</h4>
+<p>
+  La primera conclusión importante es: <strong>No es un campo que nuestra extensión utilice para funcionar.</strong> Es
+  información relacionada con el
+  <strong>estado de la extensión dentro del ecosistema de GNOME Extensions/SweetTooth</strong>.
+</p>
+<p>
+  Y el valor vacío: <code class="inline-code">"status": ""</code> no significa que la extensión esté “sin estado” en el
+  sentido de que EGO no sepa qué hacer con ella. Más bien, en los metadatos publicados históricamente podemos encontrar
+  este campo como parte de la información que SweetTooth genera o mantiene.
+</p>
+<h4>¿Y qué valores puede tener?</h4>
+<p>
+  Aquí es donde tu pregunta se pone interesante. No quiero hacer lo mismo que hicimos originalmente con
+  <code dir="ltr">shell-version</code> y decir sin evidencia :
+</p>
+<blockquote>
+  “Ah, pues seguramente puede contener <code dir="ltr">active</code>, <code dir="ltr">inactive</code>,
+  <code dir="ltr">error</code>, etc.”
+</blockquote>
+<p>
+  La nomenclatura de estados de <strong>GNOME Extensions</strong> ha cambiado con el tiempo y además hay que distinguir
+  entre:
+</p>
+<ul>
+  <li>el estado almacenado en <code>metadata.json</code>;</li>
+  <li>el estado de una <strong>versión concreta</strong> en EGO;</li>
+  <li>el estado general de una extensión;</li>
+  <li>y los estados que utiliza internamente SweetTooth.</li>
+</ul>
+<p>
+  Por eso
+  <strong
+    >no asumiría que los valores que podemos ver en la interfaz actual de extensions.gnome.org son necesariamente
+    valores válidos para este campo</strong
+  >.
+</p>
+<p>Lo que sí podemos decir con seguridad por nuestro archivo es:</p>
+<pre><samp>status
+   ↓
+información de plataforma/publicación
+   ↓
+NO es configuración de la extensión
+   ↓
+NO afecta directamente a Notification Center</samp></pre>
+<p>
+  Y hay una pista bastante fuerte en nuestro caso: <code class="inline-code">"status": ""</code> Selenium-H
+  <strong>no necesitaba escribir ningún estado para que la extensión funcionara</strong>. La extensión podía ejecutarse
+  perfectamente aunque ese valor estuviera vacío.
+</p>
+<h3><code dir="ltr">url</code></h3>
+<hr />
+<p>Este es bastante más sencillo, pero tiene una particularidad importante.</p>
+<pre><code><span class="text-codex-syntax-string">"url"</span><span>: </span><span class="text-codex-syntax-string">"https://github.com/Selenium-H/Notification-Center"</span></code></pre>
+<h4>¿Para qué sirve?</h4>
+<p>
+  Es la <strong>URL pública donde se encuentra el proyecto de la extensión</strong>. La documentación actual recomienda
+  que normalmente sea el repositorio donde se encuentra el código y donde los usuarios puedan reportar problemas o
+  consultar información del proyecto.
+</p>
+<p>
+  En el caso de Selenium-H: <code class="inline-code">https://github.com/Selenium-H/Notification-Center</code> nos lleva
+  al repositorio original.
+</p>
+<h4>¿Es obligatorio?</h4>
+<p>
+  Para una extensión cualquiera instalada localmente, no es uno de los dos campos mínimos que GJS identifica como
+  necesarios para que exista una extensión. Pero para una extensión que se quiere
+  <strong>publicar en extensions.gnome.org</strong>, la URL sí es requerida y debe ser válida.
+</p>
+<p>Es decir:</p>
+<pre><samp>Extensión local
+    ↓
+url → útil, pero no fundamental para cargarla
+
+Extensión publicada en EGO
+    ↓
+url → requisito de publicación</samp></pre>
+<h4>¿Quién controla este campo?</h4>
+<p>
+  <strong>Nosotros. </strong>A diferencia de <code dir="ltr">_generated</code> o <code dir="ltr">version</code>,
+  <code dir="ltr">url</code> pertenece a la información que proporciona el desarrollador. Y aquí nuestro cambio es
+  completamente lógico:
+</p>
+<pre><samp>https://github.com/Selenium-H/Notification-Center
+                         ↓
+https://github.com/MGueL-CR/re-notification-center</samp></pre>
+<p>Porque estamos creando una continuación independiente.</p>
+<p>
+  ¿Tiene alguna función técnica dentro de la extensión? No como <code dir="ltr">settings-schema</code>. Es decir,
+  cambiar: <kbd class="inline-code">"url": "https://github.com/MGueL-CR/re-notification-center"</kbd> no cambia cómo
+  <code dir="ltr">extension.js</code> funciona.
+</p>
+<p>
+  Su función es principalmente <strong>informativa y de distribución</strong>: decirle a usuarios/EGO dónde está el
+  proyecto. Y esto explica por qué este cambio pertenece perfectamente a nuestra <strong>fase de identidad</strong>.
+</p>
+<h3><code dir="ltr">uuid</code></h3>
+<hr />
+<p>
+  Este campo es <strong>fundamental,</strong> sí merece que saquemos nuevamente la lupa. Porque ahí vamos a conectar
+  <code dir="ltr">metadata.json</code>, nombre de carpeta, identidad de la extensión y, finalmente, nuestro cambio a:
+  <code class="inline-code">re-notification-center@mguel-cr</code>.
+</p>
+<p>Tenemos en el metadata original:</p>
+<pre><code><span class="text-codex-syntax-string">"uuid"</span><span>: </span><span class="text-codex-syntax-string">"notification-center@Selenium-H"</span></code></pre>
+<p>¿Qué es un UUID de una extensión?</p>
+<p>
+  Es el <strong>identificador único de la extensión</strong>. GNOME Shell no identifica una extensión principalmente por
+  su <code dir="ltr">name</code>. La identifica por su UUID.
+</p>
+<p>Por eso podemos tener:</p>
+<pre><samp>name → Notification Center
+uuid → notification-center@Selenium-H</samp></pre>
+<p>Y son dos cosas diferentes:</p>
+<ul>
+  <li><code>name</code> → cómo se llama la extensión para nosotros/usuarios.</li>
+  <li><code>uuid</code> → quién es técnicamente esa extensión.</li>
+</ul>
+<p>
+  La documentación de GJS indica que el UUID identifica de forma única la extensión y que debe coincidir con el nombre
+  del directorio que la contiene.
+</p>
+<h4>Aquí aparece una regla MUY importante</h4>
+<p>
+  Si tenemos: <code class="inline-code">notification-center@Selenium-H</code> el directorio de la extensión debe
+  llamarse: <kbd class="inline-code">notification-center@Selenium-H/</kbd>. Es decir:
+</p>
+<pre><samp>uuid
+  │
+  └───────────────┐
+                  ▼
+notification-center@Selenium-H
+                  │
+                  ▼
+notification-center@Selenium-H/</samp></pre>
+<p>No es casualidad, por eso nosotros cambiamos ambos:</p>
+<div class="row">
+  <div class="col">
+    <pre><samp>notification-center@Selenium-H
+          ↓
+re-notification-center@mguel-cr</samp></pre>
+  </div>
+  <div class="col">
+    <pre><samp>notification-center@Selenium-H/
+          ↓
+re-notification-center@mguel-cr/</samp></pre>
+  </div>
+</div>
+<p>Si cambiáramos solamente uno, tendríamos una inconsistencia.</p>
+<h4>¿Por qué es tan importante?</h4>
+<p>
+  Porque el UUID es utilizado en diferentes partes del ecosistema de GNOME. Por ejemplo, cuando GNOME administra
+  extensiones, internamente trabaja con identificadores como: <b>notification-center@Selenium-H</b>.
+</p>
+<p>
+  No con: <code class="inline-code">Notification Center</code>. Esto permite que el nombre visible pueda cambiar sin que
+  GNOME confunda una extensión con otra.
+</p>
+<div class="row">
+  <div class="col">
+    <pre><samp>Extensión A
+name = "Notification Center"
+uuid = "abc@example.com"<br></samp></pre>
+  </div>
+  <div class="col">
+    <pre><samp>Extensión B
+name = "Notification Center"
+uuid = "xyz@example.com"</samp></pre>
+  </div>
+</div>
+<p>Los nombres son iguales, pero técnicamente son <strong>dos extensiones distintas</strong>.</p>
+<h4>¿Y qué significa la parte después de <code dir="ltr">@</code>?</h4>
+<p>Aquí hay una pequeña curiosidad.</p>
+<div class="row">
+  <div class="col">
+    <p>Selenium-H utilizó:</p>
+    <pre><samp>notification-center@Selenium-H</samp></pre>
+  </div>
+  <div class="col">
+    <p>Nosotros:</p>
+    <pre><samp>re-notification-center@mguel-cr</samp></pre>
+  </div>
+</div>
+<p>
+  El formato tradicional de UUID de extensiones suele parecerse a una dirección de correo:
+  <var class="inline-code">nombre</var>@<var class="inline-code">identificador</var> pero
+  <strong>no debemos pensar que es una dirección de correo electrónico real</strong>. Es simplemente una convención para
+  crear un identificador que tenga pocas posibilidades de colisionar con otro. Por eso:
+  <var class="inline-code">re-notification-center</var>@<var class="inline-code">mguel-cr</var> es perfectamente
+  razonable.
+</p>
+<h4>¿Cambiar el UUID es un cambio cosmético?</h4>
+<p><strong>No. </strong>Este es uno de los cambios más profundos que hicimos durante nuestra fase de identidad.</p>
+<p>
+  Cambiar: <kbd class="inline-code">name</kbd> es cambiar el nombre visible. Cambiar:
+  <kbd class="inline-code">uuid</kbd> es decir:
+</p>
+<blockquote><strong>“Esta es una extensión diferente.”</strong></blockquote>
+<p>
+  Y eso tiene una consecuencia importante: Para GNOME, nuestro:
+  <var class="inline-code">re-notification-center@mguel-cr</var><i></i> no es la misma extensión que:
+  <var class="inline-code">notification-center@Selenium-H</var> aunque nuestro código sea originalmente una
+  continuación/fork del proyecto. Eso es precisamente lo que queremos para una <strong>extensión independiente</strong>.
+</p>
+<h5>UUID y <code dir="ltr">settings-schema</code></h5>
+<p>Ahora podemos ver otra relación que antes vimos por separado:</p>
+<pre><samp>Extensión original
+
+UUID:
+notification-center@Selenium-H
+
+Schema:
+org.gnome.shell.extensions.notification-center</samp></pre>
+<p>Nosotros tenemos:</p>
+<pre><samp>Extensión nueva
+
+UUID:
+re-notification-center@mguel-cr
+
+Schema:
+org.gnome.shell.extensions.re-notification-center</samp></pre>
+<p>
+  No son el mismo identificador ni tienen que serlo, pero ambos forman parte de nuestra nueva identidad. Por eso nuestra
+  transformación de identidad quedó así:
+</p>
+<pre><samp>┌───────────────────────────────────────────────┐
+│             Notification Center               │
+├───────────────────────────────────────────────┤
+│ name                                          │
+│ Notification Center                           │
+│                    ↓                          │
+│ RE: Notification Center                       │
+├───────────────────────────────────────────────┤
+│ uuid                                          │
+│ notification-center@Selenium-H                │
+│                    ↓                          │
+│ re-notification-center@mguel-cr               │
+├───────────────────────────────────────────────┤
+│ settings-schema                               │
+│ org.gnome.shell.extensions.notification-center│
+│                    ↓                          │
+│ org.gnome.shell.extensions.re-notification... │
+└───────────────────────────────────────────────┘</samp></pre>
+<p>
+  Y eso explica por qué <strong>nuestra fase de identidad terminó tocando varios archivos</strong>, aunque inicialmente
+  pareciera que solamente estábamos cambiando nombres.
+</p>
+<h3><code dir="ltr">version</code></h3>
+<hr />
+<p>Aquí tenemos uno de los descubrimientos más importantes de todo este estudio.</p>
+<pre><code><span class="text-codex-syntax-string">"version"</span><span>: </span><span class="text-codex-syntax-literal">24</span></code></pre>
+<p>
+  En el <code dir="ltr">metadata.json</code> original de Selenium-H aparece:
+  <code class="inline-code">"version": 24</code>. Nuestra primera interpretación, antes de estudiar esto, habría sido:
+</p>
+<blockquote>“Notification Center está en la versión 24.”</blockquote>
+<h4>¿Qué es realmente?</h4>
+<p>
+  En el ecosistema de <strong>GNOME Extensions / extensions.gnome.org</strong>, <code dir="ltr">version</code> es el
+  <strong>número interno de la versión de envío de la extensión</strong>. Es decir, está relacionado con las versiones
+  que GNOME Extensions recibe/publica, no con el versionado que nosotros como desarrolladores queremos utilizar para
+  nuestro proyecto.
+</p>
+<p>
+  La documentación actual de GJS es bastante clara: <code dir="ltr">version</code> es un número entero utilizado para la
+  versión de envío y <strong>lo controla el sitio de GNOME Extensions</strong>. Los desarrolladores no deberían
+  utilizarlo como su propio sistema de versionado.
+</p>
+<h4>¿Qué significa ese <code dir="ltr">24</code>?</h4>
+<p>Podemos interpretarlo aproximadamente como:</p>
+<pre><samp>Notification Center
+        │
+        ▼
+extensión enviada a EGO
+        │
+        ▼
+versión interna de envío
+        │
+        └── 24</samp></pre>
+<p>
+  No significa necesariamente: <b><i>Notification Center 24.0</i></b
+  >, ni: <b><i>24 cambios realizados</i></b
+  >, ni: <b><i>24 funciones añadidas</i></b
+  >. Es simplemente el número que identifica una <strong>versión de envío/publicación dentro de EGO y</strong> esto
+  explica algo que antes nos parecía extraño.
+</p>
+<h4>¿Por qué es un número entero?</h4>
+<p>
+  Porque <code dir="ltr">version</code> no utiliza SemVer. Es: <code class="inline-code">"version": 24</code> y no:
+  <code class="inline-code">"version": "1.4.2"</code>. GNOME utiliza ese número internamente para distinguir envíos
+  sucesivos.
+</p>
+<div class="row">
+  <div class="col">
+    <p>Por eso podríamos ver algo conceptualmente así:</p>
+    <pre><samp>EGO
+│
+├── envío 22
+├── envío 23
+├── envío 24
+├── envío 25
+└── envío 26</samp></pre>
+  </div>
+  <div class="col">
+    <p>Mientras que <strong>nuestro proyecto</strong> podría tener:</p>
+    <pre><samp>1.0.0
+1.1.0
+1.1.1
+1.2.0</samp></pre>
+    <p>Son dos sistemas de numeración diferentes.</p>
+  </div>
+</div>
+<h3><code dir="ltr">version-name</code></h3>
+<hr />
+<p>Y aquí aparece el ingrediente que <strong>nos faltaba</strong>.</p>
+<pre><code><span class="text-codex-syntax-string">"version-name"</span><span>: </span><span class="text-codex-syntax-string">"1.0.0"</span></code></pre>
+<p>
+  GNOME lo introdujo para que el desarrollador pueda proporcionar <strong>su propio nombre/versión visible</strong>.
+</p>
+<p>La documentación actual establece que:</p>
+<ul>
+  <li><code>version</code> → número interno de envío de EGO.</li>
+  <li><code>version-name</code> → versión legible por los usuarios.</li>
+  <li>
+    <code>version-name</code> es opcional si existe <code>version</code>, pero es el campo apropiado para nuestro propio
+    esquema de versiones.
+  </li>
+  <li><code>version-name</code> es texto, no un entero.</li>
+  <li>puede utilizar valores como <code>1.0.0</code>.</li>
+</ul>
+<p>Por ejemplo:</p>
+<div class="row">
+  <div class="col">
+    <pre><code><span>{
+  </span><span>"version"</span><span>: </span><span>24</span><span>,
+  </span><span>"version-name"</span><span>: </span><span>"1.0.0"</span><span>
+}</span></code></pre>
+  </div>
+  <div class="col">
+    <p>Podría significar:</p>
+    <blockquote><strong>EGO:</strong> envío interno #24<br /><strong>Proyecto:</strong> versión 1.0.0</blockquote>
+  </div>
+</div>
