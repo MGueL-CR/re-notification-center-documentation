@@ -149,6 +149,11 @@ body {
 	color: var(--cdark);
 }
 
+.link-github {
+	text-transform: capitalize;
+	text-decoration: none !important;
+}
+
 .no-display {
 	display: none;
 }

@@ -4,11 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Documentación de Re: Notification Center</title>
-    <link
-      rel="shortcut icon"
-      href="/assets/images/favicon.ico"
-      type="image/x-icon"
-    />
+    <link rel="shortcut icon" href="/assets/images/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="/assets/css/hljs-style.css" />
     <link rel="stylesheet" href="/assets/css/tabbox.css" />
     <link rel="stylesheet" href="/assets/css/classless.css" />
@@ -20,66 +16,34 @@
       <nav id="menuTop" class="menu-top">
         <ul>
           <li class="logo-web">Notification Center</li>
-          <li class="menu-item" data-name="intro-main">Inicio</li>
-          <li
-            class="menu-item"
-            data-section="extension"
-            data-name="sections/extension-folder"
-          >
+          <li class="menu-item" data-name="intro-main">Inicio <a href="#"></a></li>
+          <li class="menu-item" data-section="extension" data-name="sections/extension-folder">
             Extension <a href="#">&#8964;</a>
             <ul>
-              <li class="submenu-item" data-name="ext-folder/metadata">
-                metadata.json
-              </li>
-              <li class="submenu-item" data-name="ext-folder/extension">
-                extension.js
-              </li>
-              <li class="submenu-item" data-name="ext-folder/stylesheet">
-                stylesheet.css
-              </li>
-              <li class="submenu-item" data-name="ext-folder/preferences">
-                prefs.js
-              </li>
+              <li class="submenu-item" data-name="ext-folder/metadata">metadata.json</li>
+              <li class="submenu-item" data-name="ext-folder/extension">extension.js</li>
+              <li class="submenu-item" data-name="ext-folder/stylesheet">stylesheet.css</li>
+              <li class="submenu-item" data-name="ext-folder/preferences">prefs.js</li>
             </ul>
           </li>
-          <li
-            class="menu-item"
-            data-section="schemas"
-            data-name="sections/schemas-folder"
-          >
+          <li class="menu-item" data-section="schemas" data-name="sections/schemas-folder">
             Schemas <a href="#">&#8964;</a>
             <ul>
               <li class="submenu-item" data-name="schemas/info">Información</li>
-              <li class="submenu-item" data-name="schemas/enums">
-                Enumeraciones
-              </li>
+              <li class="submenu-item" data-name="schemas/enums">Enumeraciones</li>
               <li class="submenu-item" data-name="schemas/keys">Keys</li>
             </ul>
           </li>
-          <li
-            class="menu-item"
-            data-section="locale"
-            data-name="sections/locale-folder"
-          >
+          <li class="menu-item" data-section="locale" data-name="sections/locale-folder">
             Locale <a href="#">&#8964;</a>
             <ul>
               <li class="submenu-item" data-name="locale/info">Información</li>
-              <li class="submenu-item" data-name="locale/file-pot">
-                Archivo .POT
-              </li>
-              <li class="submenu-item" data-name="locale/file-po">
-                Archivo .PO
-              </li>
-              <li class="submenu-item" data-name="locale/file-mo">
-                Archivo .MO
-              </li>
+              <li class="submenu-item" data-name="locale/file-pot">Archivo .POT</li>
+              <li class="submenu-item" data-name="locale/file-po">Archivo .PO</li>
+              <li class="submenu-item" data-name="locale/file-mo">Archivo .MO</li>
             </ul>
           </li>
-          <li
-            class="menu-item"
-            data-section="extras"
-            data-name="sections/extras-folder"
-          >
+          <li class="menu-item" data-section="extras" data-name="sections/extras-folder">
             Otros <a href="#">&#8964;</a>
             <ul>
               <li class="submenu-item" data-name="extras/install">INSTALL</li>
@@ -87,40 +51,33 @@
               <li class="submenu-item" data-name="extras/readme">README</li>
               <li class="submenu-item" data-name="extras/license">LICENSE</li>
               <hr />
-              <li class="submenu-item" data-name="extras/images-folder">
-                IMAGES/
-              </li>
+              <li class="submenu-item" data-name="extras/images-folder">IMAGES/</li>
             </ul>
           </li>
-          <li class="menu-item float-right" data-name="ext-folder/metadata">
-            Ver pagina...
+          <li class="menu-item float-right" data-name="intro-main" title="Go to Github">
+            <a
+              class="link-github"
+              href="https://github.com/MGueL-CR/re-notification-center"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Github &#127760;
+            </a>
           </li>
           <li class="menu-item float-right" data-name="intro-main">
             Anotaciones <a href="#">&#8964;</a>
             <ul>
-              <li class="submenu-item" data-name="annotations/translate">
-                Las Traduciones
-              </li>
+              <li class="submenu-item" data-name="annotations/translate">Las Traduciones</li>
               <hr />
-              <li class="submenu-item" data-name="annotations/filestypemo">
-                Archivos .MO
-              </li>
+              <li class="submenu-item" data-name="annotations/filestypemo">Archivos .MO</li>
               <hr />
-              <li class="submenu-item" data-name="annotations/magicNums">
-                Números Mágicos
-              </li>
+              <li class="submenu-item" data-name="annotations/magicNums">Números Mágicos</li>
               <hr />
-              <li class="submenu-item" data-name="annotations/animateBanner">
-                Animar Banner
-              </li>
+              <li class="submenu-item" data-name="annotations/animateBanner">Animar Banner</li>
               <hr />
-              <li class="submenu-item" data-name="annotations/classNamePrefs">
-                Eliminar Sufijos
-              </li>
+              <li class="submenu-item" data-name="annotations/classNamePrefs">Eliminar Sufijos</li>
               <hr />
-              <li class="submenu-item" data-name="annotations/theoryPrefCombo">
-                Teoría en prefCombo()
-              </li>
+              <li class="submenu-item" data-name="annotations/theoryPrefCombo">Teoría en prefCombo()</li>
             </ul>
           </li>
         </ul>
@@ -131,11 +88,10 @@
       <hr />
       <div class="row px-1">
         <div class="col">
-          <span>versión: 1.0 </span>
+          <span>Versión: 1.0 </span>
         </div>
-        <div class="col" style="text-align: center">Estado: En Edición</div>
+        <div class="col" style="text-align: center">&#169; 2026 &#11050; Re: Notification Center</div>
         <div class="col">
-          <span>Github</span>
           <span class="float-right">MGueL-CR</span>
         </div>
       </div>
