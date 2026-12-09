@@ -1,0 +1,1011 @@
+<aside class="list-blocks">
+    <div class="symbol-tab">
+        <div class="symbol">
+            <div class="icon-bar"></div>
+        </div>
+    </div>
+    <div class="card">
+        <p>Enumeraciones:</p>
+        <div class="list-links">
+            <a href="#enum1">Enum: events-position</a>
+            <a href="#enum2">Enum: dnd-position</a>
+            <a href="#enum3">Enum: autohide</a>
+            <a href="#enum4">Enum: new-notification</a>
+            <a href="#enum5">Enum: clear-button-alignment</a>
+            <a href="#enum6">Enum: banner-pos</a>
+            <a href="#enum7">Enum: indicator-pos</a>
+            <a href="#enum8">Enum: for-list</a>
+            <a href="#enum9">Fin del primer bloque</a>
+        </div>
+    </div>
+</aside>
+<h2>Las enumeraciones.</h2>
+<hr>
+<h3 id="enum1" class="class-enums">Enumeración N.º 1</h3>
+<pre><code><span class="ͼ13">&lt;enum</span> <span class="ͼ12">id</span><span class="ͼv">=</span><span class="ͼz">"...events-position"</span><span class="ͼ13">&gt;</span>
+
+below      = 0
+dontshow   = 1
+beside     = 2
+
+<span class="ͼ13">&lt;/enum&gt;</span></code></pre>
+<h4>¿Qué representa?</h4>
+<p>Aquí inmediatamente ocurre algo bonito. Nosotros ya conocíamos esto, en <code data-start="2085"
+        data-end="2104">loadPreferences()</code> vimos:</p>
+<pre><samp><span class="ͼy">this</span><span class="ͼv">.</span>eventsSectionPosition <span class="ͼv">=</span>
+    <span class="ͼy">this</span><span class="ͼv">.</span>prefs<span class="ͼv">.</span>get_enum(<span class="ͼz">"events-position"</span>);</samp></pre>
+<p>Y más adelante: <span class="ͼv">switch</span>(<span class="ͼ11">action</span>) dentro de <code data-start="2266"
+        data-end="2282">manageEvents()</code>. Ahora entendemos de dónde venía.</p>
+<h4>Significado</h4>
+<table>
+    <thead>
+        <tr>
+            <th>Valor</th>
+            <th>Efecto</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><code>below</code></td>
+            <td>Los eventos aparecen debajo del calendario.</td>
+        </tr>
+        <tr>
+            <td><code>dontshow</code></td>
+            <td>No mostrar la sección de eventos.</td>
+        </tr>
+        <tr>
+            <td><code>beside</code></td>
+            <td>Mostrar los eventos al lado del calendario.</td>
+        </tr>
+    </tbody>
+</table>
+<p>Y recordemos que Selenium-H incluso guardó: <span class="ͼy">this</span><span
+        class="ͼv">.</span>showEventsInCalendarAlso basándose en esto.</p>
+<p>Aquí ya vemos una buena práctica.</p>
+<p>En lugar de escribir: <span class="ͼv">if</span>(<span class="ͼ11">position</span> <span class="ͼv">==</span>
+    <span class="ͼy">2</span>) escribe: 'default' = 'beside' y luego GNOME traduce eso al entero correspondiente,
+    muchísimo más legible.
+</p>
+<h4>Resumen</h4>
+<table>
+    <thead>
+        <tr>
+            <th>Elemento</th>
+            <th>Valor</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Nombre</td>
+            <td><code>events-position</code></td>
+        </tr>
+        <tr>
+            <td>Tipo</td>
+            <td><code>enum</code></td>
+        </tr>
+        <tr>
+            <td>Opciones</td>
+            <td><code>below</code>, <code>dontshow</code>, <code>beside</code></td>
+        </tr>
+        <tr>
+            <td>Usada en</td>
+            <td><code>loadPreferences()</code> → <code>manageEvents()</code></td>
+        </tr>
+        <tr>
+            <td></td>
+            <td></td>
+        </tr>
+    </tbody>
+</table>
+<hr>
+<h3 id="enum2" class="class-enums">Enumeración N.º 2</h3>
+<pre><code><span class="ͼ13">&lt;enum</span> <span class="ͼ12">id</span><span class="ͼv">=</span><span class="ͼz">"org.gnome.shell.extensions.notification-center.dnd-position"</span><span class="ͼ13">&gt;</span>
+    <span class="ͼ13">&lt;value</span> <span class="ͼ12">nick</span><span class="ͼv">=</span><span class="ͼz">"none"</span> <span class="ͼ12">value</span><span class="ͼv">=</span><span class="ͼz">"0"</span><span class="ͼ13">/&gt;</span>
+    <span class="ͼ13">&lt;value</span> <span class="ͼ12">nick</span><span class="ͼv">=</span><span class="ͼz">"top"</span> <span class="ͼ12">value</span><span class="ͼv">=</span><span class="ͼz">"1"</span><span class="ͼ13">/&gt;</span>
+    <span class="ͼ13">&lt;value</span> <span class="ͼ12">nick</span><span class="ͼv">=</span><span class="ͼz">"bottom"</span> <span class="ͼ12">value</span><span class="ͼv">=</span><span class="ͼz">"2"</span><span class="ͼ13">/&gt;</span>
+<span class="ͼ13">&lt;/enum&gt;</span></code></pre>
+<h4>¿Qué representa?</h4>
+<p>Esta enumeración controla <strong data-start="327" data-end="381">la posición del interruptor "Do Not Disturb"
+        (DND)</strong> dentro del Notification Center. No controla si DND está activado o desactivado, únicamente
+    <strong data-start="474" data-end="502">dónde aparece el control</strong>.
+</p>
+<h4>Valores posibles</h4>
+<table>
+    <thead>
+        <tr>
+            <th>Valor</th>
+            <th>Significado</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><code>none</code></td>
+            <td>No mostrar el interruptor DND.</td>
+        </tr>
+        <tr>
+            <td><code>top</code></td>
+            <td>Mostrarlo en la parte superior.</td>
+        </tr>
+        <tr>
+            <td><code>bottom</code></td>
+            <td>Mostrarlo en la parte inferior.</td>
+        </tr>
+    </tbody>
+</table>
+<h4>¿Dónde lo vimos?</h4>
+<p>En <code data-start="743" data-end="757">extension.js</code> Curiosamente... Todavía no.</p>
+<p>Durante todo el recorrido vimos:</p>
+<ul>
+    <li><code>loadDndStatus()</code></li>
+    <li><code>dndToggle()</code></li>
+    <li><code>middleClickDndToggle()</code></li>
+</ul>
+<p>Pero <strong data-start="897" data-end="915">nunca apareció</strong> algo como: <span class="ͼy">this</span><span
+        class="ͼv">.</span>prefs<span class="ͼv">.</span>get_enum(<span class="ͼz">"dnd-position"</span>); ni tampoco:
+    <span class="ͼy">this</span><span class="ͼv">.</span>dndPosition.
+</p>
+<p>Algo que me llama la atención comparándola con la anterior, aquí Selenium-H hizo algo inteligente.</p>
+<p>En lugar de usar un booleano: <i>Mostrar DND:
+        Sí / No</i> Creó una enumeración:</p>
+<pre><samp>No mostrarlo
+Arriba
+Abajo</samp></pre>
+<p>Eso hace que la preferencia sea mucho más escalable. Si en el futuro quisiera añadir: <i>En el encabezado</i>
+    solo tendría que agregar un cuarto valor al <code data-start="1789" data-end="1795">enum</code>.</p>
+<h4>Resumen</h4>
+<table>
+    <thead>
+        <tr>
+            <th>Elemento</th>
+            <th>Valor</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Nombre</td>
+            <td><code>dnd-position</code></td>
+        </tr>
+        <tr>
+            <td>Tipo</td>
+            <td><code>enum</code></td>
+        </tr>
+        <tr>
+            <td>Opciones</td>
+            <td><code>none</code>, <code>top</code>, <code>bottom</code></td>
+        </tr>
+        <tr>
+            <td>Propósito</td>
+            <td>Posición del interruptor "Do Not Disturb"</td>
+        </tr>
+        <tr>
+            <td>Vista en <code>extension.js</code></td>
+            <td>❓ Aún no localizada</td>
+        </tr>
+        <tr>
+            <td></td>
+            <td></td>
+        </tr>
+    </tbody>
+</table>
+<hr>
+<h3 id="enum3" class="class-enums">Enumeración N.º 3</h3>
+<pre><code><span class="ͼ13">&lt;enum</span> <span class="ͼ12">id</span><span class="ͼv">=</span><span class="ͼz">"org.gnome.shell.extensions.notification-center.autohide"</span><span class="ͼ13">&gt;</span>
+    <span class="ͼ13">&lt;value</span> <span class="ͼ12">nick</span><span class="ͼv">=</span><span class="ͼz">"false"</span> <span class="ͼ12">value</span><span class="ͼv">=</span><span class="ͼz">"0"</span><span class="ͼ13">/&gt;</span>
+    <span class="ͼ13">&lt;value</span> <span class="ͼ12">nick</span><span class="ͼv">=</span><span class="ͼz">"true"</span> <span class="ͼ12">value</span><span class="ͼv">=</span><span class="ͼz">"1"</span><span class="ͼ13">/&gt;</span>
+    <span class="ͼ13">&lt;value</span> <span class="ͼ12">nick</span><span class="ͼv">=</span><span class="ͼz">"dnd"</span> <span class="ͼ12">value</span><span class="ͼv">=</span><span class="ͼz">"2"</span><span class="ͼ13">/&gt;</span>
+<span class="ͼ13">&lt;/enum&gt;</span></code></pre>
+<h4>¿Qué representa?</h4>
+<p>Esta enumeración controla <strong data-start="339" data-end="387">el comportamiento del autohide del
+        indicador</strong>. No decide si la extensión existe o no, sino <strong data-start="434" data-end="487">cuándo
+        debe ocultarse el icono del panel superior</strong>.</p>
+<h4>Valores posibles</h4>
+<table>
+    <thead>
+        <tr>
+            <th>Valor</th>
+            <th>Significado</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><code>false</code></td>
+            <td>Nunca ocultar el indicador.</td>
+        </tr>
+        <tr>
+            <td><code>true</code></td>
+            <td>Ocultarlo automáticamente cuando no haya nada que mostrar.</td>
+        </tr>
+        <tr>
+            <td><code>dnd</code></td>
+            <td>Ocultarlo, pero teniendo en cuenta el estado de "No molestar" (Do Not Disturb).</td>
+        </tr>
+    </tbody>
+</table>
+<h4>¿Dónde lo vimos?</h4>
+<p>Aquí sí tenemos la respuesta inmediatamente. </p>
+<p>En <code data-start="846" data-end="865">loadPreferences()</code> vimos: <span class="ͼy">this</span><span
+        class="ͼv">.</span>autohide <span class="ͼv">=</span> <span class="ͼy">this</span><span
+        class="ͼv">.</span>prefs<span class="ͼv">.</span>get_int(<span class="ͼz">"autohide"</span>); Y luego en uno de
+    los métodos que analizamos casi línea por línea: <span class="ͼ11">manageAutohide</span>()</p>
+<p>Ahora muchas líneas cobran sentido, recordemos esta condición: (<span class="ͼv">!</span><span
+        class="ͼy">this</span><span class="ͼv">.</span>isDndOff) <span class="ͼv">*</span> <span
+        class="ͼy">this</span><span class="ͼv">.</span>autohide <span class="ͼv">&gt;</span> <span class="ͼy">1</span>
+</p>
+<p>Cuando la vimos dijimos: <i>"Está un poco extraña..." </i>Ahora ya sabemos por qué.</p>
+<div class="row">
+    <div class="col"><span>Si sustituimos los valores del enum:</span>
+    </div>
+    <div class="col">
+        <pre><samp>false = 0
+true  = 1
+dnd   = 2</samp></pre>
+    </div>
+    <div class="col"></div>
+</div>
+<div class="row">
+    <div class="col"><span>Queda así:</span></div>
+    <div class="col">
+        <table>
+            <thead>
+                <tr>
+                    <th>autohide</th>
+                    <th>Resultado</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>0</td>
+                    <td>Nunca entra.</td>
+                </tr>
+                <tr>
+                    <td>1</td>
+                    <td>Tampoco cumple <code>&gt; 1</code>.</td>
+                </tr>
+                <tr>
+                    <td>2</td>
+                    <td>Sí cumple cuando DND está activo.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="col"></div>
+</div>
+<p>Es decir, Selenium-H aprovechó el valor numérico del <code data-start="1546" data-end="1552">enum</code> para
+    distinguir el tercer comportamiento sin escribir otro <code data-start="1612" data-end="1620">switch</code>.</p>
+<p><b>Algo interesante</b>: Este es el primer caso donde el <code data-start="2261" data-end="2269">schema</code>
+    explica una decisión que en <code data-start="2298" data-end="2312">extension.js</code> parecía un poco "mágica".
+</p>
+<p>Sin conocer el enum, la condición: <span class="ͼy">this</span><span class="ͼv">.</span>autohide <span
+        class="ͼv">&gt;</span> <span class="ͼy">1</span> era un número sacado de la nada. Ahora sabemos que <strong
+        data-start="2465" data-end="2495">no es un número arbitrario</strong>, sino el tercer valor de una enumeración.
+    Eso elimina bastante misterio.</p>
+<h4>Resumen</h4>
+<table>
+    <thead>
+        <tr>
+            <th>Elemento</th>
+            <th>Valor</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Nombre</td>
+            <td>autohide</td>
+        </tr>
+        <tr>
+            <td>Tipo</td>
+            <td>enum</td>
+        </tr>
+        <tr>
+            <td>Opciones</td>
+            <td><code>false</code>, <code>true</code>, <code>dnd</code></td>
+        </tr>
+        <tr>
+            <td>Usada en</td>
+            <td><code>loadPreferences()</code> → <code>manageAutohide()</code></td>
+        </tr>
+        <tr>
+            <td>Observación</td>
+            <td>Explica el famoso <code>this.autohide &gt; 1</code></td>
+        </tr>
+        <tr>
+            <td></td>
+            <td></td>
+        </tr>
+    </tbody>
+</table>
+<hr>
+<h3 id="enum4" class="class-enums">Enumeración N.º 4</h3>
+<pre><code><span class="ͼo">&lt;enum</span> <span class="ͼn">id</span><span class="ͼg">=</span><span class="ͼk">"org.gnome.shell.extensions.notification-center.new-notification"</span><span class="ͼo">&gt;</span>
+    <span class="ͼo">&lt;value</span> <span class="ͼn">nick</span><span class="ͼg">=</span><span class="ͼk">"none"</span> <span class="ͼn">value</span><span class="ͼg">=</span><span class="ͼk">"0"</span><span class="ͼo">/&gt;</span>
+    <span class="ͼo">&lt;value</span> <span class="ͼn">nick</span><span class="ͼg">=</span><span class="ͼk">"empty"</span> <span class="ͼn">value</span><span class="ͼg">=</span><span class="ͼk">"1"</span><span class="ͼo">/&gt;</span>
+    <span class="ͼo">&lt;value</span> <span class="ͼn">nick</span><span class="ͼg">=</span><span class="ͼk">"count"</span> <span class="ͼn">value</span><span class="ͼg">=</span><span class="ͼk">"2"</span><span class="ͼo">/&gt;</span>
+<span class="ͼo">&lt;/enum&gt;</span></code></pre>
+<h4>¿Qué representa?</h4>
+<p>Esta enumeración define <strong data-start="438" data-end="523">cómo debe reaccionar visualmente el indicador cuando
+        llegan nuevas notificaciones</strong>.</p>
+<p>No controla las notificaciones en sí, controla <strong data-start="574" data-end="614">qué información muestra el
+        indicador</strong>.</p>
+<h4>Valores posibles</h4>
+<table>
+    <thead>
+        <tr>
+            <th>Valor</th>
+            <th>Significado</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><code>none</code></td>
+            <td>No mostrar ninguna indicación adicional.</td>
+        </tr>
+        <tr>
+            <td><code>empty</code></td>
+            <td>Mostrar únicamente el indicador (sin número).</td>
+        </tr>
+        <tr>
+            <td><code>count</code></td>
+            <td>Mostrar el contador de notificaciones.</td>
+        </tr>
+    </tbody>
+</table>
+<h4>¿Dónde lo vimos?</h4>
+<p>Aquí sí lo recordamos inmediatamente.</p>
+<p>En <code data-start="927" data-end="946">loadPreferences()</code>: <span class="ͼj">this</span><span
+        class="ͼg">.</span>newNotificationAction <span class="ͼg">=</span>
+    <span class="ͼj">this</span><span class="ͼg">.</span>prefs<span class="ͼg">.</span>get_enum(<span
+        class="ͼk">"new-notification"</span>);
+</p>
+<p>Después apareció en <strong data-start="1067" data-end="1082">dos métodos:</strong></p>
+<h5><u>1. <code data-start="1091" data-end="1106">manageLabel()</code></u></h5>
+<pre><samp><span class="ͼj">this</span><span class="ͼg">.</span>notificationLabel<span class="ͼg">.</span>visible <span class="ͼg">=</span>
+    <span class="ͼm">nCount</span> <span class="ͼg">*</span> <span class="ͼj">this</span><span class="ͼg">.</span>newNotificationAction;
+
+<span class="ͼj">this</span><span class="ͼg">.</span>eventsLabel<span class="ͼg">.</span>visible <span class="ͼg">=</span>
+    <span class="ͼm">eCount</span> <span class="ͼg">*</span> <span class="ͼj">this</span><span class="ͼg">.</span>newNotificationAction</samp></pre>
+<p>Cuando lo estudiamos dijimos: </p>
+<blockquote>"¿Por qué multiplica un booleano por un enum?"</blockquote>
+<p>Ahora sabemos exactamente por qué.</p>
+<div class="row">
+    <div class="col"><span>Si sustituimos los valores:</span>
+        <pre><samp>none  = 0
+empty = 1
+count = 2</samp></pre>
+    </div>
+    <div class="col">
+    </div>
+</div>
+<div class="row">
+    <div class="col"><span>Nos queda:</span>
+        <table>
+            <thead>
+                <tr>
+                    <th>Acción</th>
+                    <th>Resultado</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>0<br></td>
+                    <td>Nunca muestra la etiqueta.</td>
+                </tr>
+                <tr>
+                    <td>1</td>
+                    <td>La etiqueta es visible, pero no cambia el texto.</td>
+                </tr>
+                <tr>
+                    <td>2</td>
+                    <td>Visible y además muestra el número.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="col"></div>
+</div>
+<p>Y luego aparece esta condición: <span class="ͼg">if</span> (<span class="ͼj">this</span><span
+        class="ͼg">.</span>newNotificationAction <span class="ͼg">==</span> <span class="ͼj">2</span>)</p>
+<p>Que ahora se traduce perfectamente como:</p>
+<blockquote>"Solo si el usuario eligió 'count'."</blockquote>
+<h5><u>2. <code data-start="1866" data-end="1884">resetIndicator()</code></u></h5>
+<p>También vimos que <code data-start="1904" data-end="1919">manageLabel()</code> era llamado desde aquí. Así que esta
+    preferencia termina influyendo en todo el comportamiento del indicador.</p>
+<h4>Una decisión de Selenium-H</h4>
+<p>Esto explica otra decisión de Selenium-H, cuando analizamos <code data-start="2098"
+        data-end="2113">manageLabel()</code> dijimos algo parecido a:</p>
+<blockquote>"Podría haber escrito un <code data-start="2167" data-end="2175">switch</code>."</blockquote>
+<p>Ahora entiendo por qué no lo hizo. </p>
+<div class="row">
+    <div class="col"><span>Como el enum está codificado:</span></div>
+    <div class="col">
+        <pre><samp>0
+1
+2</samp></pre>
+    </div>
+    <div class="col"></div>
+</div>
+<div class="row">
+    <div class="col"><span>Le permitió reutilizar el mismo valor tanto para:</span></div>
+    <div class="col">
+        <ul>
+            <li>Decidir si mostrar la etiqueta;</li>
+        </ul>
+    </div>
+    <div class="col"></div>
+</div>
+<div class="row">
+    <div class="col"><span>Como para:</span></div>
+    <div class="col">
+        <ul>
+            <li>Decidir si debía escribir el número.</li>
+        </ul>
+    </div>
+    <div class="col"></div>
+</div>
+<p>Es una implementación bastante ingeniosa.</p>
+<h4>¿La haríamos igual hoy?</h4>
+<p>Yo probablemente no. No porque esté mal, sino porque prefiero escribir código cuya intención sea evidente.</p>
+<p>Algo como: <span class="ͼg">switch</span> (<span class="ͼj">this</span><span
+        class="ͼg">.</span>newNotificationAction) es más largo... pero seis meses después se entiende en cinco segundos.
+</p>
+<h4>Lo curioso</h4>
+<p>Ya llevamos dos enums seguidos donde Selenium-H aprovecha el valor numérico. Eso empieza a decirnos algo sobre su
+    estilo de programar.</p>
+<p>Le gustaba que:</p>
+<pre><samp>0
+1
+2</samp></pre>
+<p>No fueran solamente identificadores. También fueran útiles para hacer pequeñas operaciones. No es una mala práctica;
+    simplemente es un estilo que hoy se ve menos.</p>
+<h4>Resumen</h4>
+<table>
+    <thead>
+        <tr>
+            <th>Elemento</th>
+            <th>Valor</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Nombre</td>
+            <td>new-notification</td>
+        </tr>
+        <tr>
+            <td>Tipo</td>
+            <td>enum</td>
+        </tr>
+        <tr>
+            <td>Opciones</td>
+            <td><code>none</code>, <code>empty</code>, <code>count</code></td>
+        </tr>
+        <tr>
+            <td>Usada en</td>
+            <td><code>loadPreferences()</code> → <code>manageLabel()</code> → <code>resetIndicator()</code></td>
+        </tr>
+        <tr>
+            <td>Observación</td>
+            <td>Explica por qué <code>manageLabel()</code> multiplicaba por <code>this.newNotificationAction</code> y
+                comprobaba <code>== 2</code>.</td>
+        </tr>
+        <tr>
+            <td></td>
+            <td></td>
+        </tr>
+    </tbody>
+</table>
+<hr>
+<h3 id="enum5" class="class-enums">Enumeración N.º 5 </h3>
+<pre><code><span class="ͼ13">&lt;enum</span> <span class="ͼ12">id</span><span class="ͼv">=</span><span class="ͼz">"org.gnome.shell.extensions.notification-center.clear-button-alignment"</span><span class="ͼ13">&gt;</span>
+    <span class="ͼ13">&lt;value</span> <span class="ͼ12">nick</span><span class="ͼv">=</span><span class="ͼz">"left"</span> <span class="ͼ12">value</span><span class="ͼv">=</span><span class="ͼz">"0"</span><span class="ͼ13">/&gt;</span>
+    <span class="ͼ13">&lt;value</span> <span class="ͼ12">nick</span><span class="ͼv">=</span><span class="ͼz">"center"</span> <span class="ͼ12">value</span><span class="ͼv">=</span><span class="ͼz">"1"</span><span class="ͼ13">/&gt;</span>
+    <span class="ͼ13">&lt;value</span> <span class="ͼ12">nick</span><span class="ͼv">=</span><span class="ͼz">"right"</span> <span class="ͼ12">value</span><span class="ͼv">=</span><span class="ͼz">"2"</span><span class="ͼ13">/&gt;</span>
+    <span class="ͼ13">&lt;value</span> <span class="ͼ12">nick</span><span class="ͼv">=</span><span class="ͼz">"hide"</span> <span class="ͼ12">value</span><span class="ͼv">=</span><span class="ͼz">"3"</span><span class="ͼ13">/&gt;</span>
+<span class="ͼ13">&lt;/enum&gt;</span></code></pre>
+<h4>¿Qué representa?</h4>
+<p>Este enum controla <strong data-start="404" data-end="447">la posición del botón "Clear" (Limpiar)</strong> que
+    aparece en el centro de notificaciones.</p>
+<p>No controla si se pueden borrar las notificaciones, únicamente <strong data-start="556" data-end="582">dónde aparece
+        el botón</strong> o si debe ocultarse.</p>
+<h4>Valores posibles</h4>
+<table>
+    <thead>
+        <tr>
+            <th>Valor</th>
+            <th>Significado</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><code>left</code></td>
+            <td>Alinear el botón a la izquierda.</td>
+        </tr>
+        <tr>
+            <td><code>center</code></td>
+            <td>Centrar el botón.</td>
+        </tr>
+        <tr>
+            <td><code>right</code></td>
+            <td>Alinear el botón a la derecha.</td>
+        </tr>
+        <tr>
+            <td><code>hide</code></td>
+            <td>Ocultar completamente el botón.</td>
+        </tr>
+        <tr>
+            <td></td>
+            <td></td>
+        </tr>
+    </tbody>
+</table>
+<h4>Algo diferente</h4>
+<p>Algo que me llama la atención, hasta ahora todos los enums tenían tres opciones, pero aquí Selenium-H añadió una
+    cuarta:</p>
+<pre><samp>left
+center
+right
+hide</samp></pre>
+<p>Y tiene mucho sentido, porque <strong data-start="1043" data-end="1074">"hide" no es una alineación</strong>.</p>
+<p>Es un comportamiento completamente distinto. Podría haber creado un booleano: <b><i>show-clear-button</i></b>
+    pero decidió agruparlo dentro de la misma preferencia.</p>
+<p><b>¿Me parece una buena decisión?</b> Sí, porque desde el punto de vista del usuario hay una única pregunta:</p>
+<blockquote>¿Cómo quieres mostrar el botón?</blockquote>
+<p>Las respuestas son:</p>
+<ul>
+    <li>izquierda</li>
+    <li>centro</li>
+    <li>derecha</li>
+    <li>no mostrarlo</li>
+</ul>
+<p>Todo pertenece al mismo concepto.</p>
+<h4>¿Dónde lo veremos?</h4>
+<p>Todavía no lo hemos visto durante el recorrido de <code data-start="1573" data-end="1587">extension.js</code>. Eso
+    significa que seguramente aparecerá en <code class="inline-code">prefs.js</code> o alguna función que modifique
+    la interfaz del botón y ahí podremos relacionarlo.</p>
+<p>Ahora aquí vuelve a aparecer el patrón que ya descubrimos:</p>
+<pre><samp>0
+1
+2
+3</samp></pre>
+<p>No me sorprendería encontrar luego algo como: <span class="ͼv">if</span> (<span class="ͼy">this</span><span
+        class="ͼv">.</span>clearButtonAlignment <span class="ͼv">==</span> <span class="ͼy">3</span>) y ya sabremos
+    inmediatamente que significa: <i>hide.</i> Sin necesidad de volver al XML.</p>
+<h4>¿Lo refactorizaríamos?</h4>
+<p>Sí, exactamente igual que los anteriores.</p>
+<div class="row">
+    <div class="col"><span>En lugar de:</span>
+        <pre><samp><span class="ͼv">if</span> (<span class="ͼy">this</span><span class="ͼv">.</span>clearButtonAlignment <span class="ͼv">==</span> <span class="ͼy">3</span>)</samp></pre>
+    </div>
+    <div class="col"><span>Preferiríamos:</span>
+        <pre><samp><span class="ͼv">if</span> (<span class="ͼy">this</span><span class="ͼv">.</span>clearButtonAlignment <span class="ͼv">==</span> <span class="ͼ11">ClearButtonAlignment</span><span class="ͼv">.</span>HIDE)</samp></pre>
+    </div>
+</div>
+<p>Mucho más descriptivo.</p>
+<h4>Resumen</h4>
+<table>
+    <thead>
+        <tr>
+            <th>Elemento</th>
+            <th>Valor</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Nombre</td>
+            <td><code>clear-button-alignment</code></td>
+        </tr>
+        <tr>
+            <td>Tipo</td>
+            <td><code>enum</code></td>
+        </tr>
+        <tr>
+            <td>Opciones</td>
+            <td><code>left</code>, <code>center</code>, <code>right</code>, <code>hide</code></td>
+        </tr>
+        <tr>
+            <td>Propósito</td>
+            <td>Definir la posición del botón "Clear" o esconderlo.</td>
+        </tr>
+        <tr>
+            <td>Observación</td>
+            <td>"hide" forma parte del mismo concepto de presentación, por lo que tiene sentido incluirlo en el mismo
+                enum.</td>
+        </tr>
+        <tr>
+            <td></td>
+            <td></td>
+        </tr>
+    </tbody>
+</table>
+<hr>
+<h3 id="enum6" class="class-enums">Enumeración N.º 6</h3>
+<pre><code><span class="ͼ13">&lt;enum</span> <span class="ͼ12">id</span><span class="ͼv">=</span><span class="ͼz">"org.gnome.shell.extensions.notification-center.banner-pos"</span><span class="ͼ13">&gt;</span>
+    <span class="ͼ13">&lt;value</span> <span class="ͼ12">nick</span><span class="ͼv">=</span><span class="ͼz">"left"</span> <span class="ͼ12">value</span><span class="ͼv">=</span><span class="ͼz">"0"</span><span class="ͼ13">/&gt;</span>
+    <span class="ͼ13">&lt;value</span> <span class="ͼ12">nick</span><span class="ͼv">=</span><span class="ͼz">"center"</span> <span class="ͼ12">value</span><span class="ͼv">=</span><span class="ͼz">"1"</span><span class="ͼ13">/&gt;</span>
+    <span class="ͼ13">&lt;value</span> <span class="ͼ12">nick</span><span class="ͼv">=</span><span class="ͼz">"right"</span> <span class="ͼ12">value</span><span class="ͼv">=</span><span class="ͼz">"2"</span><span class="ͼ13">/&gt;</span>
+<span class="ͼ13">&lt;/enum&gt;</span></code></pre>
+<h4>¿Qué representa?</h4>
+<p>Este enum controla <strong data-start="317" data-end="386">la posición de los banners (notificaciones emergentes o
+        "toasts")</strong> que aparecen temporalmente en la pantalla.</p>
+<p>No hay que confundirlo con el indicador del panel superior ni con el centro de notificaciones. Aquí hablamos de las
+    notificaciones flotantes que aparecen unos segundos y luego desaparecen.</p>
+<h4>Valores posibles</h4>
+<table>
+    <thead>
+        <tr>
+            <th>Valor</th>
+            <th>Significado</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><code>left</code></td>
+            <td>Mostrar el banner a la izquierda.</td>
+        </tr>
+        <tr>
+            <td><code>center</code></td>
+            <td>Mostrar el banner en el centro.</td>
+        </tr>
+        <tr>
+            <td><code>right</code></td>
+            <td>Mostrar el banner a la derecha.</td>
+        </tr>
+    </tbody>
+</table>
+<h4>¿Dónde lo vimos?</h4>
+<p>Mientras recorríamos <code data-start="888" data-end="902">extension.js</code>, vimos estas líneas dentro de <code
+        data-start="933" data-end="960">startNotificationCenter()</code>:</p>
+<pre><samp><span class="ͼ11">Main</span><span class="ͼv">.</span>messageTray<span class="ͼv">.</span>bannerAlignment <span class="ͼv">=</span> <span class="ͼy">2</span>;
+<span class="ͼ11">Main</span><span class="ͼv">.</span>messageTray<span class="ͼv">.</span>_bannerBin<span class="ͼv">.</span>set_y_align(<span class="ͼy">1</span>);</samp></pre>
+<p>Y más adelante, en <code data-start="1083" data-end="1098">undoChanges()</code>:</p>
+<pre><samp><span class="ͼ11">Main</span><span class="ͼv">.</span>messageTray<span class="ͼv">.</span>bannerAlignment <span class="ͼv">=</span> <span class="ͼy">2</span>;
+<span class="ͼ11">Main</span><span class="ͼv">.</span>messageTray<span class="ͼv">.</span>_bannerBin<span class="ͼv">.</span>set_y_align(<span class="ͼy">1</span>);</samp></pre>
+<p>En ese momento comentamos algo como:</p>
+<blockquote>"Aquí Selenium-H está modificando la posición de los banners."</blockquote>
+<p>Ahora este enum nos confirma que <strong data-start="1339" data-end="1371">esa posición es configurable</strong>.</p>
+<pre><samp><span class="ͼy">this</span><span class="ͼv">.</span>bannerPosition <span class="ͼv">=</span> <span class="ͼy">this</span><span class="ͼv">.</span>prefs<span class="ͼv">.</span>get_enum(<span class="ͼz">"banner-pos"</span>);</samp></pre>
+<p>Aún no lo hemos visto (siguiendo el orden del proyecto), pero espero encontrar algo parecido y luego algo como:</p>
+<h4>Lo que espero encontrar</h4>
+<pre><samp><span class="ͼ11">Main</span><span class="ͼv">.</span>messageTray<span class="ͼv">.</span>bannerAlignment <span class="ͼv">=</span> <span class="ͼy">this</span><span class="ͼv">.</span>bannerPosition;</samp></pre>
+<p>O quizá un pequeño <code data-start="1694" data-end="1702">switch</code>, dependiendo de cómo GNOME interprete el
+    valor.</p>
+<p>Algo que me gusta de este enum, que es muy limpio. No tiene opciones "especiales" como:</p>
+<ul>
+    <li><code>hide</code></li>
+    <li><code>auto</code></li>
+    <li><code>default</code></li>
+</ul>
+<p>Simplemente representa una alineación. Eso significa que describe un único concepto.</p>
+<h4>¿Otro "número mágico"?</h4>
+<p>Apostaría que sí, no me sorprendería encontrar en algún sitio: <span class="ͼ11">Main</span><span
+        class="ͼv">.</span>messageTray<span class="ͼv">.</span>bannerAlignment <span class="ͼv">=</span> <span
+        class="ͼy">2</span>;</p>
+<p>Y ahora ya sabemos que ese: <b>2</b> equivale a: <i>right</i></p>
+<p>Aquí sí veo una posible mejora futura y mucho más legible:</p>
+<pre><samp><span class="ͼ11">Main</span><span class="ͼv">.</span>messageTray<span class="ͼv">.</span>bannerAlignment <span class="ͼv">=</span> <span class="ͼ11">BannerPosition</span><span class="ͼv">.</span>RIGHT;</samp></pre>
+<h4>Resumen</h4>
+<table>
+    <thead>
+        <tr>
+            <th>Elemento</th>
+            <th>Valor</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Nombre</td>
+            <td><code>banner-pos</code></td>
+        </tr>
+        <tr>
+            <td>Tipo</td>
+            <td><code>enum</code></td>
+        </tr>
+        <tr>
+            <td>Opciones</td>
+            <td><code>left</code>, <code>center</code>, <code>right</code></td>
+        </tr>
+        <tr>
+            <td>Propósito</td>
+            <td>Definir la alineación horizontal de los banners de notificación.</td>
+        </tr>
+        <tr>
+            <td>Relación encontrada</td>
+            <td>Probablemente asociado a <code>Main.messageTray.bannerAlignment</code>.</td>
+        </tr>
+        <tr>
+            <td></td>
+            <td></td>
+        </tr>
+    </tbody>
+</table>
+<hr>
+<h3 id="enum7" class="class-enums">Enumeración N.º 7</h3>
+<pre><code><span class="ͼ13">&lt;enum</span> <span class="ͼ12">id</span><span class="ͼv">=</span><span class="ͼz">"org.gnome.shell.extensions.notification-center.indicator-pos"</span><span class="ͼ13">&gt;</span>
+    <span class="ͼ13">&lt;value</span> <span class="ͼ12">nick</span><span class="ͼv">=</span><span class="ͼz">"left"</span> <span class="ͼ12">value</span><span class="ͼv">=</span><span class="ͼz">"0"</span><span class="ͼ13">/&gt;</span>
+    <span class="ͼ13">&lt;value</span> <span class="ͼ12">nick</span><span class="ͼv">=</span><span class="ͼz">"center"</span> <span class="ͼ12">value</span><span class="ͼv">=</span><span class="ͼz">"1"</span><span class="ͼ13">/&gt;</span>
+    <span class="ͼ13">&lt;value</span> <span class="ͼ12">nick</span><span class="ͼv">=</span><span class="ͼz">"right"</span> <span class="ͼ12">value</span><span class="ͼv">=</span><span class="ͼz">"2"</span><span class="ͼ13">/&gt;</span>
+<span class="ͼ13">&lt;/enum&gt;</span></code></pre>
+<h4>¿Qué representa?</h4>
+<p>Este enum controla <strong data-start="332" data-end="407">la posición del indicador de la extensión en el panel
+        superior de GNOME</strong>. Es decir, el pequeño icono (y eventualmente el contador) que aparece en la barra
+    superior.</p>
+<p>No controla el banner, ni el centro de notificaciones. Controla únicamente <strong data-start="578"
+        data-end="610">dónde se coloca el indicador</strong>.</p>
+<h4>Valores posibles</h4>
+<table>
+    <thead>
+        <tr>
+            <th>Valor</th>
+            <th>Significado</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><code>left</code></td>
+            <td>Panel izquierdo.</td>
+        </tr>
+        <tr>
+            <td><code>center</code></td>
+            <td>Panel central.</td>
+        </tr>
+        <tr>
+            <td><code>right</code></td>
+            <td>Panel derecho.</td>
+        </tr>
+        <tr>
+            <td></td>
+            <td></td>
+        </tr>
+    </tbody>
+</table>
+<h4>¿Dónde lo vimos?</h4>
+<p>Durante <code data-start="819" data-end="846">startNotificationCenter()</code> vimos exactamente esta parte:</p>
+<pre><samp><span class="ͼv">let</span> <span class="ͼ11">pos</span> <span class="ͼv">=</span> <span class="ͼy">this</span><span class="ͼv">.</span>indicatorPosition;
+<span class="ͼv">let</span> <span class="ͼ11">index</span> <span class="ͼv">=</span> <span class="ͼy">this</span><span class="ͼv">.</span>indicatorIndex;
+
+<span class="ͼ11">Main</span><span class="ͼv">.</span>panel<span class="ͼv">.</span>addToStatusArea(
+    <span class="ͼz">"notification-center"</span>,
+    <span class="ͼy">this</span><span class="ͼv">.</span>_indicator,
+    <span class="ͼ11">index</span>,
+    <span class="ͼ11">pos</span>
+);</samp></pre>
+<p>En aquel momento dijimos algo como: "¿<i>Qué será <code data-start="1113" data-end="1118">pos</code></i>?" Ahora ya
+    lo sabemos. Proviene de este enum.</p>
+<p>Hay un detalle interesante, GNOME utiliza tres cajas (<code data-start="1230" data-end="1244">St.BoxLayout</code>)
+    dentro del panel:</p>
+<pre><samp>┌────────────────────────────────────────────────────────────┐
+│  Left      Center                    Right                 │
+└────────────────────────────────────────────────────────────┘</samp></pre>
+<p>Simplemente permite al usuario elegir en cuál de las tres zonas insertar el indicador.</p>
+<p><b>Recordemos</b> que también existe: <b><i>indicator-index.</i></b> Que vimos durante <code data-start="1723"
+        data-end="1750">startNotificationCenter()</code>.</p>
+<p>Eso significa que el usuario puede controlar dos cosas independientes:</p>
+<pre><samp>Zona del panel
+        +
+Índice dentro de esa zona</samp></pre>
+<p>Por ejemplo: <b><i>índice 0</i></b> o <b><i>índice 3</i></b>, es una configuración bastante flexible.</p>
+<h4>Una observación de diseño</h4>
+<p>Hasta ahora llevamos varios enums de posición:</p>
+<ul>
+    <li><code>banner-pos</code></li>
+    <li><code>indicator-pos</code><span></span></li>
+    <li><code>clear-button-alignment</code><span></span></li>
+</ul>
+<p>Y todos reutilizan exactamente el mismo patrón:</p>
+<pre><samp>LEFT   = 0
+CENTER = 1
+RIGHT  = 2</samp></pre>
+<p>Eso me hace pensar que Selenium-H fue consistente, no cambió arbitrariamente el significado de los valores entre
+    preferencias. Eso reduce muchísimo los errores.</p>
+<h4>Resumente</h4>
+<table>
+    <thead>
+        <tr>
+            <th>Elemento</th>
+            <th>Valor</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Nombre</td>
+            <td><code>indicator-pos</code></td>
+        </tr>
+        <tr>
+            <td>Tipo</td>
+            <td><code>enum</code></td>
+        </tr>
+        <tr>
+            <td>Opciones</td>
+            <td><code>left</code>, <code>center</code>, <code>right</code></td>
+        </tr>
+        <tr>
+            <td>Propósito</td>
+            <td>Definir en qué zona del panel superior se inserta el indicador de la extensión.</td>
+        </tr>
+        <tr>
+            <td>Relación encontrada</td>
+            <td><code>Main.panel.addToStatusArea(..., pos)</code> en <code>startNotificationCenter()</code>.</td>
+        </tr>
+        <tr>
+            <td></td>
+            <td></td>
+        </tr>
+    </tbody>
+</table>
+<p>Y hay algo curioso que estoy empezando a notar. Selenium-H reutiliza mucho los mismos conceptos (<code
+        data-start="3236" data-end="3242">left</code>, <code data-start="3244" data-end="3252">center</code>, <code
+        data-start="3254" data-end="3261">right</code>) en distintas partes de la interfaz, pero <strong
+        data-start="3304" data-end="3346">cada enum describe un objeto diferente</strong>. Es decir:</p>
+<ul>
+    <li><code>banner-pos</code> → ¿Dónde aparece el banner?</li>
+    <li><code>indicator-pos</code> → ¿Dónde aparece el indicador?</li>
+    <li><code>clear-button-alignment</code> → ¿Dónde aparece el botón de limpiar?</li>
+</ul>
+<p>Aunque compartan los mismos valores, cada uno representa una decisión distinta del usuario. Eso hace que el <code
+        data-start="3625" data-end="3638">gschema.xml</code> sea muy coherente y evita mezclar configuraciones que
+    conceptualmente no pertenecen al mismo elemento.</p>
+<hr>
+<h3 id="enum8" class="class-enums">Enumeración N.º 8</h3>
+<pre><code><span class="ͼ13">&lt;enum</span> <span class="ͼ12">id</span><span class="ͼv">=</span><span class="ͼz">"org.gnome.shell.extensions.notification-center.for-list"</span><span class="ͼ13">&gt;</span>
+    <span class="ͼ13">&lt;value</span> <span class="ͼ12">nick</span><span class="ͼv">=</span><span class="ͼz">"none"</span> <span class="ͼ12">value</span><span class="ͼv">=</span><span class="ͼz">"0"</span><span class="ͼ13">/&gt;</span>
+    <span class="ͼ13">&lt;value</span> <span class="ͼ12">nick</span><span class="ͼv">=</span><span class="ͼz">"count"</span> <span class="ͼ12">value</span><span class="ͼv">=</span><span class="ͼz">"1"</span><span class="ͼ13">/&gt;</span>
+    <span class="ͼ13">&lt;value</span> <span class="ͼ12">nick</span><span class="ͼv">=</span><span class="ͼz">"banner"</span> <span class="ͼ12">value</span><span class="ͼv">=</span><span class="ͼz">"2"</span><span class="ͼ13">/&gt;</span>
+    <span class="ͼ13">&lt;value</span> <span class="ͼ12">nick</span><span class="ͼv">=</span><span class="ͼz">"both"</span> <span class="ͼ12">value</span><span class="ͼv">=</span><span class="ͼz">"3"</span><span class="ͼ13">/&gt;</span>
+<span class="ͼ13">&lt;/enum&gt;</span></code></pre>
+<h4>¿Qué representa?</h4>
+<p>El nombre por sí solo es bastante ambiguo: <i>for-list</i>. Si únicamente viéramos este enum, yo diría:</p>
+<blockquote>"No tengo idea de qué lista está hablando."</blockquote>
+<p>Todavía no debemos intentar adivinarlo. Necesitamos esperar a ver el <code data-start="670"
+        data-end="677">&lt;key&gt;</code> que utiliza este enum.</p>
+<p>Lo que probablemente representa cada aplicación podía tener un perfil asociado. Por ejemplo:</p>
+<pre><code><span>Firefox
+LibreOffice
+Terminal
+Telegram</span></code></pre>
+<h4>Valores posibles</h4>
+<table>
+    <thead>
+        <tr>
+            <th>Valor</th>
+            <th>Significado literal</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><code>none</code></td>
+            <td>Ninguno: Ignorar completamente las notificaciones de esa aplicación.</td>
+        </tr>
+        <tr>
+            <td><code>count</code></td>
+            <td>Conteo: No mostrar banner, pero incrementar el contador del indicador.</td>
+        </tr>
+        <tr>
+            <td><code>banner</code></td>
+            <td>Banner: Mostrar el banner, pero no incrementar el contador.</td>
+        </tr>
+        <tr>
+            <td><code>both</code></td>
+            <td>Ambos: Mostrar el banner y además incrementar el contador.</td>
+        </tr>
+        <tr>
+            <td></td>
+            <td></td>
+        </tr>
+    </tbody>
+</table>
+<h4>¿Dónde lo vimos?</h4>
+<p>Y si recuerdas, eso encaja muy bien con algo que vimos en <code data-start="1083" data-end="1095">newNotif()</code>:
+</p>
+<pre><samp><span class="ͼv">let</span> <span class="ͼ11">applicationIndex</span> <span class="ͼv">=</span> <span class="ͼy">this</span><span class="ͼv">.</span>appBlackList<span class="ͼv">.</span>indexOf(<span class="ͼ11">source</span>[<span class="ͼ11">source</span><span class="ͼv">.</span>length<span class="ͼv">-</span><span class="ͼy">1</span>]<span class="ͼv">.</span>title);</samp></pre>
+<p>Después aparecía:</p>
+<pre><samp><span class="ͼv">switch</span>(<span class="ͼy">this</span><span class="ͼv">.</span>blackListAction) {
+    <span class="ͼv">case</span> <span class="ͼy">3</span>:
+    <span class="ͼv">case</span> <span class="ͼy">2</span>:
+        <span class="ͼy">this</span><span class="ͼv">.</span>notificationCount<span class="ͼv">--</span>;
+}</samp></pre>
+<p>En aquel momento dijimos: </p>
+<blockquote>"No sabemos todavía qué significa ese 2 o ese 3."</blockquote>
+<p>Ahora empezamos a tener contexto. Probablemente <code data-start="1456" data-end="1473">blackListAction</code> sea
+    precisamente un valor de este enum (o uno muy relacionado).</p>
+<p>Y ahora todo empieza a conectar, recuerdo otro fragmento de <code data-start="1607"
+        data-end="1619">newNotif()</code>:</p>
+<pre><samp><span class="ͼv">if</span>(<span class="ͼy">this</span><span class="ͼv">.</span>allowRunningScript <span class="ͼv">&amp;&amp;</span>
+   <span class="ͼ11">applicationIndex</span> <span class="ͼv">&gt;</span> <span class="ͼy">0</span> <span class="ͼv">&amp;&amp;</span>
+   <span class="ͼy">this</span><span class="ͼv">.</span>scriptList[<span class="ͼ11">applicationIndex</span>] <span class="ͼv">!=</span> <span class="ͼz">""</span>) {
+    <span class="ͼ11">utilspawn</span>([<span class="ͼz">"sh"</span>, <span class="ͼy">this</span><span class="ͼv">.</span>scriptList[<span class="ͼ11">applicationIndex</span>]]);
+}</samp></pre>
+<p>Eso significa que Selenium-H había construido un sistema bastante completo por aplicación:</p>
+<ul>
+    <li>ejecutar un script,</li>
+    <li>decidir si cuenta la notificación,</li>
+    <li>decidir si muestra el banner.</li>
+</ul>
+<p>No era simplemente una lista negra, era casi un <strong data-start="2037" data-end="2065">perfil de
+        comportamiento</strong>.</p>
+<p>Esto también explica el nombre: <i>for-list.</i> Al principio nos sonó extraño, ahora tiene mucho sentido. No es una
+    lista cualquiera, es la lista de aplicaciones (o perfiles).</p>
+<p>Para cada elemento de esa lista se escoge:</p>
+<pre><samp>none
+count
+banner
+both</samp></pre>
+<h4> Una pequeña diferencia</h4>
+<p>Hay una pequeña diferencia con los enums anteriores.</p>
+<p>Hasta ahora vimos muchos enums de posición:</p>
+<pre><samp>left
+center
+right</samp></pre>
+<p>Este ya representa una <strong data-start="1423" data-end="1454">selección de comportamiento</strong>.</p>
+<div class="row">
+    <div class="col"><span>Es decir, no responde a:</span>
+        <blockquote>"¿Dónde?"</blockquote>
+    </div>
+    <div class="col"><span>Sino más bien a:</span>
+        <blockquote>"¿Sobre qué elementos?"</blockquote>
+    </div>
+</div>
+<div class="row">
+    <div class="col">
+        <p>Me gusta una cosa, el autor eligió:</p>
+        <pre><samp>none
+count
+banner
+both</samp></pre>
+    </div>
+    <div class="col"></div>
+</div>
+<div class="row">
+    <div class="col">
+        <p>En lugar de crear dos booleanos, podría haber hecho algo así:</p>
+        <pre><samp>apply-count = true
+apply-banner = false</samp></pre>
+    </div>
+    <div class="col"></div>
+</div>
+<p>Pero eso genera combinaciones, con un enum, las cuatro posibilidades quedan perfectamente definidas.</p>
+<h4>Resumen</h4>
+<table>
+    <thead>
+        <tr>
+            <th>Elemento</th>
+            <th>Valor</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Nombre</td>
+            <td><code>for-list</code></td>
+        </tr>
+        <tr>
+            <td>Tipo</td>
+            <td>enum</td>
+        </tr>
+        <tr>
+            <td>Opciones</td>
+            <td><code>none</code>, <code>count</code>, <code>banner</code>, <code>both</code></td>
+        </tr>
+        <tr>
+            <td>Propósito</td>
+            <td><strong>Aún no determinado.</strong> Se necesita ver el <code>&lt;key&gt;</code> que lo utiliza antes de
+                interpretarlo.</td>
+        </tr>
+        <tr>
+            <td></td>
+            <td></td>
+        </tr>
+    </tbody>
+</table>
+<h3 id="enum9" class="class-enums">Fin del primer bloque</h3>
+<hr>
+<p>Creo que este primer bloque nos dio una base muy sólida para entender el resto del esquema.</p>
+<p>Ahora ya sabemos varias cosas:</p>
+<ul>
+    <li>cómo piensa Selenium-H al diseñar preferencias;</li>
+    <li>cuándo usa un <code>enum</code> en lugar de varios booleanos;</li>
+    <li>que mantiene una nomenclatura consistente (<code>left</code>, <code>center</code>, <code>right</code>);</li>
+    <li>y ya tenemos identificadas varias futuras refactorizaciones para eliminar números mágicos en
+        <code>extension.js</code>.
+    </li>
+</ul>
+<p><strong data-start="2807" data-end="2831">Capítulo completado.</strong> Ahora sí, cuando reanudemos la travesía,
+    entraremos en la parte donde realmente empieza la unión entre configuración y código: los <strong data-start="2963"
+        data-end="2974"><code data-start="2965" data-end="2972">&lt;key&gt;</code></strong>. Ahí será donde muchas de
+    las piezas que hemos ido viendo empezarán a encajar unas con otras. </p>

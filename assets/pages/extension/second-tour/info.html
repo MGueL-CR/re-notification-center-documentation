@@ -1,0 +1,348 @@
+<h2>Orden del recorrido de <q class="inline-code">extension.js</q></h2>
+<hr>
+<p>Yo mantendría <strong data-start="14" data-end="48">el orden de arriba hacia abajo</strong>, pero con una pequeña
+    adaptación: no vamos a detenernos con la misma profundidad en cada línea.</p>
+<p>La razón es que <code data-start="162" data-end="176">extension.js</code> no es solamente la clase <code
+        data-start="202" data-end="222">NotificationCenter</code>; antes de llegar a ella hay <strong data-start="251"
+        data-end="346">imports, constantes, variables globales, funciones auxiliares y posiblemente
+        inicialización</strong> que pueden explicar de dónde salen datos que después consume la clase.</p>
+<p>Nuestro recorrido sería:</p>
+<pre><samp>extension.js
+│
+├── 1. Imports / dependencias
+│
+├── 2. Constantes y variables globales
+│
+├── 3. Funciones auxiliares
+│
+├── 4. Definiciones de clases
+│      │
+│      └── NotificationCenter
+│
+├── 5. Métodos de NotificationCenter
+│
+└── 6. Código de inicialización / activación</samp></pre>
+<p>Pero esta vez con nuestro nuevo enfoque, para cada elemento preguntaremos:</p>
+<h4>¿De dónde viene?</h4>
+<pre><samp>GSettings
+GNOME Shell
+Gio
+Gtk
+evento
+otra función</samp></pre>
+<h4>¿Qué recibe?</h4>
+<p>Tipo, valores posibles, estructura, etc.</p>
+<h4>¿Qué hace con ello?</h4>
+<p>Transformación, almacenamiento, comparación...</p>
+<h4>¿Dónde termina ese resultado?</h4>
+<p>Otra función, una propiedad, GSettings, UI, GNOME Shell, etc.</p>
+<h4>¿Qué relación tiene con lo que ya conocemos?</h4>
+<p>Aquí es donde <code data-start="1201" data-end="1210">gschema</code> y <code data-start="1213"
+        data-end="1227">prefsGtk4.js</code> nos van a ayudar muchísimo.</p>
+<h3>¿Por qué no saltar directamente a <code data-start="1300" data-end="1320">NotificationCenter</code>?</h3>
+<hr>
+<p>Porque podríamos encontrarnos algo como:</p>
+<pre><samp><span class="ͼy">this</span><span class="ͼv">.</span>something <span class="ͼv">=</span> <span class="ͼ11">algunaFuncion</span>();</samp></pre>
+<p>Y tener que preguntarnos:</p>
+<blockquote>"¿Y quién demonios es <code data-start="1469" data-end="1486">algunaFuncion()</code>?"</blockquote>
+<p>Si seguimos desde arriba, probablemente descubriremos primero quién la define y qué información proporciona. Además,
+    podemos ir construyendo un <strong data-start="1639" data-end="1663">mapa de dependencias</strong> mientras
+    avanzamos.</p>
+<p>Así que mi propuesta concreta:</p>
+<blockquote>Empezamos exactamente donde comienza <code data-start="1758" data-end="1772">extension.js</code> y avanzamos
+    hacia abajo.</blockquote>
+<p>Pero si encontramos una sección que ya conocemos perfectamente y no aporta información nueva, la marcamos y seguimos.
+    No vamos a perder tiempo repasando línea por línea solamente por respetar el orden.</p>
+<p>Y cuando finalmente lleguemos a: <span class="ͼv">const</span> <span class="ͼ11">NotificationCenter</span> <span
+        class="ͼv">=</span> ... ahí sí vamos a tener todo el contexto necesario para entrar a la clase con mucha más
+    profundidad.</p>
+<h3>El mapa de dependencias</h3>
+<hr>
+<p>Creo que ese <strong data-start="20" data-end="44">mapa de dependencias</strong> puede terminar siendo una de las
+    piezas más útiles de todo este análisis. Porque hasta ahora hemos construido principalmente un <strong
+        data-start="174" data-end="194">mapa estructural</strong>:</p>
+<pre><samp>archivo
+ └── clase
+      └── método
+           └── función</samp></pre>
+<p>Ahora podemos construir un segundo mapa:</p>
+<pre><samp>                ┌─────────────┐
+                │   gschema   │
+                └──────┬──────┘
+                       │
+                       ▼
+                ┌─────────────┐
+                │  GSettings  │
+                └──────┬──────┘
+                       │
+             ┌─────────┴─────────┐
+             ▼                   ▼
+       prefsGtk4.js        extension.js
+             │                   │
+             │                   ▼
+             │          comportamiento
+             │             real
+             ▼
+       modifica valores</samp></pre>
+<p>Y podemos ir agregando flechas conforme descubramos relaciones.</p>
+<h5>Por ejemplo</h5>
+<p>Ya sabemos bastante de:</p>
+<pre><samp>show-media
+show-notification
+show-events</samp></pre>
+<p>Así que eventualmente podremos tener algo parecido a:</p>
+<pre><samp>gschema
+  │
+  ├── show-media ───────────────┐
+  ├── show-notification ────────┤
+  └── show-events ──────────────┤
+                                ▼
+                     extension.js
+                                │
+                     ┌──────────┴─────────┐
+                     ▼                    ▼
+             orden/visibilidad       sections-order</samp></pre>
+
+<p>Mientras que:</p>
+<pre><samp>application-list
+name-list
+script-list</samp></pre>
+<p>Formarán probablemente otro pequeño sistema:</p>
+<pre><samp>application-list ──┐
+name-list ──────────┼──► perfiles de aplicaciones
+script-list ────────┘
+                         │
+                         ▼
+                   ejecución de scripts</samp></pre>
+
+<p>Y ahí es donde podremos encontrar cosas interesantes que no son obvias mirando una función aislada.</p>
+<h4>Además, podemos marcar el tipo de relación</h4>
+<p>Por ejemplo:</p>
+<ul>
+    <li><strong>→</strong> lee</li>
+    <li><strong>←</strong> escribe</li>
+    <li><strong>⇢</strong> transforma</li>
+    <li><strong>⚡</strong> reacciona a una señal/evento</li>
+    <li><strong>⊕</strong> genera un valor derivado</li>
+    <li><strong>?</strong> todavía desconocido</li>
+</ul>
+<p>Así podríamos terminar con algo como:</p>
+<pre><samp>show-media
+    │
+    │ → lee
+    ▼
+extension.js
+    │
+    │ ⇢ transforma
+    ▼
+sections-order
+    │
+    │ → lee
+    ▼
+otra función</samp></pre>
+<div class="row">
+    <div class="col"><span>Eso nos permitirá distinguir claramente entre:</span>
+        <blockquote>"esta variable existe"</blockquote>
+    </div>
+    <div class="col"><span>y</span>
+        <blockquote>"esta variable alimenta este comportamiento concreto".</blockquote>
+    </div>
+</div>
+<p>Y cuando llegue la fase de modernización, podremos mirar el mapa y preguntar:</p>
+<blockquote>"Si quitamos esto, ¿qué flechas se rompen?"</blockquote>
+<p>Ahí tendremos una base mucho más sólida para decidir qué conservar, qué reemplazar y qué eliminar.</p>
+<p>Así que sí: <strong data-start="2651" data-end="2720">mapa estructural + mapa de dependencias + puntos de
+        investigación</strong>. Creo que tenemos un muy buen método para este segundo abordaje de <code
+        data-start="2788" data-end="2802">extension.js</code>.</p>
+<h3>¿Cómo vamos a trabajar con startNotificationCenter()?</h3>
+<hr>
+<p><code data-start="65" data-end="92">startNotificationCenter()</code> merece que cambiemos un poco el ritmo, porque
+    aquí ya no estamos ante una función que simplemente consulta una preferencia o modifica un contador. Esta es la
+    función que <strong data-start="263" data-end="370">toma todas las piezas que hemos estudiado y construye/inyecta
+        Notification Center dentro de GNOME Shell</strong>.</p>
+<p>Además, ya tenemos una ventaja enorme respecto al primer recorrido: conocemos de dónde salen muchas de las variables
+    que aquí vamos a encontrar.</p>
+<h4>Antes de entrar en el código</h4>
+<p>Cuando me pases <code data-start="572" data-end="599">startNotificationCenter()</code>, propongo seguir cada bloque
+    con cuatro preguntas:</p>
+<ol>
+    <li>¿Qué objeto de GNOME está tocando?</li>
+    <li>¿Qué recibe de <code>GSettings</code> o de nuestras preferencias?</li>
+    <li>¿Qué modifica físicamente en la interfaz?</li>
+    <li>¿Qué dependencia deja preparada para otra función?</li>
+</ol>
+<p>Y, especialmente, vamos a separar:</p>
+<pre><samp>PREFERENCIAS
+     ↓
+loadPreferences()
+     ↓
+ESTADO INTERNO
+     ↓
+startNotificationCenter()
+     ↓
+ESTRUCTURA DE GNOME SHELL
+     ↓
+Notification Center funcionando</samp></pre>
+<p>También iremos marcando con 🟡 las partes que dependen de <strong data-start="1136" data-end="1168">APIs internas de
+        GNOME Shell</strong>, porque esas son las que más nos interesarán cuando lleguemos a GNOME 41+.</p>
+<p>Y ahora que ya conocemos:</p>
+<div class="row">
+    <div class="col">
+        <ul>
+            <li>eventsSection</li>
+            <li>mediaSection</li>
+            <li>notificationSection</li>
+            <li>_messageList</li>
+        </ul>
+    </div>
+    <div class="col">
+        <ul>
+            <li>dateMenuVbox</li>
+            <li>showingSections</li>
+            <li>eventsSectionPosition</li>
+            <li>eventsSectionhere</li>
+        </ul>
+    </div>
+    <div class="col">
+        <ul>
+            <li>manageEvents()</li>
+            <li>removeSection()</li>
+            <li>shouldShowEventsSection()</li>
+            <li>resetIndicator()</li>
+        </ul>
+    </div>
+</div>
+<p>Por lo que esta vez deberíamos poder leer <code data-start="1558" data-end="1585">startNotificationCenter()</code>
+    con mucha más claridad.</p>
+<h4>Ahora el recorrido cambia bastante</h4>
+<p>En la primera pasada estábamos prácticamente <strong data-start="98" data-end="131">identificando a los
+        pasajeros</strong>: quién era cada variable, qué función tenía cada método y qué significaban los nombres.</p>
+<p>Ahora ya tenemos el manifiesto del barco:</p>
+<pre><samp>gschema
+   ↓
+prefsGtk4.js
+   ↓
+GSettings
+   ↓
+loadPreferences()
+   ↓
+estado interno de NotificationCenter
+   ↓
+startNotificationCenter()
+   ↓
+modificaciones de GNOME Shell
+   ↓
+eventos / notificaciones / calendario
+   ↓
+indicador y menú</samp></pre>
+<p>Y eso nos permite hacer algo mucho más interesante: <strong data-start="566" data-end="586">seguir los
+        datos</strong>, no solamente las funciones.</p>
+<p>Por ejemplo, si en <code data-start="636" data-end="663">startNotificationCenter()</code> encontramos: <span
+        class="ͼy">this</span><span class="ͼv">.</span>prefs<span class="ͼv">.</span>get_boolean(...) ya no necesitamos
+    detenernos demasiado en qué es <code data-start="774" data-end="781">prefs</code>: sabemos que viene de <code
+        data-start="804" data-end="815">GSettings</code> y podemos ir directamente a <strong data-start="844"
+        data-end="893">qué preferencia controla y qué efecto produce</strong>.</p>
+<p>Y si encontramos algo como: <span class="ͼy">this</span><span class="ͼv">.</span>_messageList<span
+        class="ͼv">.</span>_sectionList<span class="ͼv">...</span> lo vamos a marcar como: </p>
+<blockquote>🟡 <strong data-start="1006" data-end="1044">Dependencia interna de GNOME Shell.</strong></blockquote>
+<p>Porque esa es una de las zonas donde probablemente tendremos que comprobar qué cambió en las versiones modernas.</p>
+<p>También vamos a poder distinguir entre tres tipos de cosas:</p>
+<ul>
+    <li>🟢 <strong>Lógica propia de la extensión</strong> → probablemente reutilizable.</li>
+    <li>🔵 <strong>Configuración/GSettings</strong> → comparar con nuestro <code>gschema</code>.</li>
+    <li>🟡 <strong>API/estructura interna de GNOME</strong> → candidato para pruebas y adaptación.</li>
+</ul>
+<p>Y sobre todo, no vamos a caer en la tentación de "modernizar" algo simplemente porque se vea viejo. Primero
+    entendemos <strong data-start="1557" data-end="1598">por qué está ahí y qué función cumple</strong>; después
+    decidimos si se conserva, se reemplaza o se elimina.</p>
+<h3>¿Cómo vamos a trabajar con undoChanges()?</h3>
+<hr>
+<p><strong data-start="24" data-end="110"><code data-start="26" data-end="41">undoChanges()</code> es una excelente
+        función para cerrar el análisis de <code data-start="94" data-end="108">extension.js</code></strong>, porque
+    funciona casi como el espejo de <code data-start="151" data-end="178">startNotificationCenter()</code>. Ahí podremos
+    comprobar algo muy importante: <strong data-start="225" data-end="370">todo lo que <code data-start="239"
+            data-end="266">startNotificationCenter()</code> modifica, mueve, conecta o reemplaza, ¿realmente queda
+        restaurado cuando la extensión se deshabilita?</strong></p>
+<p>Cuando me pases <code data-start="388" data-end="403">undoChanges()</code> la podemos estudiar con ese enfoque:</p>
+<ul>
+    <li>qué elementos devuelve a su padre original;<span></span>
+    </li>
+    <li>
+        qué actores elimina;
+    </li>
+    <li>
+        qué señales desconecta;
+    </li>
+    <li>
+        qué propiedades restaura;
+    </li>
+    <li>
+        qué modificaciones al <code>dateMenu</code> revierte;
+    </li>
+    <li>
+        qué pasa con DND;
+    </li>
+    <li>
+        qué pasa con el shortcut;
+    </li>
+    <li>
+        qué ocurre con <code>Main.messageTray</code>;
+    </li>
+    <li>
+        y, especialmente, si queda algún cambio persistente después de <code>disable()</code>.</li>
+</ul>
+<p>Y al terminarlo podremos decir que tenemos <strong data-start="817" data-end="859"><code data-start="819"
+            data-end="833">extension.js</code> completamente analizado</strong>, incluyendo el mapa de dependencias que
+    construimos durante el recorrido.</p>
+<p>Lo hacemos en este orden:</p>
+<ol>
+    <li><strong>Analizamos <code>undoChanges()</code> línea por línea</strong>, igual que hicimos con
+        <code>startNotificationCenter()</code>.
+    </li>
+    <li>Nos enfocamos especialmente en la relación <strong><code>startNotificationCenter()</code> ↔
+            <code>undoChanges()</code></strong>:</li>
+    <ul>
+        <li>qué se modifica;
+        </li>
+        <li>
+            qué se mueve;
+        </li>
+        <li>
+            qué se conecta;
+        </li>
+        <li>
+            qué se desconecta;
+        </li>
+        <li>
+            qué se restaura;
+        </li>
+        <li>
+            y qué, si existe, podría quedar sin restaurar.</li>
+    </ul>
+    <li><strong>No hacemos cambios al código</strong>. Seguimos estrictamente en la fase de entender el código
+        existente.</li>
+    <li>Cuando terminemos <code>undoChanges()</code> y con ello <strong>todo <code>extension.js</code></strong>, ahí sí
+        hacemos:</li>
+    <ul>
+        <li><strong>Mapa de flujo</strong> de <code>extension.js</code>.</li>
+        <li><strong>Mapa mental</strong> de la extensión y sus dependencias principales.</li>
+    </ul>
+</ol>
+<p>Así evitamos construir los mapas mientras todavía nos faltan piezas y podemos hacerlos sobre el comportamiento
+    completo que ya entendimos.</p>
+<p>Lo estudiaremos por bloques, es <strong data-start="14" data-end="32">la mejor forma</strong>. Así mantenemos el
+    mismo método que hemos usado durante todo <code data-start="94" data-end="108">extension.js</code>.</p>
+<p>Tú me pasas cada bloque y nosotros:</p>
+<ol>
+    <li>Identificamos qué hace.</li>
+    <li>Vemos <strong>qué objeto o componente de GNOME está afectando</strong>.</li>
+    <li>Lo relacionamos con lo que vimos anteriormente en <code>startNotificationCenter()</code>.</li>
+    <li>Identificamos <strong>qué estado está restaurando o eliminando</strong>.</li>
+    <li>Anotamos cualquier <strong>dependencia interna o comportamiento interesante</strong>.</li>
+    <li>Y <strong>no modificamos nada</strong>.</li>
+</ol>
+<p>Además, si encontramos algo que parezca extraño o potencialmente problemático, lo dejamos como <strong
+        data-start="588" data-end="609">punto de análisis</strong>, no como corrección. Y mantenemos nuestro acuerdo:
+    <strong data-start="662" data-end="768">los mapas de flujo y mental los hacemos únicamente cuando <code
+            data-start="722" data-end="737">undoChanges()</code> esté completamente terminado</strong>.
+</p>

@@ -1,152 +1,101 @@
 <!doctype html>
-<html lang="es" data-theme="sakura">
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Documentación de Re: Notification Center</title>
+    <link rel="shortcut icon" href="/assets/images/favicon.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="/assets/css/hljs-style.css" />
+    <link rel="stylesheet" href="/assets/css/tabbox.css" />
+    <link rel="stylesheet" href="/assets/css/classless.css" />
+    <link rel="stylesheet" href="/assets/css/styles.css" />
+  </head>
 
-<head>
-	<meta charset="UTF-8" />
-	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-	<title>Guia de la documentación</title>
-	<link rel="shortcut icon" href="/assets/images/favicon.ico" type="image/x-icon">
-	<link rel="stylesheet" href="/assets/css/classless.css" />
-	<link rel="stylesheet" href="/assets/css/hljs-style.css" />
-	<link rel="stylesheet" href="/assets/css/styles.css" />
-</head>
-
-<body>
-	<header class="px-1">
-		<section>
-			<div class="card hint">
-				<h1>Documentación de Re: Notification Center</h1>
-				<hr />
-				<p>
-					El objetivo de esta página es documentar y organizar
-					todo lo visto para entenger como está construida la
-					extensión Notification Center. Toda la documentación
-					está basada en la versión 24.0 de dicha extension, de
-					acuerdo a como se vaya desarrollando aparareceran la
-					documentación de los nuevos cambios.
-				</p>
-			</div>
-		</section>
-	</header>
-	<main class="px-1">
-		<div class="row">
-			<div class="col-4">
-				<div class="card hint">
-					<h2>Secciones</h2>
-					<hr />
-					<ol id="menu-main" class="main-list p-0">
-						<li>
-							<span class="list-item" data-name="conceptos">HTML and CSS</span>
-							<ol class="sub-list">
-								<li class="list-item">HTML Tutorial</li>
-								<li class="list-item">CSS Tutorial</li>
-								<li class="list-item">
-									Bootstrap Tutorial
-								</li>
-							</ol>
-						</li>
-						<li>
-							<span class="list-item" data-name="estructura">JavaScript</span>
-							<ol class="sub-list">
-								<li class="list-item">
-									JavaScript Tutorial
-								</li>
-								<li>
-									<span class="list-item" data-name="estructura">jQuery Tutorial</span>
-									<ol class="sub-sub-list">
-										<li class="list-item">Item</li>
-										<li class="list-item">Item</li>
-										<li class="list-item">Item</li>
-									</ol>
-								</li>
-								<li class="list-item">JSON Tutorial</li>
-							</ol>
-						</li>
-						<li class="list-item">Server Side</li>
-						<ol class="sub-list">
-							<li class="list-item">SQL Tutorial</li>
-							<li class="list-item">PHP Tutorial</li>
-						</ol>
-					</ol>
-				</div>
-			</div>
-			<div class="col">
-				<section id="show-content" class="card">
-					<section>
-						<div class="row m-0">
-							<div class="col" style="text-align: center">
-								<h2>Re: Notification Center</h2>
-							</div>
-						</div>
-						<hr />
-					</section>
-					<article>
-						<h3>Instrucciones:</h3>
-						<p>
-							Para acceder al contenido solo debe cliquear un
-							elemento de la columna de la derecha. Cada
-							elemento contine una breve explicación, uno o
-							varios ejemlos, comentarios, descriciones y
-							referencias.
-						</p>
-					</article>
-					<ol>
-						<li>
-							Item
-							<ol>
-								<li>subitem</li>
-								<li>subitem</li>
-								<li>subitem</li>
-							</ol>
-						</li>
-						<li>Item</li>
-						<li>Item</li>
-					</ol>
-				</section>
-			</div>
-		</div>
-	</main>
-	<footer class="hint" style="overflow: unset">
-		<hr />
-		<div class="row">
-			<div class="col" style="text-align: center">
-				Estado: En Edición
-			</div>
-			<div class="col"></div>
-			<div class="col" style="align-items: center8">versión: 1.0</div>
-		</div>
-	</footer>
-	<script>
-		document.addEventListener("DOMContentLoaded", () => {
-			const menu = document.getElementById("menu-main");
-			const contenedor = document.getElementById("show-content");
-
-			menu.addEventListener("click", async (evento) => {
-				if (evento.target.classList.contains("list-item")) {
-
-					const pagina = evento.target.getAttribute("data-name");
-					const urlDestino = pagina
-						? `/assets/pages/${pagina}.html`
-						: "/assets/pages/pag404.html";
-
-					try {
-						const respuesta = await fetch(urlDestino);
-
-						if (!respuesta.ok) {
-							throw new Error(
-								"No se pudo cargar el contenido",
-							);
-						}
-
-						const html = await respuesta.text();
-						contenedor.innerHTML = html;
-					} catch (error) {
-						contenedor.innerHTML = `<p>Error al cargar la sección: ${error.message}</p>`;
-					}
-				}
-			});
-		});
-	</script>
-</body>
-
+  <body>
+    <header id="headerPage" class="px-1">
+      <nav id="menuTop" class="menu-top">
+        <ul>
+          <li class="logo-web">Notification Center</li>
+          <li class="menu-item" data-name="intro-main">Inicio <a href="#"></a></li>
+          <li class="menu-item" data-section="extension" data-name="sections/extension-folder">
+            Extension <a href="#">&#8964;</a>
+            <ul>
+              <li class="submenu-item" data-name="ext-folder/metadata">metadata.json</li>
+              <li class="submenu-item" data-name="ext-folder/extension">extension.js</li>
+              <li class="submenu-item" data-name="ext-folder/stylesheet">stylesheet.css</li>
+              <li class="submenu-item" data-name="ext-folder/preferences">prefs.js</li>
+            </ul>
+          </li>
+          <li class="menu-item" data-section="schemas" data-name="sections/schemas-folder">
+            Schemas <a href="#">&#8964;</a>
+            <ul>
+              <li class="submenu-item" data-name="schemas/info">Información</li>
+              <li class="submenu-item" data-name="schemas/enums">Enumeraciones</li>
+              <li class="submenu-item" data-name="schemas/keys">Keys</li>
+            </ul>
+          </li>
+          <li class="menu-item" data-section="locale" data-name="sections/locale-folder">
+            Locale <a href="#">&#8964;</a>
+            <ul>
+              <li class="submenu-item" data-name="locale/info">Información</li>
+              <li class="submenu-item" data-name="locale/file-pot">Archivo .POT</li>
+              <li class="submenu-item" data-name="locale/file-po">Archivo .PO</li>
+              <li class="submenu-item" data-name="locale/file-mo">Archivo .MO</li>
+            </ul>
+          </li>
+          <li class="menu-item" data-section="extras" data-name="sections/extras-folder">
+            Otros <a href="#">&#8964;</a>
+            <ul>
+              <li class="submenu-item" data-name="extras/install">INSTALL</li>
+              <hr />
+              <li class="submenu-item" data-name="extras/readme">README</li>
+              <li class="submenu-item" data-name="extras/license">LICENSE</li>
+              <hr />
+              <li class="submenu-item" data-name="extras/images-folder">IMAGES/</li>
+            </ul>
+          </li>
+          <li class="menu-item float-right" data-name="intro-main" title="Go to Github">
+            <a
+              class="link-github"
+              href="https://github.com/MGueL-CR/re-notification-center"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Github &#127760;
+            </a>
+          </li>
+          <li class="menu-item float-right" data-name="intro-main">
+            Anotaciones <a href="#">&#8964;</a>
+            <ul>
+              <li class="submenu-item" data-name="annotations/translate">Las Traduciones</li>
+              <hr />
+              <li class="submenu-item" data-name="annotations/filestypemo">Archivos .MO</li>
+              <hr />
+              <li class="submenu-item" data-name="annotations/magicNums">Números Mágicos</li>
+              <hr />
+              <li class="submenu-item" data-name="annotations/animateBanner">Animar Banner</li>
+              <hr />
+              <li class="submenu-item" data-name="annotations/classNamePrefs">Eliminar Sufijos</li>
+              <hr />
+              <li class="submenu-item" data-name="annotations/theoryPrefCombo">Teoría en prefCombo()</li>
+            </ul>
+          </li>
+        </ul>
+      </nav>
+    </header>
+    <main id="mainContent" class="main-content px-1 fade-in"></main>
+    <footer class="hint mt-1" style="overflow: unset">
+      <hr />
+      <div class="row px-1">
+        <div class="col">
+          <span>Versión: 1.0 </span>
+        </div>
+        <div class="col" style="text-align: center">&#169; 2026 &#11050; Re: Notification Center</div>
+        <div class="col">
+          <span class="float-right">MGueL-CR</span>
+        </div>
+      </div>
+    </footer>
+    <script src="/assets/scripts/main.js"></script>
+  </body>
 </html>

@@ -1,0 +1,108 @@
+<header id="floatBaner" class="float-banner">
+    <span class="float-span" data-name="extension/first-tour/bloques/bloque01"></span>
+    <span class="float-span" data-name="extension/first-tour/bloques/bloque02"></span>
+    <span class="float-span" data-name="extension/first-tour/bloques/bloque03"></span>
+    <span class="float-span" data-name="extension/first-tour/bloques/bloque04"></span>
+    <span class="float-span" data-name="extension/first-tour/bloques/bloque05"></span>
+    <span class="float-span" data-name="extension/first-tour/bloques/bloque06"></span>
+    <span class="float-span" data-name="extension/first-tour/bloques/bloque07"></span>
+    <span class="float-span" data-name="extension/first-tour/bloques/bloque08"></span>
+</header>
+<h2>startNotificationCenter()</h2>
+<hr>
+<p>Ahora lo podemos describir como un <strong data-start="701" data-end="725">director de orquesta</strong>. </p>
+<p>Él no hace todo el trabajo. Más bien:</p>
+<ul>
+    <li>crea los widgets;</li>
+    <li>conecta señales (<code>connect()</code>);</li>
+    <li>carga preferencias;</li>
+    <li>mueve secciones;</li>
+    <li>inicializa estados;</li>
+    <li>y delega el resto a métodos especializados.</li>
+</ul>
+<p>Es decir, pasó de ser un "monstruo de 300 líneas" a un mapa donde ya conocemos casi todas las habitaciones.</p>
+<h3>¿Qué hace <code data-start="1115" data-end="1142">startNotificationCenter()</code>?</h3>
+<hr>
+<blockquote>"Inicializa completamente la extensión: construye la interfaz, conecta los eventos del usuario, carga la
+    configuración, sincroniza el estado visual y deja preparado el Notification Center para empezar a funcionar."
+</blockquote>
+<h3>Llamadas a estos métodos:</h3>
+<hr>
+<p>Durante <code data-start="156" data-end="183">startNotificationCenter()</code> fuimos encontrando llamadas a estos
+    métodos. Hagamos un pequeño repaso para asegurarnos de que no se nos escapó ninguno y los fuimos analizando uno por
+    uno..</p>
+<ul>
+    <li><code>middleClickDndToggle()</code> </li>
+    <li><code>loadDndStatus()</code> </li>
+    <li><code>dndToggle()</code> </li>
+    <li><code>loadPreferences()</code> </li>
+    <li><code>manageEvents()</code> </li>
+    <li><code>manageAutohide()</code> </li>
+    <li><code>manageLabel()</code> </li>
+    <li><code>manageIconChange()</code> </li>
+    <li><code>iconThemeChanged()</code> </li>
+    <li><code>setNotificationIconName()</code></li>
+</ul>
+<h3>Lo organizado</h3>
+<hr>
+<p>Me encanta cómo está organizado. Sin leer comentarios ya puedo dividirlo mentalmente.</p>
+<pre><samp class="samp-block">1.
+Verificación de actualización
+
+2.
+Construcción del indicador
+
+3.
+Mover elementos del panel
+
+4.
+Construcción del menú
+
+5.
+Configurar botón Clear
+
+6.
+Configurar DND
+
+7.
+Aplicar estado inicial
+
+8.
+Configurar banner y widgets
+
+9.
+Registrar atajos de teclado
+
+10.
+Conectar señales
+
+11.
+Aplicar preferencias visuales</samp></pre>
+<h3>La propuesta</h3>
+<hr>
+<p>Analizar las 170 líneas de golpe no es conveniente. Creo que perderíamos la oportunidad de entenderlas. Hagamos
+    exactamente lo mismo que hicimos con <code data-start="3890" data-end="3899">_init()</code>. Dividámoslo y vayamos
+    bloque por bloque.</p>
+<pre><samp class="samp-block">Bloque 1
+Verificación de actualización
+
+Bloque 2
+Creación del indicador
+
+Bloque 3
+Reorganización del menú
+
+Bloque 4
+Configuración DND
+
+Bloque 5
+Configurar banner y widgets
+
+Bloque 6
+Atajos
+
+Bloque 7
+Signals
+
+Bloque 8
+Preferencias visuales</samp></pre>

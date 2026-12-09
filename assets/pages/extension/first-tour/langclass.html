@@ -1,0 +1,163 @@
+<aside id="listBlocks" class="list-blocks">
+    <div class="card">
+        <p>Funciones:</p>
+        <div class="list-links">
+            <a href="#show-content" class="item-link" data-name="extension/first-tour/class/funtions">Funciones</a>
+            <hr>
+            <a href="#show-content" class="item-link" data-name="extension/first-tour/class/init">_init()</a>
+            <a href="#show-content" class="item-link"
+                data-name="extension/first-tour/class/onOpenStateChanged">_onOpenStateChanged()</a>
+            <a href="#show-content" class="item-link"
+                data-name="extension/first-tour/class/startNotificationCenter">startNotificationCenter()</a>
+            <a href="#show-content" class="item-link"
+                data-name="extension/first-tour/class/middleClickDndToggle">middleClickDndToggle()</a>
+            <a href="#show-content" class="item-link"
+                data-name="extension/first-tour/class/loadDndStatus">loadDndStatus()</a>
+            <a href="#show-content" class="item-link" data-name="extension/first-tour/class/dndToggle">dndToggle()</a>
+            <a href="#show-content" class="item-link"
+                data-name="extension/first-tour/class/loadPreferences">loadPreferences()</a>
+            <a href="#show-content" class="item-link"
+                data-name="extension/first-tour/class/manageEvents">manageEvents()</a>
+            <a href="#show-content" class="item-link"
+                data-name="extension/first-tour/class/manageAutohide">manageAutohide()</a>
+            <a href="#show-content" class="item-link"
+                data-name="extension/first-tour/class/manageLabel">manageLabel()</a>
+            <a href="#show-content" class="item-link"
+                data-name="extension/first-tour/class/manageIconChange">manageIconChange()</a>
+            <a href="#show-content" class="item-link"
+                data-name="extension/first-tour/class/iconThemeChanged">iconThemeChanged()</a>
+            <a href="#show-content" class="item-link"
+                data-name="extension/first-tour/class/setNotificationIconName">setNotificationIconName()</a>
+            <a href="#show-content" class="item-link"
+                data-name="extension/first-tour/class/undoChanges">undoChanges()</a>
+            <a href="#show-content" class="item-link"
+                data-name="extension/first-tour/class/first-tour/animateOnNewNotification">animateOnNewNotification()</a>
+            <a href="#show-content" class="item-link" data-name="extension/first-tour/class/blinkIcon">blinkIcon()</a>
+            <a href="#show-content" class="item-link"
+                data-name="extension/first-tour/class/blinkIconStopIfBlinking">blinkIconStopIfBlinking()</a>
+            <a href="#show-content" class="item-link"
+                data-name="extension/first-tour/class/resetIndicator">resetIndicator()</a>
+            <a href="#show-content" class="item-link" data-name="extension/first-tour/class/newNotif">newNotif()</a>
+            <a href="#show-content" class="item-link" data-name="extension/first-tour/class/remNotif">remNotif()</a>
+            <a href="#show-content" class="item-link"
+                data-name="extension/first-tour/class/removeSection">removeSection()</a>
+        </div>
+    </div>
+</aside>
+<h2>¿Qué es NotificationCenter?</h2>
+<hr>
+<p>Hay un concepto que apareció varias veces y que todavía no conocemos, <code
+        class="inline-code">NotificationCenter</code>, Nosotros ya sabemos <strong data-start="317"
+        data-end="332">cuándo nace, </strong>Ahora necesitamos saber <strong data-start="359" data-end="369">qué
+        es</strong>.</p>
+<pre><code><span class="ͼg">const</span><span> </span><span class="ͼm">NotificationCenter</span><span> </span><span class="ͼg">=</span><span> </span><span class="ͼg">new</span><span> </span><span class="ͼm">LangClass</span><span>({
+    Name: </span><span class="ͼk">'NotificationCenter'</span><span>,
+    ...</span></code></pre>
+<h3>¿Por qué?</h3>
+<hr>
+<p>Porque quiero responder otra pregunta de arquitectura. Hasta ahora sabemos:</p>
+<pre><samp>GNOME
+    │
+    ▼
+ enable()
+    │
+    ▼
+ new NotificationCenter()
+</samp></pre>
+<p>Pero ahora la pregunta es:</p>
+<blockquote>¿Qué es NotificationCenter?</blockquote>
+<p>Y también:</p>
+<ul>
+    <li>¿Hereda de <code>PanelMenu.Button</code>?</li>
+    <li>¿Hereda de <code>PopupMenu</code>?</li>
+    <li>¿No hereda de nadie?</li>
+    <li>¿Es simplemente un objeto que contiene otros objetos?</li>
+</ul>
+<p>Eso cambia completamente nuestra comprensión del proyecto.</p>
+<hr>
+<h3>Lo que espero encontrar</h3>
+<p>En esa época GJS todavía se utilizaba mucho y creo que veremos algo parecido a:</p>
+<pre><code><span class="ͼg">const</span><span> </span><span class="ͼm">NotificationCenter</span><span> </span><span class="ͼg">=</span><span> </span><span class="ͼg">new</span><span> </span><span class="ͼm">Lang</span><span class="ͼg">.</span><span>Class({
+
+    Name: </span><span class="ͼk">'NotificationCenter'</span><span>,
+
+    _init: </span><span class="ͼg">function</span><span> () {
+
+    },
+
+    destroy: </span><span class="ͼg">function</span><span> () {
+
+    }
+
+});</span></code></pre>
+<p>Y ya tendríamos identificado el "corazón" de la extensión.</p>
+<p>Fíjate en una cosa.</p>
+<div class="row">
+    <div class="col">
+        <p>No existe:</p>
+        <pre><code><span class="ͼm">constructor</span><span>()</span></code></pre>
+    </div>
+    <div class="col">
+        <p>Existe:</p>
+        <pre><code><span class="ͼm">_init</span><span>()</span></code></pre>
+    </div>
+</div>
+<p>Y ahí ya podemos hacer una equivalencia mental.</p>
+<h3>JavaScript moderno</h3>
+<hr>
+<p>Si hoy escribiéramos una clase sería algo así:</p>
+<pre><code><span class="ͼg">class</span><span> </span><span class="ͼl">NotificationCenter</span><span> {
+
+    constructor() {
+
+    }
+
+    startNotificationCenter() {
+
+    }
+
+    destroy() {
+
+    }
+
+}</span></code></pre>
+<h3>Un traductor mental</h3>
+<hr>
+<p>A partir de este punto quiero que tengas esta tabla en la cabeza. Con solo esta tabla, de repente el código deja de
+    verse "raro".</p>
+<div class="row">
+    <div class="col-2"></div>
+    <div class="col">
+        <table>
+            <thead>
+                <tr>
+                    <th>JavaScript moderno</th>
+                    <th>GJS antiguo</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>class</code></td>
+                    <td><code>new Lang.Class</code></td>
+                </tr>
+                <tr>
+                    <td><code>constructor()</code></td>
+                    <td><code>_init()</code></td>
+                </tr>
+                <tr>
+                    <td><code>extends</code></td>
+                    <td><code>Extends:</code></td>
+                </tr>
+                <tr>
+                    <td><code>super()</code></td>
+                    <td><code>this.parent()</code></td>
+                </tr>
+                <tr>
+                    <td><code>metodo()</code></td>
+                    <td><code>metodo: function()</code></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="col-2"></div>
+</div>

@@ -1,0 +1,2252 @@
+<aside class="list-blocks">
+    <div class="symbol-tab">
+        <div class="symbol">
+            <div class="icon-bar"></div>
+        </div>
+    </div>
+    <div class="card">
+        <p>Secciones:</p>
+        <div class="list-links">
+            <a href="#section1">PrefsWindowForAppList</a>
+            <a href="#section2">_init ( ) { ... }</a>
+            <hr>
+            <a href="#section3">appViewChange()</a>
+            <a href="#section4">attachLabel()</a>
+            <a href="#section5">addApp ()</a>
+            <a href="#section6">displayPrefs ()</a>
+            <a href="#section7">makeList ()</a>
+            <a href="#section8">prefCombo ()</a>
+            <a href="#section9">prefSwitch ()</a>
+            <a href="#section10">refreshList ()</a>
+            <a href="#section11">removeApp ()</a>
+            <a href="#section12">fileManagementDialogWindow ()</a>
+            <a href="#section13">showPrefs ()</a>
+            <a href="#section14">setNotificationBannerPolicy ()</a>
+            <hr>
+            <a href="#section15">Observaciones</a>
+        </div>
+    </div>
+</aside>
+<h2 id="section1" class="class-prefs">PrefsWindowForAppList</h2>
+<hr>
+<p>Aquí empezamos con otra de las clases <strong data-start="48" data-end="63">específicas</strong> de preferencias,
+    esta ya tiene una responsabilidad concreta: <strong data-start="184" data-end="255">las preferencias relacionadas
+        con la lista de aplicaciones/perfiles</strong>.</p>
+<pre><code><span class="ͼv">const</span> <span class="ͼ11">PrefsWindowForAppList_NotificationCenterExtension</span> <span class="ͼv">=</span> <span class="ͼv">new</span> <span class="ͼ11">GObject</span><span class="ͼv">.</span>Class({
+
+  Name: <span class="ͼz">'PrefsWindowForAppList_NotificationCenterExtension'</span>,
+  Extends: <span class="ͼ11">Gtk</span><span class="ͼv">.</span>Grid,
+
+  _init: <span class="ͼv">function</span>() {
+  
+    <span class="ͼy">this</span><span class="ͼv">.</span>parent();
+
+  }</code></pre>
+<h4>La clase</h4>
+<pre><code><span class="ͼv">const</span> <span class="ͼ11">PrefsWindowForAppList_NotificationCenterExtension</span> <span class="ͼv">=</span> <span class="ͼv">new</span> <span class="ͼ11">GObject</span><span class="ͼv">.</span>Class</code></pre>
+<p>Crea la clase que anteriormente vimos siendo instanciada en <code data-start="673" data-end="708">Prefs</code>:
+</p>
+<pre><samp>this.appListPrefs =
+    new PrefsWindowForAppList_NotificationCenterExtension();</samp></pre>
+<p>Así que ahora estamos entrando en <strong data-start="845" data-end="884">qué contiene esa pestaña
+        "Profiles"</strong> que vimos en el <code data-start="901" data-end="910">_init()</code> de <code
+        data-start="914" data-end="949">Prefs_NotificationCenterExtension</code>:</p>
+<pre><samp><span class="ͼy">this</span><span class="ͼv">.</span>add_titled(
+    <span class="ͼy">this</span><span class="ͼv">.</span>appListPrefs,
+    <span class="ͼz">"Profiles"</span>,
+    <span class="ͼ11">_</span>(<span class="ͼz">"Profiles"</span>)
+);</samp></pre>
+<p>La relación queda:</p>
+<pre><samp>Prefs_NotificationCenterExtension
+│
+└── appListPrefs
+    │
+    ▼
+PrefsWindowForAppList_NotificationCenterExtension
+    │
+    ▼
+pestaña "Profiles"</samp></pre>
+<h4>Hereda de <code data-start="1249" data-end="1259">Gtk.Grid</code></h4>
+<pre><code><span class="ͼ13">Extends</span>: <span class="ͼ11">Gtk</span><span class="ͼv">.</span>Grid,</code></pre>
+<p>Esto significa que esta clase puede utilizar directamente: <span class="ͼy">this</span><span
+        class="ͼv">.</span>attach(...) igual que la clase anterior. Por lo tanto, probablemente construirá su interfaz
+    como una cuadrícula.</p>
+<h3 id="section2" class="class-prefs">_init: ( ) { ... }</h3>
+<hr>
+<pre><code><span class="ͼ13">_init</span>: <span class="ͼv">function</span>() {
+    <span class="ͼy">this</span><span class="ͼv">.</span>parent();
+},</code></pre>
+<p>Aquí tenemos algo que ya conocemos, <code data-start="1619" data-end="1634">this.parent()</code> llama al
+    constructor de la clase padre, que en este caso es: <code class="inline-code">Gtk</code>.<code
+        class="inline-code">Grid</code></p>
+<p>Por tanto:</p>
+<pre><samp>PrefsWindowForAppList
+        │
+        │ extends
+        ▼
+     Gtk.Grid
+        │
+        │ this.parent()
+        ▼
+inicializa Gtk.Grid</samp></pre>
+<p>A diferencia de la clase anterior, aquí no está pasando parámetros: <span class="ͼy">this</span><span
+        class="ͼv">.</span>parent(); Así que está utilizando la configuración predeterminada del <code data-start="2045"
+        data-end="2055">Gtk.Grid</code>.</p>
+<h3 id="section3" class="class-prefs">appViewChange: function() { ... }</h3>
+<hr>
+<p>Aquí sí aparece una pieza <strong data-start="26" data-end="44">muy importante</strong> para nuestros expedientes.
+    Este método empieza a revelar cómo se relacionan <code data-start="121" data-end="139">application-list</code>,
+    <code data-start="141" data-end="152">name-list</code> y <code data-start="155" data-end="168">script-list</code>.
+</p>
+<pre><code><span class="ͼ13">appViewChange</span>: <span class="ͼv">function</span>() { <span class="ͼ13">...</span> }</code></pre>
+<p>El nombre ya nos da una pista: se ejecuta cuando cambia la selección de la vista de aplicaciones.</p>
+<h4>Carga las tres listas</h4>
+<pre><code><span class="ͼv">let</span> <span class="ͼ11">applicationList</span> <span class="ͼv">=</span> <span class="ͼ11">settings</span><span class="ͼv">.</span>get_strv(<span class="ͼz">"application-list"</span>);
+<span class="ͼv">let</span> <span class="ͼ11">nameList</span> <span class="ͼv">=</span> <span class="ͼ11">settings</span><span class="ͼv">.</span>get_strv(<span class="ͼz">"name-list"</span>);</code></pre>
+<p>Ya conocemos <code data-start="515" data-end="527">get_strv()</code>:</p>
+<pre><samp>application-list → array de strings
+name-list        → array de strings</samp></pre>
+<p>Y ahora aparece:</p>
+<pre><code><span class="ͼv">let</span> <span class="ͼ11">scriptList</span> <span class="ͼv">=</span> <span class="ͼ11">settings</span><span class="ͼv">.</span>get_strv(<span class="ͼz">'script-list'</span>);</code></pre>
+<p>Pero <strong data-start="732" data-end="759">solo se obtiene después</strong>, cuando ya sabemos qué aplicación fue
+    seleccionada. Eso es interesante porque empieza a confirmar que las tres listas están relacionadas mediante <strong
+        data-start="907" data-end="935">la posición del elemento</strong>.</p>
+<p>Por ejemplo, conceptualmente:</p>
+<pre><samp>índice       application-list    name-list       script-list
+───────      ─────────────────    ─────────       ───────────
+0            Firefox              Firefox         ...
+1            Thunderbird          Thunderbird     ...
+2            VLC                  VLC             ...</samp></pre>
+<p>No afirmamos todavía que los valores sean exactamente esos; lo importante es la correspondencia por índice.</p>
+<h4>Obtiene la selección del TreeView</h4>
+<p>Aquí aparece destructuring de un array.</p>
+<pre><code><span class="ͼv">let</span> [<span class="ͼ11">any</span>, <span class="ͼ11">model</span>, <span class="ͼ11">iter</span>] <span class="ͼv">=</span>
+    <span class="ͼy">this</span><span class="ͼv">.</span>treeView<span class="ͼv">.</span>get_selection()<span class="ͼv">.</span>get_selected();</code></pre>
+<p>La función devuelve tres valores:</p>
+<pre><samp>get_selected()
+│
+├── any
+├── model
+└── iter</samp></pre>
+<h4>Comprueba si existe una selección</h4>
+<pre><code><span class="ͼv">if</span>(<span class="ͼ11">any</span>) { ... }</code></pre>
+<p>Si hay una fila seleccionada: <span class="ͼv">let</span> <span class="ͼ11">appInfo</span> <span class="ͼv">=</span>
+    <span class="ͼy">this</span><span class="ͼv">.</span>_store<span class="ͼv">.</span>get_value(<span
+        class="ͼ11">iter</span>, <span class="ͼy">0</span>);
+</p>
+<p>Obtiene el valor de la columna <code data-start="1941" data-end="1944">0</code> de esa fila.</p>
+<p>El objeto resultante se llama: appInfo y posteriormente: <span class="ͼ11">appInfo</span><span
+        class="ͼv">.</span>get_id() obtiene el ID de la aplicación.</p>
+<h4>La conexión clave</h4>
+<p>Aquí aparece la conexión clave</p>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>selectedIndex <span class="ͼv">=</span> <span class="ͼ11">applicationList</span><span class="ͼv">.</span>indexOf(<span class="ͼ11">appInfo</span><span class="ͼv">.</span>get_id());</code></pre>
+<p>Esto es importantísimo.</p>
+<div class="row">
+    <div class="col"><span>El programa tiene:</span>
+        <pre><samp>aplicación seleccionada
+        │
+        ▼
+      get_id()
+        │
+        ▼
+"org.gnome.Terminal"   ← ejemplo
+        │
+        ▼
+applicationList.indexOf(...)
+        │
+        ▼
+      índice
+        │
+        ▼
+this.selectedIndex</samp></pre>
+    </div>
+    <div class="col"><span>Por ejemplo:</span>
+        <pre><samp>application-list:
+[
+    "firefox.desktop",
+    "org.gnome.Terminal.desktop",
+    "vlc.desktop"
+]
+
+                  ↑
+              seleccionada
+
+indexOf(...) → 1</samp></pre>
+    </div>
+</div>
+<p>Entonces: <span class="ͼy">this</span><span class="ͼv">.</span>selectedIndex <span class="ͼv">=</span> <span
+        class="ͼy">1</span>;</p>
+<h4>Entender <code data-start="2865" data-end="2878">script-list</code></h4>
+<p>Ahora podemos entender <code data-start="2865" data-end="2878">script-list</code></p>
+<p>Después: <span class="ͼv">if</span>(<span class="ͼy">this</span><span class="ͼv">.</span>selectedIndex <span
+        class="ͼv">&gt;=</span> <span class="ͼy">0</span>) { significa: </p>
+<blockquote>"Encontré esa aplicación dentro de <code data-start="3000" data-end="3018">application-list</code>."
+</blockquote>
+<p>Entonces: <span class="ͼv">let</span> <span class="ͼ11">scriptList</span> <span class="ͼv">=</span> <span
+        class="ͼ11">settings</span><span class="ͼv">.</span>get_strv(<span class="ͼz">'script-list'</span>); y:</p>
+<pre><samp><span class="ͼy">this</span><span class="ͼv">.</span>scriptLocation<span class="ͼv">.</span>text <span class="ͼv">=</span>
+    <span class="ͼ11">scriptList</span>[<span class="ͼy">this</span><span class="ͼv">.</span>selectedIndex];</samp></pre>
+<p>¡Aquí está la relación que buscábamos! Si: <var class="inline-code">selectedIndex</var> = <kbd
+        class="inline-code">1</kbd> entonces: <span class="ͼ11">scriptList</span>[<span class="ͼy">1</span>] es el
+    script asociado a: <span class="ͼ11">applicationList</span>[<span class="ͼy">1</span>]. Por tanto:</p>
+<pre><samp>application-list[1]
+        │
+        ├── aplicación
+        │
+        └──────────────┐
+                       │
+                       ▼
+                  script-list[1]
+                       │
+                       └── script asociado</samp></pre>
+<p>Esto sí es una evidencia concreta de que las listas están relacionadas por posición.</p>
+<h4>El campo del script se habilita</h4>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>scriptLocation<span class="ͼv">.</span>sensitive <span class="ͼv">=</span> <span class="ͼy">true</span>;
+<span class="ͼy">this</span><span class="ͼv">.</span>browseButton<span class="ͼv">.</span>sensitive <span class="ͼv">=</span> <span class="ͼy">true</span>;</code></pre>
+<p>Ahora que existe una aplicación seleccionada:</p>
+<pre><samp>scriptLocation
+└── editable
+
+browseButton
+└── habilitado</samp></pre>
+<h4>El label también cambia</h4>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>AppLabel<span class="ͼv">.</span>label <span class="ͼv">=</span>
+    <span class="ͼ11">_</span>(<span class="ͼz">"Custom script location for"</span>) <span class="ͼv">+</span>
+    <span class="ͼz">" "</span> <span class="ͼv">+</span>
+    <span class="ͼ11">nameList</span>[<span class="ͼy">this</span><span class="ͼv">.</span>selectedIndex];</code></pre>
+<p>Aquí tenemos la <strong data-start="4265" data-end="4289">segunda confirmación</strong> de la relación por índice.
+</p>
+<p>Si: <kbd class="inline-code">selectedIndex</kbd> = <var class="inline-code">1</var> entonces: <span
+        class="ͼ11">nameList</span>[<span class="ͼy">1</span>] proporciona el nombre visible de la aplicación.</p>
+<p>Así tenemos:</p>
+<pre><samp>selectedIndex
+     │
+     ├──────────────► applicationList[index]
+     │
+     ├──────────────► nameList[index]
+     │
+     └──────────────► scriptList[index]</samp></pre>
+<p>Esto es probablemente uno de los puntos más importantes que hemos encontrado hasta ahora respecto a <code
+        data-start="4766" data-end="4779">script-list</code>.</p>
+<h4>Obtiene nuevamente <code data-start="4811" data-end="4820">appInfo</code></h4>
+<pre><code><span class="ͼv">let</span> <span class="ͼ11">appInfo</span> <span class="ͼv">=</span> <span class="ͼy">this</span><span class="ͼv">.</span>_store<span class="ͼv">.</span>get_value(<span class="ͼ11">iter</span>, <span class="ͼy">0</span>);</code></pre>
+<p>Es prácticamente lo mismo que hicimos unos bloques antes.</p>
+<p>Después: <span class="ͼy">this</span><span class="ͼv">.</span>AppIcon<span class="ͼv">.</span>gicon <span
+        class="ͼv">=</span> <span class="ͼ11">appInfo</span><span class="ͼv">.</span>get_icon(); obtiene el icono de la
+    aplicación y lo muestra.</p>
+<p>Por tanto la interfaz ahora representa:</p>
+<pre><samp>┌──────────────────────────────────────────┐
+│ [Icono] Nombre de aplicación             │
+│                                          │
+│ Custom script location for Firefox       │
+│ [ /ruta/al/script ] [Browse]             │
+└──────────────────────────────────────────┘</samp></pre>
+<h4>¿Qué pasa si no hay selección válida?</h4>
+<pre><code><span class="ͼv">else</span> {
+    <span class="ͼy">this</span><span class="ͼv">.</span>scriptLocation<span class="ͼv">.</span>text <span class="ͼv">=</span> <span class="ͼz">""</span>;
+    <span class="ͼy">this</span><span class="ͼv">.</span>scriptLocation<span class="ͼv">.</span>sensitive <span class="ͼv">=</span> <span class="ͼy">false</span>;
+    <span class="ͼy">this</span><span class="ͼv">.</span>browseButton<span class="ͼv">.</span>sensitive <span class="ͼv">=</span> <span class="ͼy">false</span>;
+    <span class="ͼy">this</span><span class="ͼv">.</span>AppIcon<span class="ͼv">.</span>gicon <span class="ͼv">=</span> <span class="ͼy">null</span>;
+}</code></pre>
+<p>La interfaz vuelve a un estado deshabilitado:</p>
+<pre><samp>sin aplicación seleccionada
+        │
+        ├── Entry vacío
+        ├── Entry deshabilitado
+        ├── Browse deshabilitado
+        └── icono eliminado</samp></pre>
+<h4>Finalmente</h4>
+<p>Independientemente de si hay selección o no, el botón <code data-start="6033" data-end="6044">setButton</code> queda
+    deshabilitado.</p>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>setButton<span class="ͼv">.</span>sensitive <span class="ͼv">=</span> <span class="ͼy">false</span>;</code></pre>
+<p>Eso probablemente significa que <strong data-start="6099" data-end="6194">alguna otra acción tiene que modificar el
+        Entry antes de permitir guardar/aplicar el cambio</strong>. Lo veremos cuando encontremos qué hace <code
+        data-start="6236" data-end="6247">setButton</code>.</p>
+<h3 id="section4" class="class-prefs">attachLabel: function(KEY, pos, box)</h3>
+<hr>
+<p>Este método es sencillo y además nos muestra que esta clase tiene su <strong data-start="73" data-end="111">propia
+        variante de <code data-start="94" data-end="109">attachLabel()</code></strong>, adaptada a un <code
+        data-start="127" data-end="137">Gtk.Grid</code> que recibe externamente.</p>
+<pre><code><span class="ͼ13">attachLabel</span>: <span class="ͼv">function</span>(<span class="ͼ11">KEY</span>, <span class="ͼ11">pos</span>, <span class="ͼ11">box</span>) { ... }</code></pre>
+<p>Recibe tres cosas:</p>
+<pre><samp>attachLabel(KEY, pos, box)
+│
+├── KEY
+│   └── nombre de la preferencia en GSettings
+│
+├── pos
+│   └── fila donde colocar el Label
+│
+└── box
+    └── Gtk.Grid donde colocarlo</samp></pre>
+<h4>Obtiene el texto desde el <code data-start="460" data-end="469">gschema</code></h4>
+<pre><code><span class="ͼv">let</span> <span class="ͼ11">prefLabel</span> <span class="ͼv">=</span> <span class="ͼv">new</span> <span class="ͼ11">Gtk</span><span class="ͼv">.</span>Label({
+    xalign: <span class="ͼy">1</span>,
+    label: <span class="ͼ11">_</span>(<span class="ͼ11">settings</span><span class="ͼv">.</span>settings_schema<span class="ͼv">.</span>get_key(<span class="ͼ11">KEY</span>)<span class="ͼv">.</span>get_summary()),
+    halign: <span class="ͼ11">Gtk</span><span class="ͼv">.</span>Align<span class="ͼv">.</span>START
+});</code></pre>
+<p>Esta parte ya nos resulta familiar:</p>
+<pre><samp>KEY
+ │
+ ▼
+settings.settings_schema
+ │
+ ▼
+get_key(KEY)
+ │
+ ▼
+get_summary()
+ │
+ ▼
+texto definido en &lt;summary&gt;
+ │
+ ▼
+Gtk.Label</samp></pre>
+<p>Por ejemplo, si:</p>
+<pre><samp><span class="ͼ13">&lt;key</span> <span class="ͼ12">name</span><span class="ͼv">=</span><span class="ͼz">"script-list"</span> <span class="ͼ12">type</span><span class="ͼv">=</span><span class="ͼz">"as"</span><span class="ͼ13">&gt;</span>
+    <span class="ͼ13">&lt;summary&gt;</span>List of Scripts for applications<span class="ͼ13">&lt;/summary&gt;</span>
+<span class="ͼ13">&lt;/key&gt;</span></samp></pre>
+<p>Entonces el Label utilizará: <var class="inline-code">List of Scripts for applications</var> como texto.</p>
+<h4> ¿Qué hace <code data-start="1049" data-end="1063">box.attach()</code>?</h4>
+<pre><code><span class="ͼ11">box</span><span class="ͼv">.</span>attach(<span class="ͼ11">prefLabel</span>, <span class="ͼy">0</span>, <span class="ͼ11">pos</span>, <span class="ͼy">1</span>, <span class="ͼy">1</span>);</code></pre>
+<p>Aquí la diferencia respecto al <code data-start="1153" data-end="1168">attachLabel()</code> anterior es
+    importante. </p>
+<p>Antes teníamos: <span class="ͼy">this</span><span class="ͼv">.</span>attach(...) porque la clase misma era el
+    <code data-start="1276" data-end="1286">Gtk.Grid</code>.
+</p>
+<p>Aquí, en cambio: <span class="ͼ11">box</span><span class="ͼv">.</span>attach(...) porque el Grid se recibe como
+    parámetro. La posición vuelve a ser:</p>
+<pre><samp>columna = 0
+fila     = pos
+ancho    = 1
+alto     = 1</samp></pre>
+<p>Así:</p>
+<pre><samp>┌─────────────────────────────┬───────────────────┐
+│ Label                       │ contenido         │
+└─────────────────────────────┴───────────────────┘
+       columna 0                   columna 1</samp></pre>
+<h4>Algo que podemos anotar</h4>
+<p>Esta clase está construyendo una interfaz algo más compleja que la clase genérica anterior. Por eso no reutiliza
+    directamente:</p>
+<pre><samp><span class="ͼ11">PrefsWindow_NotificationCenterExtension</span><span class="ͼv">.</span>attachLabel()</samp></pre>
+<p>Sino que tiene su propia versión:</p>
+<pre><samp><span class="ͼ11">PrefsWindowForAppList_NotificationCenterExtension</span><span class="ͼv">.</span>attachLabel()</samp></pre>
+<p>La diferencia fundamental es porque aquí el método trabaja sobre <strong data-start="2217" data-end="2256">un Grid
+        que le pasan como argumento</strong>:</p>
+<pre><samp>Clase genérica:
+    this.attach(...)
+
+Clase AppList:
+    box.attach(...)</samp></pre>
+<p>Y esto nos da una pista de que más adelante probablemente veremos métodos que crean distintos <code data-start="2353"
+        data-end="2363">Gtk.Grid</code>/contenedores y luego utilizan este <code data-start="2399"
+        data-end="2414">attachLabel()</code> para construirlos.</p>
+<h3 id="section5" class="class-prefs">addApp: function() { ... }</h3>
+<hr>
+<pre><code><span class="ͼ13">addApp</span>: <span class="ͼv">function</span>() { <span class="ͼ13">...</span> }</code></pre>
+<p>La finalidad general es:</p>
+<blockquote>Mostrar un selector de aplicaciones, permitir elegir una y agregarla a las listas de perfiles.</blockquote>
+<h4>Crea el diálogo</h4>
+<pre><code><span class="ͼv">let</span> <span class="ͼ11">dialog</span> <span class="ͼv">=</span> <span class="ͼv">new</span> <span class="ͼ11">Gtk</span><span class="ͼv">.</span>Dialog({
+    title: <span class="ͼ11">_</span>(<span class="ͼz">'Choose an application'</span>),
+    transient_for: <span class="ͼy">this</span><span class="ͼv">.</span>get_native(),
+    use_header_bar: <span class="ͼy">true</span>,
+    modal: <span class="ͼy">true</span>
+});</code></pre>
+<p>Crea una ventana modal:</p>
+<pre><samp>┌─────────────────────────────────┐
+│ Choose an application           │
+├─────────────────────────────────┤
+│                                 │
+│        selector de apps         │
+│                                 │
+├─────────────────────────────────┤
+│                  Cancel    Add  │
+└─────────────────────────────────┘</samp></pre>
+<p><code data-start="951" data-end="985">transient_for: this.get_native()</code> hace que el diálogo pertenezca
+    visualmente a la ventana de preferencias actual.</p>
+<h4>Crea el selector de aplicaciones</h4>
+<pre><code><span class="ͼ11">dialog</span><span class="ͼv">.</span>_appChooser <span class="ͼv">=</span> <span class="ͼv">new</span> <span class="ͼ11">Gtk</span><span class="ͼv">.</span>AppChooserWidget({
+    margin_top: <span class="ͼy">5</span>,
+    margin_end: <span class="ͼy">5</span>,
+    margin_bottom: <span class="ͼy">5</span>,
+    margin_start: <span class="ͼy">5</span>,
+    show_all: <span class="ͼy">true</span>,
+    vexpand: <span class="ͼy">true</span>
+});</code></pre>
+<p><code data-start="1302" data-end="1324">Gtk.AppChooserWidget</code> proporciona una lista gráfica de aplicaciones
+    instaladas. Y aquí aparece algo que ya conocemos: <span class="ͼ11">dialog</span><span
+        class="ͼv">.</span>_appChooser.</p>
+<p>El autor guarda el widget como una propiedad del propio diálogo para poder acceder a él posteriormente.</p>
+<h4>Botones del diálogo</h4>
+<pre><code><span class="ͼ11">dialog</span><span class="ͼv">.</span>set_default_response(<span class="ͼ11">Gtk</span><span class="ͼv">.</span>ResponseType<span class="ͼv">.</span>OK);
+<span class="ͼ11">dialog</span><span class="ͼv">.</span>add_button(<span class="ͼz">"Cancel"</span>, <span class="ͼ11">Gtk</span><span class="ͼv">.</span>ResponseType<span class="ͼv">.</span>CANCEL);
+<span class="ͼv">let</span> <span class="ͼ11">addButton</span> <span class="ͼv">=</span> <span class="ͼ11">dialog</span><span class="ͼv">.</span>add_button(<span class="ͼ11">_</span>(<span class="ͼz">"Add"</span>), <span class="ͼ11">Gtk</span><span class="ͼv">.</span>ResponseType<span class="ͼv">.</span>OK);</code></pre>
+<p>Tenemos:</p>
+<pre><samp>Cancel → CANCEL
+Add    → OK</samp></pre>
+<p>Pequeño detalle, <span class="ͼv">let</span> <span class="ͼ11">addButton</span> <span class="ͼv">=</span> ...
+    pero después <strong data-start="2001" data-end="2030"><code data-start="2003" data-end="2014">addButton</code> no
+        se utiliza</strong>. No necesariamente es un problema; simplemente parece que el autor necesitaba crear el botón
+    y no necesitó guardar la referencia.</p>
+<h4>Coloca el selector dentro del diálogo</h4>
+<pre><code><span class="ͼv">let</span> <span class="ͼ11">hbox</span> <span class="ͼv">=</span> <span class="ͼv">new</span> <span class="ͼ11">Gtk</span><span class="ͼv">.</span>Box({
+    orientation: <span class="ͼ11">Gtk</span><span class="ͼv">.</span>Orientation<span class="ͼv">.</span>VERTICAL,
+    hexpand: <span class="ͼy">true</span>,
+    vexpand: <span class="ͼy">true</span>
+});
+
+<span class="ͼ11">hbox</span><span class="ͼv">.</span>append(<span class="ͼ11">dialog</span><span class="ͼv">.</span>_appChooser);
+<span class="ͼ11">dialog</span><span class="ͼv">.</span>get_content_area()<span class="ͼv">.</span>append(<span class="ͼ11">hbox</span>);</code></pre>
+<p>Aunque se llama <code data-start="2431" data-end="2437">hbox</code>, la orientación es: <span
+        class="ͼ11">Gtk</span><span class="ͼv">.</span>Orientation<span class="ͼv">.</span>VERTICAL. Así que en realidad
+    se comporta como un contenedor vertical.</p>
+<p>Es otro pequeño nombre histórico que podríamos revisar después, pero <strong data-start="2634" data-end="2663">por
+        ahora no lo cambiamos</strong>.</p>
+<h4>Ahora viene lo importante</h4>
+<p>El response:</p>
+<pre><code><span class="ͼ11">dialog</span><span class="ͼv">.</span>connect(<span class="ͼz">'response'</span>, <span class="ͼ11">Lang</span><span class="ͼv">.</span>bind(<span class="ͼy">this</span>, <span class="ͼv">function</span>(<span class="ͼ11">dialog</span>, <span class="ͼ11">id</span>) { ... }</code></pre>
+<p>Cuando el usuario pulsa <code data-start="2824" data-end="2832">Cancel</code> o <code data-start="2835"
+        data-end="2840">Add</code>, GTK genera la señal <code data-start="2862" data-end="2872">response</code>.
+    Primero:</p>
+<pre><code><span class="ͼv">if</span> (<span class="ͼ11">id</span> <span class="ͼv">!=</span> <span class="ͼ11">Gtk</span><span class="ͼv">.</span>ResponseType<span class="ͼv">.</span>OK) {
+    <span class="ͼ11">dialog</span><span class="ͼv">.</span>destroy();
+    <span class="ͼv">return</span>;
+}</code></pre>
+<p>Si no pulsó <strong data-start="2985" data-end="2992">Add</strong>, cierra el diálogo y termina.</p>
+<h4>Obtiene la aplicación seleccionada</h4>
+<pre><code><span class="ͼv">let</span> <span class="ͼ11">appInfo</span> <span class="ͼv">=</span> <span class="ͼ11">dialog</span><span class="ͼv">.</span>_appChooser<span class="ͼv">.</span>get_app_info();
+
+<span class="ͼv">if</span> (<span class="ͼv">!</span><span class="ͼ11">appInfo</span>) {
+    <span class="ͼv">return</span>;
+}</code></pre>
+<p><code data-start="3169" data-end="3185">get_app_info()</code> devuelve la aplicación seleccionada.</p>
+<p>Si no existe selección: <kbd class="inline-code">appInfo</kbd> = <var class="inline-code">null</var> y termina.
+</p>
+<h4>Reaparecen nuestras tres listas</h4>
+<pre><code><span class="ͼv">let</span> <span class="ͼ11">applicationList</span> <span class="ͼv">=</span> <span class="ͼ11">settings</span><span class="ͼv">.</span>get_strv(<span class="ͼz">'application-list'</span>);
+<span class="ͼv">let</span> <span class="ͼ11">nameList</span> <span class="ͼv">=</span> <span class="ͼ11">settings</span><span class="ͼv">.</span>get_strv(<span class="ͼz">'name-list'</span>);
+<span class="ͼv">let</span> <span class="ͼ11">scriptList</span> <span class="ͼv">=</span> <span class="ͼ11">settings</span><span class="ͼv">.</span>get_strv(<span class="ͼz">'script-list'</span>);</code></pre>
+<p>Ahora tenemos evidencia todavía más fuerte de su relación. Las tres listas se cargan juntas y todas serán modificadas
+    en conjunto.</p>
+<pre><samp>application-list
+name-list
+script-list</samp></pre>
+<h4>Evita duplicados</h4>
+<pre><code><span class="ͼv">if</span> (<span class="ͼ11">applicationList</span><span class="ͼv">.</span>indexOf(<span class="ͼ11">appInfo</span><span class="ͼv">.</span>get_id()) <span class="ͼv">&gt;=</span> <span class="ͼy">0</span>) {
+    <span class="ͼ11">dialog</span><span class="ͼv">.</span>destroy();
+    <span class="ͼv">return</span>;
+}</code></pre>
+<p>Busca si el ID de la aplicación ya está registrado. Por ejemplo:</p>
+<pre><samp>applicationList
+[
+    "firefox.desktop",
+    "org.gnome.Terminal.desktop"
+]</samp></pre>
+<p>Si el usuario intenta agregar nuevamente: "<var class="inline-code">firefox.desktop</var>", <code data-start="4069"
+        data-end="4080">indexOf()</code> devuelve <code data-start="4090" data-end="4093">0</code>,
+    que es <code data-start="4102" data-end="4108">&gt;= 0</code>.</p>
+<p>Entonces:</p>
+<pre><samp>ya existe
+   │
+   ▼
+no agregar
+   │
+   ▼
+cerrar diálogo</samp></pre>
+<h4>La pieza clave de <code data-start="4229" data-end="4242">script-list</code></h4>
+<p>Ahora sí:</p>
+<pre><code><span class="ͼ11">applicationList</span><span class="ͼv">.</span>push(<span class="ͼ11">appInfo</span><span class="ͼv">.</span>get_id());
+<span class="ͼ11">nameList</span><span class="ͼv">.</span>push(<span class="ͼ11">appInfo</span><span class="ͼv">.</span>get_name());
+<span class="ͼ11">scriptList</span><span class="ͼv">.</span>push(<span class="ͼz">""</span>);</code></pre>
+<p>Esto es excelente para entender el diseño. Al agregar una aplicación, se agregan <strong data-start="4452"
+        data-end="4486">tres elementos simultáneamente</strong>.</p>
+<p>Supongamos que antes tenemos:</p>
+<pre><samp>índice   application-list     name-list       script-list
+  0      firefox.desktop      Firefox         ""
+  1      vlc.desktop          VLC             ""</samp></pre>
+<p>Agregamos Thunderbird:</p>
+<pre><samp>applicationList.push(...)
+nameList.push(...)
+scriptList.push("")</samp></pre>
+<p>Resultado:</p>
+<pre><samp>índice   application-list       name-list        script-list
+  0      firefox.desktop        Firefox          ""
+  1      vlc.desktop            VLC              ""
+  2      thunderbird.desktop    Thunderbird      ""</samp></pre>
+<h5>Esta es una confirmación definitiva</h5>
+<p>Las tres listas funcionan como <strong data-start="5108" data-end="5133">estructuras paralelas</strong>. El índice es
+    la relación:</p>
+<pre><samp>             índice 2
+                │
+       ┌────────┼────────┐
+       ▼        ▼        ▼
+ application  name    script
+    [2]        [2]      [2]</samp></pre>
+<p>Por eso anteriormente: <span class="ͼ11">scriptList</span>[<span class="ͼy">this</span><span
+        class="ͼv">.</span>selectedIndex] funcionaba.</p>
+<h4>¿Por qué <code data-start="5434" data-end="5455">scriptList.push("")</code>?</h4>
+<p>Esto también nos da una pista importante, cuando se crea un perfil nuevo: scriptList.push(""); el script
+    comienza vacío. Eso significa:</p>
+<blockquote>Un perfil de aplicación no necesita tener obligatoriamente un script.</blockquote>
+<p>Y esto debilita bastante la hipótesis que teníamos inicialmente de que el script pudiera ser simplemente parte de la
+    animación del icono.</p>
+<p>Aquí vemos que el concepto es claramente:</p>
+<pre><samp>Aplicación
+    │
+    └── perfil
+         │
+         └── ubicación de script personalizada</samp></pre>
+<p>Pero <strong data-start="5984" data-end="6050">todavía no sabemos qué hace ese script cuando está
+        configurado</strong>.</p>
+<h4>Guarda las tres listas</h4>
+<pre><code><span class="ͼ11">settings</span><span class="ͼv">.</span>set_strv(<span class="ͼz">'application-list'</span>, <span class="ͼ11">applicationList</span>);
+<span class="ͼ11">settings</span><span class="ͼv">.</span>set_strv(<span class="ͼz">'name-list'</span>, <span class="ͼ11">nameList</span>);
+<span class="ͼ11">settings</span><span class="ͼv">.</span>set_strv(<span class="ͼz">'script-list'</span>, <span class="ͼ11">scriptList</span>);</code></pre>
+<p>Se escriben nuevamente en GSettings. Tenemos:</p>
+<pre><samp>Gtk.AppChooser
+      │
+      ▼
+   appInfo
+      │
+      ├── get_id()   → application-list
+      ├── get_name() → name-list
+      └── ""         → script-list</samp></pre>
+<h4>Actualiza la interfaz</h4>
+<p>Actualiza inmediatamente la interfaz. Esto actualiza el modelo que alimenta el <code data-start="6735"
+        data-end="6745">TreeView</code>.</p>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>_store<span class="ͼv">.</span>set(
+    <span class="ͼy">this</span><span class="ͼv">.</span>_store<span class="ͼv">.</span>append(),
+    [<span class="ͼy">0</span>, <span class="ͼy">2</span>, <span class="ͼy">1</span>],
+    [<span class="ͼ11">appInfo</span>, <span class="ͼ11">appInfo</span><span class="ͼv">.</span>get_icon(), <span class="ͼ11">appInfo</span><span class="ͼv">.</span>get_name()]
+);</code></pre>
+<p>Conceptualmente agrega una nueva fila:</p>
+<pre><samp>┌───────────────────────┬─────────┬─────────────┐
+│ aplicación            │ icono   │ nombre      │
+├───────────────────────┼─────────┼─────────────┤
+│ Firefox               │  🦊     │ Firefox     │
+│ VLC                   │  ▸      │ VLC         │
+│ Thunderbird           │  ✉     │ Thunderbird │ ← nueva
+└───────────────────────┴─────────┴─────────────┘</samp></pre>
+<p>El array: [<span class="ͼy">0</span>, <span class="ͼy">2</span>, <span class="ͼy">1</span>] indica las columnas del
+    modelo que está actualizando, y:</p>
+<pre><samp>[<span class="ͼ11">appInfo</span>, <span class="ͼ11">appInfo</span><span class="ͼv">.</span>get_icon(), <span class="ͼ11">appInfo</span><span class="ͼv">.</span>get_name()]</samp></pre>
+<p>Los valores correspondientes.</p>
+<h4>Y finalmente </h4>
+<p>Aparece algo que ya conocemos: <span class="ͼ11">reloadApplicationProfiles</span>(); Esto conecta directamente
+    con la función que vimos al principio de <code data-start="7524" data-end="7538">prefsGtk4.js</code>:</p>
+<pre><code><span class="ͼv">function</span> <span class="ͼ11">reloadApplicationProfiles</span>() {
+    <span class="ͼ11">settings</span><span class="ͼv">.</span>get_boolean(<span class="ͼz">"reload-profiles-signal"</span>)
+    <span class="ͼv">...</span>
+}</code></pre>
+<p>No recarga toda la extensión. Está enviando específicamente la señal: <var
+        class="inline-code">reload-profiles-signal</var> que solicita una recarga general de la extensión.</p>
+<h3 id="section6" class="class-prefs">displayPrefs: function() { ... }</h3>
+<hr>
+<p>Este método es corto, pero cumple una función importante: <strong data-start="68" data-end="139">coordina la
+        construcción y carga inicial de la interfaz de Profiles</strong>.</p>
+<pre><code><span class="ͼ13">displayPrefs</span>: <span class="ͼv">function</span>() {
+
+    <span class="ͼy">this</span><span class="ͼv">.</span>makeList();
+    <span class="ͼy">this</span><span class="ͼv">.</span>showPrefs();
+    <span class="ͼy">this</span><span class="ͼv">.</span>refreshList();
+
+}</code></pre>
+<p>No contiene lógica propia de GSettings; simplemente llama tres métodos en un orden determinado.</p>
+<h4>makeList()</h4>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>makeList();</code></pre>
+<p>Por el nombre, probablemente <strong data-start="443" data-end="485">crea/prepara la estructura de la lista</strong>
+    que veremos en pantalla, posiblemente el <code data-start="527" data-end="537">TreeView</code> y su modelo <code
+        data-start="550" data-end="558">_store</code>. Todavía no sabemos exactamente qué hace.</p>
+<h4>showPrefs()</h4>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>showPrefs();</code></pre>
+<p>Probablemente construye o muestra los controles adicionales de preferencias de esta página. Pero nuevamente, <strong
+        data-start="772" data-end="841">esperemos a ver el método antes de asignarle una función concreta</strong>.</p>
+<h4>refreshList()</h4>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>refreshList();</code></pre>
+<p>Este nombre sí nos da una pista bastante fuerte: después de crear la interfaz, probablemente carga en ella los
+    perfiles que ya existen en:</p>
+<pre><samp>application-list
+name-list
+script-list</samp></pre>
+<h4>Algo importante</h4>
+<blockquote><strong data-start="1428" data-end="1458">El orden parece deliberado</strong>.</blockquote>
+<ol>
+    <li>makeList(): para tener dónde colocar los datos.</li>
+    <li>showPrefs(): para preparar la interfaz.</li>
+    <li>refreshList(): para llenarla/actualizarla.</li>
+</ol>
+<p>No vamos a cerrar todavía el significado de ninguno de los tres; los iremos descubriendo cuando lleguemos a sus
+    métodos.</p>
+<h3 id="section7" class="class-prefs">makeList: function() { ... }</h3>
+<hr>
+<p>Aquí <code data-start="5" data-end="17">makeList()</code> empieza a mostrar <strong data-start="36"
+        data-end="94">cómo se construye visualmente la lista de aplicaciones</strong> que luego utiliza <code
+        data-start="113" data-end="130">appViewChange()</code>.</p>
+<p>Y ahora varias piezas que antes estaban sueltas —<code data-start="182" data-end="195">this._store</code>, <code
+        data-start="197" data-end="212">this.treeView</code>, <code data-start="214" data-end="220">iter</code>, <code
+        data-start="222" data-end="242">get_value(iter, 0)</code>— empiezan a encajar.</p>
+<h4>Crea el modelo de datos</h4>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>_store <span class="ͼv">=</span> <span class="ͼv">new</span> <span class="ͼ11">Gtk</span><span class="ͼv">.</span>ListStore();</code></pre>
+<p><code data-start="367" data-end="382">Gtk.ListStore</code> es el <strong data-start="389" data-end="453">modelo que
+        contiene los datos que va a mostrar el <code data-start="441" data-end="451">TreeView</code></strong>. Podemos
+    pensar en él como una tabla en memoria:</p>
+<pre><samp>_store
+    ┌──────────────┬──────────────┬──────────────┐
+    │ aplicación   │ nombre       │ icono        │
+    ├──────────────┼──────────────┼──────────────┤
+    │ AppInfo      │ "Firefox"    │ Gio.Icon     │
+    │ AppInfo      │ "Terminal"   │ Gio.Icon     │
+    └──────────────┴──────────────┴──────────────┘</samp></pre>
+<p>Esto conecta directamente con el <code data-start="852" data-end="862">addApp()</code> que vimos:</p>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>_store<span class="ͼv">.</span>set(
+    <span class="ͼy">this</span><span class="ͼv">.</span>_store<span class="ͼv">.</span>append(),
+    [<span class="ͼy">0</span>, <span class="ͼy">2</span>, <span class="ͼy">1</span>],
+    [<span class="ͼ11">appInfo</span>, <span class="ͼ11">appInfo</span><span class="ͼv">.</span>get_icon(), <span class="ͼ11">appInfo</span><span class="ͼv">.</span>get_name()]
+);</code></pre>
+<p>Ahora podemos entender mejor qué estaba haciendo.</p>
+<h4>Define los tipos de las columnas</h4>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>_store<span class="ͼv">.</span>set_column_types([
+    <span class="ͼ11">Gio</span><span class="ͼv">.</span>AppInfo,
+    <span class="ͼ11">GObject</span><span class="ͼv">.</span>TYPE_STRING,
+    <span class="ͼ11">Gio</span><span class="ͼv">.</span>Icon
+]);</code></pre>
+<p>Tenemos tres columnas:</p>
+<pre><samp>columna 0 → Gio.AppInfo
+columna 1 → String
+columna 2 → Gio.Icon</samp></pre>
+<p>Y esto explica perfectamente: <span class="ͼy">this</span><span class="ͼv">.</span>_store<span
+        class="ͼv">.</span>get_value(<span class="ͼ11">iter</span>, <span class="ͼy">0</span>); que vimos en <code
+        data-start="1457" data-end="1474">appViewChange()</code>.</p>
+<p>La columna <code data-start="1488" data-end="1491">0</code> contiene el objeto <code data-start="1511"
+        data-end="1524">Gio.AppInfo</code>. Por eso después puede hacer:</p>
+<pre><samp><span class="ͼ11">appInfo</span><span class="ͼv">.</span>get_id()
+<span class="ͼ11">appInfo</span><span class="ͼv">.</span>get_icon()</samp></pre>
+<h4>Crea el TreeView</h4>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>treeView <span class="ͼv">=</span> <span class="ͼv">new</span> <span class="ͼ11">Gtk</span><span class="ͼv">.</span>TreeView({
+    model: <span class="ͼy">this</span><span class="ͼv">.</span>_store,
+    hexpand: <span class="ͼy">true</span>,
+    vexpand: <span class="ͼy">true</span>,
+    halign: <span class="ͼ11">Gtk</span><span class="ͼv">.</span>Align<span class="ͼv">.</span>START
+});</code></pre>
+<p>Aquí se establece la relación:</p>
+<pre><samp>_store
+    │
+    │ model:
+    ▼
+treeView</samp></pre>
+<p>Es decir:</p>
+<blockquote><code data-start="1920" data-end="1928">_store</code> contiene los datos y <code data-start="1950"
+        data-end="1960">treeView</code> los muestra.</blockquote>
+<p>Esta relación es fundamental.</p>
+<h4>Crea los renderizadores</h4>
+<p>Aquí define <strong data-start="2176" data-end="2212">cómo se dibuja cada tipo de dato</strong>.</p>
+<pre><code><span class="ͼv">let</span> <span class="ͼ11">iconRenderer</span> <span class="ͼv">=</span> <span class="ͼv">new</span> <span class="ͼ11">Gtk</span><span class="ͼv">.</span>CellRendererPixbuf;
+<span class="ͼv">let</span> <span class="ͼ11">nameRenderer</span> <span class="ͼv">=</span> <span class="ͼv">new</span> <span class="ͼ11">Gtk</span><span class="ͼv">.</span>CellRendererText;</code></pre>
+<p>Tenemos:</p>
+<pre><samp>Gio.Icon
+    │
+    ▼
+CellRendererPixbuf
+    │
+    ▼
+🖼️ icono
+
+String
+    │
+    ▼
+CellRendererText
+    │
+    ▼
+"Firefox"</samp></pre>
+<h4>Crea la columna visual</h4>
+<p>Aunque el modelo tiene tres columnas, visualmente se está creando <strong data-start="2662" data-end="2694">una sola
+        columna de TreeView</strong>.</p>
+<pre><code><span class="ͼv">let</span> <span class="ͼ11">appColumn</span> <span class="ͼv">=</span> <span class="ͼv">new</span> <span class="ͼ11">Gtk</span><span class="ͼv">.</span>TreeViewColumn({
+    expand: <span class="ͼy">true</span>,
+    resizable: <span class="ͼy">true</span>,
+    alignment: <span class="ͼy">0.5</span>,
+    sort_column_id: <span class="ͼy">1</span>,
+    title: <span class="ͼ11">_</span>(<span class="ͼz">"Application List"</span>)
+});</code></pre>
+<div class="row">
+    <div class="col"><span>Esa columna contendrá:</span>
+        <pre><samp>[icono]  Nombre</samp></pre>
+    </div>
+    <div class="col"><span>El título será:</span>
+        <pre><samp>Application List</samp></pre>
+    </div>
+</div>
+<h5>Un detalle interesante: <code data-start="2853" data-end="2872">sort_column_id: 1</code></h5>
+<p>Esto indica que cuando se ordena esa columna, GTK debe utilizar la:</p>
+<pre><samp>columna 1 → String</samp></pre>
+<p>Es decir, el nombre de la aplicación.</p>
+<p>Tiene sentido porque no queremos ordenar por el objeto <code data-start="3081" data-end="3094">Gio.AppInfo</code> ni
+    por el icono.</p>
+<h4>Crea el contenedor con scroll</h4>
+<p>La lista puede tener muchas aplicaciones, así que necesita desplazamiento.</p>
+<pre><code><span class="ͼv">let</span> <span class="ͼ11">listBox</span> <span class="ͼv">=</span> <span class="ͼv">new</span> <span class="ͼ11">Gtk</span><span class="ͼv">.</span>ScrolledWindow({
+    hexpand: <span class="ͼy">true</span>
+});</code></pre>
+<p>Conceptualmente:</p>
+<pre><samp>ScrolledWindow
+└── TreeView
+    └── Application List</samp></pre>
+<h4>Dentro de la columna</h4>
+<p>Mete los dos renderizadores dentro de la columna</p>
+<pre><code><span class="ͼ11">appColumn</span><span class="ͼv">.</span>pack_start(<span class="ͼ11">iconRenderer</span>, <span class="ͼy">false</span>);
+    <span class="ͼ11">appColumn</span><span class="ͼv">.</span>pack_start(<span class="ͼ11">nameRenderer</span>, <span class="ͼy">true</span>);</code></pre>
+<p>Ahora la columna queda:</p>
+<pre><samp>Application List
+    ┌──────────────────────────────────────┐
+    │ [ICON]   Nombre de aplicación        │
+    └──────────────────────────────────────┘</samp></pre>
+<p>El segundo parámetro indica si el renderer puede expandirse.</p>
+<pre><samp>iconRenderer → false
+    nameRenderer → true</samp></pre>
+<p>Por eso el texto ocupa el espacio restante.</p>
+<h4>Conecta cada renderer</h4>
+<p>Ahora, conecta cada renderer con una columna del modelo y aquí está una de las partes más importantes:</p>
+<pre><code><span class="ͼ11">appColumn</span><span class="ͼv">.</span>add_attribute(<span class="ͼ11">iconRenderer</span>, <span class="ͼz">"gicon"</span>, <span class="ͼy">2</span>);
+<span class="ͼ11">appColumn</span><span class="ͼv">.</span>add_attribute(<span class="ͼ11">nameRenderer</span>, <span class="ͼz">"text"</span>, <span class="ͼy">1</span>);</code></pre>
+<div class="row">
+    <div class="col"><span>Significa:</span>
+        <pre><samp>_store columna 2
+        │
+        ▼
+    Gio.Icon
+        │
+        ▼
+    iconRenderer
+        │
+        ▼
+    icono</samp></pre>
+    </div>
+    <div class="col"><span>Y:</span>
+        <pre><samp>_store columna 1
+        │
+        ▼
+    String
+        │
+        ▼
+    nameRenderer
+        │
+        ▼
+    nombre</samp></pre>
+    </div>
+</div>
+<p>La columna <code data-start="4457" data-end="4460">0</code>, mientras tanto, <strong data-start="4478"
+        data-end="4508">no se muestra directamente</strong>. Contiene el objeto <code data-start="4530"
+        data-end="4543">Gio.AppInfo</code>, que se utiliza cuando necesitamos identificar la aplicación seleccionada.
+</p>
+<p>Esto explica perfectamente el diseño:</p>
+<pre><samp>STORE
+    │
+    ├── [0] Gio.AppInfo ──► datos internos
+    │
+    ├── [1] String ───────► nombre visible
+    │
+    └── [2] Gio.Icon ─────► icono visible</samp></pre>
+<h4>Añade la columna al TreeView</h4>
+<p>Ahora el TreeView sabe qué columna debe mostrar.</p>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>treeView<span class="ͼv">.</span>append_column(<span class="ͼ11">appColumn</span>);</code></pre>
+<h4>Tamaño y ubicación</h4>
+<p>La columna tendrá un ancho fijo de aproximadamente 370 píxeles.</p>
+<pre><code><span class="ͼ11">appColumn</span><span class="ͼv">.</span>set_fixed_width(<span class="ͼy">370</span>);</code></pre>
+<p>Después: <span class="ͼ11">listBox</span><span class="ͼv">.</span>set_child(<span class="ͼy">this</span><span
+        class="ͼv">.</span>treeView); establece:</p>
+<pre><samp>ScrolledWindow
+    │
+    └── TreeView</samp></pre>
+<p>Y finalmente: <span class="ͼy">this</span><span class="ͼv">.</span>attach(<span class="ͼ11">listBox</span>,
+    <span class="ͼy">0</span>, <span class="ͼy">0</span>, <span class="ͼy">1</span>, <span class="ͼy">1</span>); coloca
+    todo el <code data-start="5377" data-end="5393">ScrolledWindow</code> en el Grid de la clase:
+</p>
+<pre><samp>PrefsWindowForAppList
+└── Grid
+    └── ScrolledWindow
+        └── TreeView
+            └── Application List</samp></pre>
+<h4>Ahora podemos entender mejor <code data-start="5591" data-end="5608">appViewChange()</code></h4>
+<p>Antes teníamos:</p>
+<pre><samp><span class="ͼv">let</span> [<span class="ͼ11">any</span>, <span class="ͼ11">model</span>, <span class="ͼ11">iter</span>] <span class="ͼv">=</span>get_selected();</samp></pre>
+<p>Ahora sabemos exactamente de dónde sale <code data-start="5773" data-end="5779">iter</code>.</p>
+<pre><samp>TreeView
+    │
+    └── selección
+        │
+        ▼
+        iter
+        │
+        ▼
+_store.get_value(iter, 0)
+        │
+        ▼
+    Gio.AppInfo</samp></pre>
+<p>Y entonces: <span class="ͼ11">appInfo</span><span class="ͼv">.</span>get_id() permite relacionar la aplicación
+    seleccionada con: <kbd class="inline-code">application-list</kbd> mediante <code data-start="6115"
+        data-end="6126">indexOf()</code>.</p>
+<h4>Y una observación importante</h4>
+<p>Ahora sabemos que <code data-start="6953" data-end="6966">script-list</code> <strong data-start="6967"
+        data-end="7005">no forma parte del <code data-start="6988" data-end="7003">Gtk.ListStore</code></strong>. El
+    <code data-start="7011" data-end="7022">ListStore</code> solamente mantiene: <kbd class="inline-code">AppInfo</kbd>
+    + <kbd class="inline-code">nombre</kbd> + <kbd class="inline-code">icono</kbd>
+</p>
+<p>El script se mantiene aparte en GSettings y se busca mediante: </p>
+<pre><samp>selectedIndex
+        │
+        ▼
+script-list[selectedIndex]</samp></pre>
+<p>Eso refuerza la idea de que <code data-start="7256" data-end="7269">script-list</code> es <strong data-start="7273"
+        data-end="7304">metadato asociado al perfil</strong>, no una propiedad visual de la lista. Todavía nos falta
+    saber qué hacen <code data-start="7378" data-end="7391">showPrefs()</code> y <code data-start="7394"
+        data-end="7409">refreshList()</code>, y esos dos métodos seguramente terminarán de explicar cómo se presenta y
+    modifica ese dato.</p>
+<h3 id="section8" class="class-prefs">prefCombo: function(KEY, pos, options, items, box) </h3>
+<hr>
+<p>Aquí aparece una variante de <code data-start="29" data-end="42">prefCombo()</code> bastante más interesante que la
+    que vimos en la clase genérica. La diferencia importante está en <strong data-start="140" data-end="186">qué hace
+        después de guardar la preferencia</strong>.</p>
+<pre><code><span class="ͼ13">prefCombo</span>: <span class="ͼv">function</span>(<span class="ͼ11">KEY</span>, <span class="ͼ11">pos</span>, <span class="ͼ11">options</span>, <span class="ͼ11">items</span>, <span class="ͼ11">box</span>) { <span class="ͼ13">...</span> }</code></pre>
+<p>Recibe ahora:</p>
+<pre><samp>KEY
+pos
+options
+items
+box</samp></pre>
+<p>El <code data-start="318" data-end="323">box</code> tiene el mismo propósito que vimos en <code data-start="362"
+        data-end="377">attachLabel()</code>: esta clase está construyendo la interfaz dentro de un <code
+        data-start="433" data-end="443">Gtk.Grid</code> que recibe externamente.</p>
+<h4>Construcción del ComboBox</h4>
+<pre><code><span class="ͼv">let</span> <span class="ͼ11">SettingCombo</span> <span class="ͼv">=</span> <span class="ͼv">new</span> <span class="ͼ11">Gtk</span><span class="ͼv">.</span>ComboBoxText();
+
+<span class="ͼv">for</span> (<span class="ͼv">let</span> <span class="ͼ11">i</span> <span class="ͼv">=</span> <span class="ͼy">0</span>; <span class="ͼ11">i</span> <span class="ͼv">&lt;</span> <span class="ͼ11">options</span><span class="ͼv">.</span>length; <span class="ͼ11">i</span><span class="ͼv">++</span>) {
+    <span class="ͼ11">SettingCombo</span><span class="ͼv">.</span>append(<span class="ͼ11">options</span>[<span class="ͼ11">i</span>], <span class="ͼ11">items</span>[<span class="ͼ11">i</span>]);
+}</code></pre>
+<p>Esto es exactamente el patrón que ya conocemos:</p>
+<pre><samp>options[i] → valor que se guarda
+items[i]   → texto que ve el usuario</samp></pre>
+<p>Por ejemplo, conceptualmente:</p>
+<pre><samp>options              items
+────────────────────────────────
+"none"               "None"
+"all"                "All applications"</samp></pre>
+<p>El usuario ve <code data-start="981" data-end="988">items</code>, pero GSettings recibe <code data-start="1012"
+        data-end="1021">options</code>.</p>
+<h4>Selecciona el valor actual</h4>
+<pre><code><span class="ͼ11">SettingCombo</span><span class="ͼv">.</span>set_active(
+    <span class="ͼ11">options</span><span class="ͼv">.</span>indexOf(<span class="ͼ11">settings</span><span class="ͼv">.</span>get_string(<span class="ͼ11">KEY</span>))
+);</code></pre>
+<p>El flujo es:</p>
+<pre><samp>GSettings
+   │
+   │ get_string(KEY)
+   ▼
+valor almacenado
+   │
+   │ indexOf()
+   ▼
+posición dentro de options[]
+   │
+   ▼
+ComboBox selecciona esa opción</samp></pre>
+<p>Esto ya lo vimos en el <code data-start="1359" data-end="1372">prefCombo()</code> anterior.</p>
+<h4>Aquí empieza lo nuevo</h4>
+<pre><code><span class="ͼ11">SettingCombo</span><span class="ͼv">.</span>connect(<span class="ͼz">'changed'</span>, <span class="ͼ11">Lang</span><span class="ͼv">.</span>bind(<span class="ͼy">this</span>, <span class="ͼv">function</span>(<span class="ͼ11">widget</span>) { ... }</code></pre>
+<p>Cuando cambia la selección:</p>
+<p>Primero guarda la preferencia, hasta aquí, comportamiento normal.</p>
+<pre><code><span class="ͼ11">settings</span><span class="ͼv">.</span>set_string(
+    <span class="ͼ11">KEY</span>,
+    <span class="ͼ11">options</span>[<span class="ͼ11">widget</span><span class="ͼv">.</span>get_active()]
+);</code></pre>
+<p>Pero inmediatamente después aparece esto:</p>
+<pre><code><span class="ͼ11">settings</span><span class="ͼv">.</span>get_strv(<span class="ͼz">'application-list'</span>)<span class="ͼv">.</span>forEach(<span class="ͼv">function</span>(<span class="ͼ11">application</span>) { ... }</code></pre>
+<p>Aquí esta clase empieza a hacer algo mucho más específico.</p>
+<h4>Recorre todas las aplicaciones</h4>
+<pre><code><span class="ͼ11">settings</span><span class="ͼv">.</span>get_strv(<span class="ͼz">'application-list'</span>)</code></pre>
+<p>Y obtiene nuestra lista:</p>
+<pre><samp>application-list
+[
+    app1,
+    app2,
+    app3,
+    ...
+]</samp></pre>
+<p>y: .<span class="ͼ11">forEach</span>(<span class="ͼv">function</span>(<span class="ͼ11">application</span>) {
+    ... } ejecuta la función para <strong data-start="2175" data-end="2194">cada aplicación</strong>.</p>
+<p>Conceptualmente:</p>
+<pre><samp>application-list
+      │
+      ├── application 0 ──► procesar
+      ├── application 1 ──► procesar
+      ├── application 2 ──► procesar
+      └── ...</samp></pre>
+<p>Ahora aparece <code data-start="2402" data-end="2433">setNotificationBannerPolicy()</code></p>
+<p>Esta es probablemente la parte que merece más atención. El método está construyendo una <strong data-start="2810"
+        data-end="2885">ruta de GSettings relacionada con las notificaciones de cada aplicación</strong>.</p>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>setNotificationBannerPolicy(
+    <span class="ͼz">"/org/gnome/desktop/notifications/application/"</span>
+    <span class="ͼv">+</span> <span class="ͼ11">application</span><span class="ͼv">.</span>toLowerCase()
+        <span class="ͼv">.</span>replace(<span class="ͼz">/[^a-z0-9-]/g</span>, <span class="ͼz">'-'</span>)
+        <span class="ͼv">.</span>replace(<span class="ͼz">/--+/g</span>, <span class="ͼz">'-'</span>)
+        <span class="ͼv">.</span>substring(<span class="ͼy">0</span>, <span class="ͼ11">application</span><span class="ͼv">.</span>length<span class="ͼv">-</span><span class="ͼy">8</span>)
+    <span class="ͼv">+</span> <span class="ͼz">"/"</span>,
+    <span class="ͼ11">widget</span><span class="ͼv">.</span>get_active()
+);</code></pre>
+<p>La ruta comienza: </p>
+<pre><samp>/org/gnome/desktop/notifications/application/</samp></pre>
+<p>Y después agrega algo derivado del ID de la aplicación. Por ejemplo, conceptualmente:</p>
+<pre><samp>application ID
+      │
+      ▼
+normalización
+      │
+      ▼
+/org/gnome/desktop/notifications/application/&lt;app&gt;/</samp></pre>
+<p>Luego pasa: <span class="ͼ11">widget</span><span class="ͼv">.</span>get_active() como segundo parámetro. Es
+    decir, la opción seleccionada en el ComboBox se está aplicando a <strong data-start="3325" data-end="3377">cada
+        aplicación registrada en <code data-start="3357" data-end="3375">application-list</code></strong>.</p>
+<h4>¿Qué hacen estas transformaciones?</h4>
+<p>Tenemos: <span class="ͼ11">application</span><span class="ͼv">.</span>toLowerCase() que convierte a minúsculas.
+</p>
+<p>Después: .<span class="ͼ11">replace</span>(<span class="ͼz">/[^a-z0-9-]/g</span>, <span class="ͼz">'-'</span>) que
+    reemplaza cualquier carácter que <strong data-start="3597" data-end="3607">no sea</strong>: <kbd
+        class="inline-code">a-z</kbd> <kbd class="inline-code">0-9</kbd> <kbd class="inline-code">-</kbd> por <code
+        data-start="3637" data-end="3640">-</code>.</p>
+<p>Después: .<span class="ͼ11">replace</span>(<span class="ͼz">/--+/g</span>, <span class="ͼz">'-'</span>) que reduce
+    secuencias de varios <code data-start="3722" data-end="3725">-</code> a uno.</p>
+<p>Y finalmente: .<span class="ͼ11">substring</span>(<span class="ͼy">0</span>, <span
+        class="ͼ11">application</span><span class="ͼv">.</span>length<span class="ͼv">-</span><span class="ͼy">8</span>)
+    recorta el resultado.</p>
+<p>Aquí yo <strong data-start="3838" data-end="3882">no intentaría todavía justificar el <code data-start="3876"
+            data-end="3880">-8</code></strong>. Es una de esas cosas que conviene investigar con ejemplos reales y con
+    el formato que devuelve <code data-start="3979" data-end="4001">Gio.AppInfo.get_id()</code>.</p>
+<h4>El <code data-start="4017" data-end="4023">this</code> dentro del <code data-start="4035"
+        data-end="4044">forEach</code></h4>
+<p>Tenemos: { ... }, <span class="ͼy">this</span>); al final del <code data-start="4098" data-end="4107">forEach</code>.
+    La función:</p>
+<pre><code><span class="ͼv">function</span>(<span class="ͼ11">application</span>) {
+    <span class="ͼy">this</span><span class="ͼv">.</span>setNotificationBannerPolicy(...);
+}</code></pre>
+<p>Es una función tradicional, por lo que su <code data-start="4320" data-end="4326">this</code> no conserva
+    automáticamente el de la clase.</p>
+<p>Por eso: { ... }, <span class="ͼy">this</span>); le dice a <code data-start="4421" data-end="4432">forEach()</code>:
+</p>
+<blockquote>utiliza este objeto como <code data-start="4462" data-end="4468">this</code> dentro de la función.
+</blockquote>
+<p>Es conceptualmente parecido al problema que solucionaba <code data-start="4548" data-end="4561">Lang.bind()</code>.
+</p>
+<h4>Finalmente</h4>
+<pre><code><span class="ͼ11">reloadApplicationProfiles</span>();</code></pre>
+<p>Esto vuelve a activar nuestro: <var class="inline-code">reload-profiles-signal</var>.</p>
+<p>Así que el flujo completo es:</p>
+<pre><samp>Usuario cambia ComboBox
+        │
+        ▼
+settings.set_string(KEY, nuevoValor)
+        │
+        ▼
+lee application-list
+        │
+        ▼
+por cada aplicación
+        │
+        ▼
+construye ruta de GSettings
+        │
+        ▼
+setNotificationBannerPolicy(...)
+        │
+        ▼
+reloadApplicationProfiles()</samp></pre>
+<h4>Una Observación</h4>
+<p><code data-start="5925" data-end="5938">prefCombo()</code> nos acaba de mostrar que <strong data-start="5964"
+        data-end="6062">al menos una preferencia de esta página no es simplemente una preferencia local de la
+        interfaz</strong>.</p>
+<p>Al cambiarla, el código:</p>
+<ol>
+    <li>guarda la preferencia;</li>
+    <li>recorre todas las aplicaciones configuradas;</li>
+    <li>modifica la política de banners de notificaciones de cada aplicación;</li>
+    <li>solicita que los perfiles sean recargados.</li>
+</ol>
+<p>Esto conecta directamente con las preferencias que vimos en <code data-start="6345" data-end="6354">gschema</code>,
+    pero <strong data-start="6361" data-end="6432">todavía necesitamos saber qué <code data-start="6393"
+            data-end="6398">KEY</code> se le pasa a este <code data-start="6417"
+            data-end="6430">prefCombo()</code></strong> para saber exactamente qué configuración está modificando.</p>
+<p>Así que no intentaría identificarla todavía. Cuando lleguemos a <code data-start="6557"
+        data-end="6570">showPrefs()</code> probablemente tendremos la respuesta.</p>
+<h3 id="section9" class="class-prefs">prefSwitch: function(KEY, pos, box) </h3>
+<hr>
+<p>Sí, aquí tenemos nuevamente la variante de <code data-start="43" data-end="57">prefSwitch()</code>, y en realidad es
+    casi idéntica a la que vimos en la clase genérica.</p>
+<pre><code><span class="ͼ13">prefSwitch</span>: <span class="ͼv">function</span>(<span class="ͼ11">KEY</span>, <span class="ͼ11">pos</span>, <span class="ͼ11">box</span>) { <span class="ͼ13">...</span> }</code></pre>
+<p>Recibe:</p>
+<pre><samp>KEY  → key de GSettings
+pos  → fila del Grid
+box  → Gtk.Grid donde se coloca el control</samp></pre>
+<h4>Crea el Switch con el valor actual</h4>
+<pre><code><span class="ͼv">let</span> <span class="ͼ11">SettingSwitch</span> <span class="ͼv">=</span> <span class="ͼv">new</span> <span class="ͼ11">Gtk</span><span class="ͼv">.</span>Switch({
+    hexpand: <span class="ͼy">false</span>,
+    active: <span class="ͼ11">settings</span><span class="ͼv">.</span>get_boolean(<span class="ͼ11">KEY</span>),
+    halign: <span class="ͼ11">Gtk</span><span class="ͼv">.</span>Align<span class="ͼv">.</span>END
+});</code></pre>
+<p>El valor inicial sale directamente de GSettings:</p>
+<pre><samp>settings.get_boolean(KEY)
+        │
+        ▼
+   Gtk.Switch.active</samp></pre>
+<p>Por ejemplo, si <code data-start="629" data-end="634">KEY</code> fuera <code data-start="641"
+        data-end="655">"run-script"</code>:</p>
+<pre><samp>run-script = false
+       ↓
+Switch = OFF</samp></pre>
+<h4>Cuando cambia el Switch</h4>
+<pre><code><span class="ͼ11">SettingSwitch</span><span class="ͼv">.</span>connect(<span class="ͼz">"notify::active"</span>, <span class="ͼ11">Lang</span><span class="ͼv">.</span>bind(<span class="ͼy">this</span>, <span class="ͼv">function</span>(<span class="ͼ11">button</span>) {
+    <span class="ͼ11">settings</span><span class="ͼv">.</span>set_boolean(<span class="ͼ11">KEY</span>, <span class="ͼ11">button</span><span class="ͼv">.</span>active);
+    <span class="ͼ11">reloadExtension</span>();
+}));</code></pre>
+<p>El flujo es:</p>
+<pre><samp>Usuario cambia Switch
+        ↓
+button.active
+        ↓
+set_boolean(KEY, ...)
+        ↓
+reloadExtension()</samp></pre>
+<p>Aquí, a diferencia del <code data-start="1073" data-end="1086">prefCombo()</code> que acabamos de ver, <strong
+        data-start="1108" data-end="1157">no hay lógica adicional específica de AppList</strong>. La preferencia
+    simplemente se guarda y se solicita una recarga completa de la extensión.</p>
+<h4>Coloca el Label y el Switch</h4>
+<p>Recordemos que <code data-start="1399" data-end="1414">attachLabel()</code> ya sabe obtener el <code
+        data-start="1434" data-end="1443">summary</code> desde el <code data-start="1453"
+        data-end="1462">gschema</code>.</p>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>attachLabel(<span class="ͼ11">KEY</span>, <span class="ͼ11">pos</span>, <span class="ͼ11">box</span>);
+<span class="ͼ11">box</span><span class="ͼv">.</span>attach(<span class="ͼ11">SettingSwitch</span>, <span class="ͼy">1</span>, <span class="ͼ11">pos</span>, <span class="ͼy">1</span>, <span class="ͼy">1</span>);</code></pre>
+<p>La fila termina siendo:</p>
+<pre><samp>┌─────────────────────────────┬──────────────┐
+│ Summary de KEY              │   [ ON/OFF ] │
+└─────────────────────────────┴──────────────┘
+             0                       1</samp></pre>
+<h4>Una observación</h4>
+<p>Todavía <strong data-start="2355" data-end="2415">no sabemos qué <code data-start="2372" data-end="2377">KEY</code>
+        se suministra a este <code data-start="2399" data-end="2413">prefSwitch()</code></strong>. Eso lo podremos
+    determinar cuando lleguemos a <code data-start="2463" data-end="2476">showPrefs()</code>.</p>
+<p>Y eso es importante porque, como ya conocemos el <code data-start="2528" data-end="2537">gschema</code>, cuando
+    veamos algo como: <span class="ͼy">this</span><span class="ͼv">.</span>prefSwitch(<span
+        class="ͼz">"run-script"</span>, ... ) ya podremos conectar inmediatamente:</p>
+<pre><samp>prefSwitch()
+      ↓
+run-script
+      ↓
+gschema
+      ↓
+"Run scripts on new notification"</samp></pre>
+<p>Y entonces podremos interpretar el propósito real del control en lugar de hacerlo solamente por el nombre del método.
+</p>
+<h3 id="section10" class="class-prefs">refreshList: function() { ... }</h3>
+<hr>
+<p>Aquí <code data-start="5" data-end="20">refreshList()</code> confirma varias cosas que veníamos deduciendo y además
+    aparece una función de <strong data-start="99" data-end="144">limpieza automática de perfiles inválidos</strong>.
+</p>
+<pre><code><span class="ͼ13">refreshList</span>: <span class="ͼv">function</span>() { <span class="ͼ13">...</span> }</code></pre>
+<p>Su trabajo general es:</p>
+<blockquote>Vaciar la lista visual, reconstruirla desde GSettings y eliminar perfiles cuya aplicación ya no existe.
+</blockquote>
+<h4>Vacía la lista visual</h4>
+<p><span class="ͼy">this</span><span class="ͼv">.</span>_store<span class="ͼv">.</span>clear();</p>
+<p>Recordemos:</p>
+<pre><samp>_store
+  │
+  └── modelo del TreeView</samp></pre>
+<p>Así que primero elimina todas las filas que estaban mostrando. No está borrando todavía las preferencias de
+    GSettings; solamente limpia <strong data-start="633" data-end="661">la representación visual</strong>.</p>
+<h4>Obtiene las tres listas</h4>
+<pre><code><span class="ͼv">let</span> <span class="ͼ11">applicationList</span> <span class="ͼv">=</span> <span class="ͼ11">settings</span><span class="ͼv">.</span>get_strv(<span class="ͼz">'application-list'</span>);
+<span class="ͼv">let</span> <span class="ͼ11">nameList</span> <span class="ͼv">=</span> <span class="ͼ11">settings</span><span class="ͼv">.</span>get_strv(<span class="ͼz">'name-list'</span>);
+<span class="ͼv">let</span> <span class="ͼ11">scriptList</span> <span class="ͼv">=</span> <span class="ͼ11">settings</span><span class="ͼv">.</span>get_strv(<span class="ͼz">'script-list'</span>);</code></pre>
+<p>Y aquí vuelve a aparecer nuestra estructura paralela:</p>
+<pre><samp>índice i
+   │
+   ├── applicationList[i]
+   ├── nameList[i]
+   └── scriptList[i]</samp></pre>
+<p>Esta vez las tres listas se manipulan juntas.</p>
+<h4>Recorre todas las aplicaciones</h4>
+<pre><code><span class="ͼv">for</span> (<span class="ͼv">let</span> <span class="ͼ11">i</span> <span class="ͼv">=</span> <span class="ͼy">0</span>; <span class="ͼ11">i</span> <span class="ͼv">&lt;</span> <span class="ͼ11">applicationList</span><span class="ͼv">.</span>length; <span class="ͼ11">i</span><span class="ͼv">++</span>) { ... }</code></pre>
+<p>Por cada perfil intenta recuperar la aplicación:</p>
+<pre><code><span class="ͼv">let</span> <span class="ͼ11">appInfo</span> <span class="ͼv">=</span> <span class="ͼ11">Gio</span><span class="ͼv">.</span>DesktopAppInfo<span class="ͼv">.</span>new(<span class="ͼ11">applicationList</span>[<span class="ͼ11">i</span>]);</code></pre>
+<p><code data-start="1360" data-end="1386">Gio.DesktopAppInfo.new()</code> intenta crear un objeto que representa la
+    aplicación a partir de su identificador <code data-start="1469" data-end="1479">.desktop</code>.</p>
+<p>Por ejemplo, conceptualmente:</p>
+<pre><samp>"firefox.desktop"
+       │
+       ▼
+Gio.DesktopAppInfo.new(...)
+       │
+       ▼
+DesktopAppInfo</samp></pre>
+<h4>Comprueba si la aplicación todavía existe</h4>
+<p>Tenemos:</p>
+<pre><code><span class="ͼv">if</span> (<span class="ͼ11">Gio</span><span class="ͼv">.</span>DesktopAppInfo<span class="ͼv">.</span>new(<span class="ͼ11">applicationList</span>[<span class="ͼ11">i</span>]) <span class="ͼv">==</span> <span class="ͼy">null</span>) { ... }</code></pre>
+<p>Si devuelve <code data-start="1799" data-end="1805">null</code>, significa que <strong data-start="1821"
+        data-end="1860">ya no pudo localizar esa aplicación</strong>.</p>
+<p>Por ejemplo:</p>
+<pre><samp>application-list
+    │
+    ▼
+"programa-que-ya-no-esta.desktop"
+    │
+    ▼
+DesktopAppInfo.new(...)
+    │
+    ▼
+null</samp></pre>
+<p>Y entonces el perfil se considera inválido.</p>
+<h5>Pequeña observación</h5>
+<p>El código ya hizo: <span class="ͼv">let</span> <span class="ͼ11">appInfo</span> <span class="ͼv">=</span> <span
+        class="ͼ11">Gio</span><span class="ͼv">.</span>DesktopAppInfo<span class="ͼv">.</span>new(<span
+        class="ͼ11">applicationList</span>[<span class="ͼ11">i</span>]); pero vuelve a llamar: <span
+        class="ͼ11">Gio</span><span class="ͼv">.</span>DesktopAppInfo<span class="ͼv">.</span>new(<span
+        class="ͼ11">applicationList</span>[<span class="ͼ11">i</span>]) para comprobarlo.</p>
+<p>Es redundante, podría haber hecho: <span class="ͼv">if</span> (<span class="ͼ11">appInfo</span> <span
+        class="ͼv">==</span> <span class="ͼy">null</span>) pero <strong data-start="2407" data-end="2463">por ahora
+        simplemente lo anotamos; no lo modificamos</strong>.</p>
+<h4>Elimina el perfil inválido</h4>
+<p>Si la aplicación ya no existe:</p>
+<pre><code><span class="ͼ11">applicationList</span><span class="ͼv">.</span>splice(<span class="ͼ11">i</span>,<span class="ͼy">1</span>);
+<span class="ͼ11">nameList</span><span class="ͼv">.</span>splice(<span class="ͼ11">i</span>,<span class="ͼy">1</span>);
+<span class="ͼ11">scriptList</span><span class="ͼv">.</span>splice(<span class="ͼ11">i</span>,<span class="ͼy">1</span>);</code></pre>
+<p>Esto es muy importante, no elimina solamente la aplicación. Elimina el mismo índice de <strong data-start="2731"
+        data-end="2750">las tres listas</strong>:</p>
+<pre><samp>applicationList[i] ──┐
+nameList[i]        ──┼──► eliminar perfil completo
+scriptList[i]      ──┘</samp></pre>
+<p>Esto demuestra nuevamente que las tres listas representan <strong data-start="2933" data-end="2986">una misma entidad
+        lógica: un perfil de aplicación</strong>.</p>
+<h4>¿Por qué <code data-start="3009" data-end="3014">i--</code>?</h4>
+<p>Esto es necesario porque acabamos de eliminar un elemento</p>
+<pre><code><span class="ͼ11">i</span><span class="ͼv">--</span>;</code></pre>
+<p>Imaginemos:</p>
+<pre><samp>antes:
+
+0 → Firefox
+1 → VLC
+2 → Terminal</samp></pre>
+<p>Estamos en: <kbd class="inline-code">i</kbd> = <var class="inline-code">1</var> y eliminamos VLC. Ahora:
+</p>
+<pre><samp>0 → Firefox
+1 → Terminal</samp></pre>
+<p>Pero el <code data-start="3321" data-end="3326">for</code> al final hará automáticamente: <kbd
+        class="inline-code">i++</kbd> Si no hacemos: <span class="ͼ11">i</span><span class="ͼv">--</span>;
+    terminaríamos saltándonos <code data-start="3466" data-end="3476">Terminal</code>. Por eso:</p>
+<pre><samp>elimina índice i
+      ↓
+i--
+      ↓
+for hace i++
+      ↓
+volvemos al mismo índice</samp></pre>
+<p>Es un patrón clásico al eliminar elementos mientras recorremos un array.</p>
+<h4>Si la aplicación sí existe</h4>
+<p>Agrega la aplicación al modelo visual.</p>
+<pre><code><span class="ͼv">else</span> {
+    <span class="ͼy">this</span><span class="ͼv">.</span>_store<span class="ͼv">.</span>set(
+        <span class="ͼy">this</span><span class="ͼv">.</span>_store<span class="ͼv">.</span>append(),
+        [<span class="ͼy">0</span>, <span class="ͼy">2</span>, <span class="ͼy">1</span>],
+        [<span class="ͼ11">appInfo</span>, <span class="ͼ11">appInfo</span><span class="ͼv">.</span>get_icon(), <span class="ͼ11">nameList</span>[<span class="ͼ11">i</span>]]
+    );
+}</code></pre>
+<p>Y ahora podemos relacionarlo directamente con <code data-start="3963" data-end="3975">makeList()</code>:</p>
+<pre><samp>_store columnas
+│
+├── 0 → AppInfo
+├── 1 → nombre
+└── 2 → icono</samp></pre>
+<p>Se agregan:</p>
+<pre><samp>[0, 2, 1]
+ │  │  │
+ │  │  └── nameList[i]
+ │  └───── appInfo.get_icon()
+ └──────── appInfo</samp></pre>
+<p>Por eso el TreeView termina mostrando:</p>
+<pre><samp>[icono]  nameList[i]</samp></pre>
+<p>Mientras conserva internamente el <code data-start="4327" data-end="4340">Gio.AppInfo</code>.</p>
+<h4>Finalmente guarda las tres listas</h4>
+<pre><code><span class="ͼ11">settings</span><span class="ͼv">.</span>set_strv(<span class="ͼz">'application-list'</span>, <span class="ͼ11">applicationList</span>);
+<span class="ͼ11">settings</span><span class="ͼv">.</span>set_strv(<span class="ͼz">'name-list'</span>, <span class="ͼ11">nameList</span>);
+<span class="ͼ11">settings</span><span class="ͼv">.</span>set_strv(<span class="ͼz">'script-list'</span>, <span class="ͼ11">scriptList</span>);</code></pre>
+<p>Esto tiene una consecuencia interesante: <code data-start="4609" data-end="4624">refreshList()</code> no
+    solamente "refresca". También <strong data-start="4659" data-end="4698">corrige la configuración
+        almacenada</strong>.</p>
+<p>Si detecta una aplicación que ya no existe:</p>
+<pre><samp>Aplicación desaparecida
+        ↓
+elimina applicationList[i]
+        ↓
+elimina nameList[i]
+        ↓
+elimina scriptList[i]
+        ↓
+guarda nuevamente las tres listas</samp></pre>
+<p>Por tanto, <code data-start="4949" data-end="4964">refreshList()</code> funciona como una especie de:</p>
+<blockquote>Sincronización/limpieza de los perfiles almacenados con las aplicaciones que realmente existen en el
+    sistema.</blockquote>
+<h3 id="section11" class="class-prefs">removeApp: function() { ... }</h3>
+<hr>
+<p><code data-start="4" data-end="17">removeApp()</code> es prácticamente la operación inversa de <code data-start="59"
+        data-end="69">addApp()</code>, y ahora que ya conocemos la estructura de las tres listas, se entiende bastante
+    bien.</p>
+<pre><code><span class="ͼ13">removeApp</span>: <span class="ͼv">function</span>() { <span class="ͼ13">...</span> }</code></pre>
+<h4>Obtiene la aplicación seleccionada</h4>
+<pre><code><span class="ͼv">let</span> [<span class="ͼ11">any</span>, <span class="ͼ11">model</span>, <span class="ͼ11">iter</span>] <span class="ͼv">=</span>
+    <span class="ͼy">this</span><span class="ͼv">.</span>treeView<span class="ͼv">.</span>get_selection()<span class="ͼv">.</span>get_selected();</code></pre>
+<p>Exactamente como en <code data-start="357" data-end="374">appViewChange()</code>:</p>
+<pre><samp>TreeView
+  │
+  └── selección
+       │
+       ├── any  → ¿hay selección?
+       ├── model
+       └── iter  → fila seleccionada</samp></pre>
+<h4>Carga las tres listas</h4>
+<pre><code><span class="ͼv">let</span> <span class="ͼ11">applicationList</span> <span class="ͼv">=</span> <span class="ͼ11">settings</span><span class="ͼv">.</span>get_strv(<span class="ͼz">'application-list'</span>);
+<span class="ͼv">let</span> <span class="ͼ11">nameList</span> <span class="ͼv">=</span> <span class="ͼ11">settings</span><span class="ͼv">.</span>get_strv(<span class="ͼz">'name-list'</span>);
+<span class="ͼv">let</span> <span class="ͼ11">scriptList</span> <span class="ͼv">=</span> <span class="ͼ11">settings</span><span class="ͼv">.</span>get_strv(<span class="ͼz">'script-list'</span>);</code></pre>
+<p>Ya sabemos que son listas paralelas:</p>
+<pre><samp>índice i
+   │
+   ├── applicationList[i]
+   ├── nameList[i]
+   └── scriptList[i]</samp></pre>
+<h4>Solo continúa si hay una aplicación seleccionada</h4>
+<p>Si no hay selección, no modifica nada.</p>
+<pre><code><span class="ͼv">if</span> (<span class="ͼ11">any</span>) { ... }</code></pre>
+<h4>Obtiene el <code data-start="1012" data-end="1025">Gio.AppInfo</code></h4>
+<pre><code><span class="ͼv">let</span> <span class="ͼ11">indx</span>, <span class="ͼ11">appInfo</span> <span class="ͼv">=</span> <span class="ͼy">this</span><span class="ͼv">.</span>_store<span class="ͼv">.</span>get_value(<span class="ͼ11">iter</span>, <span class="ͼy">0</span>);</code></pre>
+<p>La columna <code data-start="1109" data-end="1112">0</code> de <code data-start="1116" data-end="1124">_store</code>
+    sabemos que contiene: <kbd class="inline-code">Gio.AppInfo</kbd> por lo que: <span class="ͼ11">appInfo</span><span
+        class="ͼv">.</span>get_id() nos da el ID de la aplicación.</p>
+<h4>Aquí tenemos una línea interesante</h4>
+<pre><code><span class="ͼ11">applicationList</span><span class="ͼv">.</span>splice(
+    (<span class="ͼ11">indx</span> <span class="ͼv">=</span> <span class="ͼ11">applicationList</span><span class="ͼv">.</span>indexOf(<span class="ͼ11">appInfo</span><span class="ͼv">.</span>get_id())),
+    <span class="ͼy">1</span>
+);</code></pre>
+<p>Primero ocurre: <span class="ͼ11">applicationList</span><span class="ͼv">.</span>indexOf(<span
+        class="ͼ11">appInfo</span><span class="ͼv">.</span>get_id()). Supongamos:</p>
+<pre><samp>applicationList
+[
+    "firefox.desktop",    // 0
+    "vlc.desktop",        // 1
+    "terminal.desktop"    // 2
+]</samp></pre>
+<p>Si hemos seleccionado <kbd class="inline-code">VLC</kbd>: <kbd class="inline-code">indexOf</kbd>("<var
+        class="inline-code">vlc</var>.<var class="inline-code">desktop"</var>) → 1 y simultáneamente: <span
+        class="ͼ11">indx</span> <span class="ͼv">=</span> <span class="ͼy">1</span>. Por eso la línea equivale
+    conceptualmente a:</p>
+<pre><code><span class="ͼv">let</span> <span class="ͼ11">indx</span> <span class="ͼv">=</span> <span class="ͼ11">applicationList</span><span class="ͼv">.</span>indexOf(<span class="ͼ11">appInfo</span><span class="ͼv">.</span>get_id());
+
+<span class="ͼ11">applicationList</span><span class="ͼv">.</span>splice(<span class="ͼ11">indx</span>, <span class="ͼy">1</span>);</code></pre>
+<p>El autor simplemente lo escribió de forma compacta.</p>
+<h4>Elimina el mismo índice </h4>
+<p>Elimina el mismo índice de las otras listas</p>
+<pre><code><span class="ͼ11">nameList</span><span class="ͼv">.</span>splice(<span class="ͼ11">indx</span>, <span class="ͼy">1</span>);
+<span class="ͼ11">scriptList</span><span class="ͼv">.</span>splice(<span class="ͼ11">indx</span>, <span class="ͼy">1</span>);</code></pre>
+<p>Esto es fundamental. Si eliminamos: <kbd class="inline-code">applicationList[1]</kbd> también eliminamos:</p>
+<pre><samp>nameList[1]
+scriptList[1]</samp></pre>
+<p>Por tanto:</p>
+<pre><samp>┌─────────────────────────────────────────┐
+│          PERFIL DE APLICACIÓN           │
+├─────────────────────────────────────────┤
+│ applicationList[i]                      │
+│ nameList[i]                             │
+│ scriptList[i]                           │
+└─────────────────────────────────────────┘
+                 │
+                 ▼
+             eliminar</samp></pre>
+<p>Esto confirma nuevamente que las tres entradas forman <strong data-start="2658" data-end="2684">una sola unidad
+        lógica</strong>.</p>
+<h4>Reinicia la selección</h4>
+<p>Recordemos que <code data-start="2780" data-end="2795">selectedIndex</code> lo utilizaba <code data-start="2809"
+        data-end="2826">appViewChange()</code>.</p>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>selectedIndex <span class="ͼv">=</span> <span class="ͼv">-</span><span class="ͼy">1</span>;</code></pre>
+<p>El valor: <kbd class="inline-code">-1</kbd> representa aquí:</p>
+<blockquote>No hay ninguna aplicación seleccionada.</blockquote>
+<p>Y eso coincide con la lógica que vimos anteriormente:</p>
+<pre><code><span class="ͼv">if</span> (<span class="ͼy">this</span><span class="ͼv">.</span>selectedIndex <span class="ͼv">&gt;=</span> <span class="ͼy">0</span>) {
+    ...
+} <span class="ͼv">else</span> {
+    ...
+}</code></pre>
+<p>Por tanto, después de eliminar:</p>
+<pre><samp>selectedIndex = -1
+       │
+       ▼
+no hay perfil activo</samp></pre>
+<h4>Guarda las tres listas</h4>
+<p>Así la eliminación no es solamente visual.</p>
+<pre><code><span class="ͼ11">settings</span><span class="ͼv">.</span>set_strv(<span class="ͼz">'application-list'</span>, <span class="ͼ11">applicationList</span>);
+<span class="ͼ11">settings</span><span class="ͼv">.</span>set_strv(<span class="ͼz">'name-list'</span>, <span class="ͼ11">nameList</span>);
+<span class="ͼ11">settings</span><span class="ͼv">.</span>set_strv(<span class="ͼz">'script-list'</span>, <span class="ͼ11">scriptList</span>);</code></pre>
+<p>Se persiste en GSettings.</p>
+<h4>Elimina la fila del TreeView</h4>
+<p>Aquí vemos la otra mitad de la operación.</p>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>_store<span class="ͼv">.</span>remove(<span class="ͼ11">iter</span>);</code></pre>
+<p>Ya eliminamos el perfil de GSettings:</p>
+<pre><samp>GSettings
+   │
+   ├── application-list
+   ├── name-list
+   └── script-list</samp></pre>
+<p>Ahora eliminamos también la fila visible:</p>
+<pre><samp>_store
+   │
+   └── TreeView</samp></pre>
+<p>Por lo tanto la interfaz se actualiza inmediatamente.</p>
+<h4>Y finalmente...</h4>
+<pre><code><span class="ͼ11">reloadApplicationProfiles</span>();</code></pre>
+<p>Vuelve a emitir: <kbd class="inline-code">reload-profiles-signal</kbd></p>
+<p>Así que cualquier parte de la extensión que esté observando esa señal puede reconstruir/recargar los perfiles.</p>
+<h4>Comparativa con addApp()</h4>
+<p>Ahora podemos ver claramente la pareja <code data-start="4717" data-end="4727">addApp()</code> ↔ <code
+        data-start="4730" data-end="4743">removeApp()</code></p>
+<table>
+    <thead>
+        <tr>
+            <th><code>addApp()</code></th>
+            <th><code>removeApp()</code></th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Selecciona aplicación</td>
+            <td>Selecciona aplicación</td>
+        </tr>
+        <tr>
+            <td><code>push()</code> a las 3 listas</td>
+            <td><code>splice()</code> de las 3 listas</td>
+        </tr>
+        <tr>
+            <td>Crea nueva fila en <code>_store</code></td>
+            <td>Elimina fila de <code>_store</code></td>
+        </tr>
+        <tr>
+            <td>Guarda las 3 listas</td>
+            <td>Guarda las 3 listas</td>
+        </tr>
+        <tr>
+            <td><code>reloadApplicationProfiles()</code></td>
+            <td><code>reloadApplicationProfiles()</code></td>
+        </tr>
+    </tbody>
+</table>
+<h3 id="section12" class="class-prefs">fileManagementDialogWindow: function( action )</h3>
+<hr>
+<p>Aquí ya entramos directamente en la parte que maneja <strong data-start="53" data-end="96">el archivo de script
+        asociado al perfil</strong>, así que este método es bastante relevante para nuestro expediente de <code
+        data-start="167" data-end="180">script-list</code>.</p>
+<pre><code><span class="ͼ13">fileManagementDialogWindow</span>: <span class="ͼv">function</span>(<span class="ͼ11">action</span>) { ... }</code></pre>
+<p>Recibe <code data-start="256" data-end="264">action</code>, que posteriormente se entrega a <code data-start="298"
+        data-end="321">Gtk.FileChooserDialog</code>.</p>
+<h4>Define el filtro de archivos</h4>
+<p>Crea un filtro para decidir qué archivos aparecen como válidos en el selector.</p>
+<pre><code><span class="ͼv">let</span> <span class="ͼ11">fileFormats</span> <span class="ͼv">=</span> <span class="ͼv">new</span> <span class="ͼ11">Gtk</span><span class="ͼv">.</span>FileFilter();</code></pre>
+<p>Luego: <span class="ͼ11">fileFormats</span><span class="ͼv">.</span>add_pattern(<span class="ͼz">"*.sh"</span>);
+</p>
+<p>Esto nos confirma algo importante:</p>
+<blockquote>El script que espera esta interfaz es un archivo <strong data-start="651" data-end="675">Shell Script (<code
+            data-start="667" data-end="672">.sh</code>)</strong>.</blockquote>
+<p>Por ejemplo:</p>
+<pre><samp>mi-script.sh
+notificacion.sh
+accion.sh</samp></pre>
+<h4>Crea el selector de archivos</h4>
+<pre><code><span class="ͼv">let</span> <span class="ͼ11">dialog</span> <span class="ͼv">=</span> <span class="ͼv">new</span> <span class="ͼ11">Gtk</span><span class="ͼv">.</span>FileChooserDialog({
+    title: <span class="ͼ11">_</span>(<span class="ͼz">"Choose a Script file"</span>)<span class="ͼv">+</span><span class="ͼz">" "</span>,
+    action: <span class="ͼ11">action</span>,
+    filter: <span class="ͼ11">fileFormats</span>,
+    transient_for: <span class="ͼy">this</span><span class="ͼv">.</span>get_native(),
+    use_header_bar: <span class="ͼy">true</span>,
+    modal: <span class="ͼy">true</span>
+});</code></pre>
+<p>Aquí <code data-start="1021" data-end="1029">action</code> es importante porque el mismo método podría utilizar
+    diferentes modos de <code data-start="1103" data-end="1126">Gtk.FileChooserDialog</code>.</p>
+<p>Por ejemplo, conceptualmente:</p>
+<pre><samp>action
+  │
+  ├── seleccionar archivo existente
+  │
+  └── guardar/exportar archivo</samp></pre>
+<p>Pero <strong data-start="1260" data-end="1346">todavía no sabemos qué valores concretos le pasan a <code
+            data-start="1314" data-end="1344">fileManagementDialogWindow()</code></strong>. Eso lo veremos cuando
+    encontremos sus llamadas.</p>
+<h4>Botón "Set"</h4>
+<pre><code><span class="ͼv">let</span> <span class="ͼ11">exportButton</span> <span class="ͼv">=</span>
+    <span class="ͼ11">dialog</span><span class="ͼv">.</span>add_button(<span class="ͼ11">_</span>(<span class="ͼz">"Set"</span>), <span class="ͼ11">Gtk</span><span class="ͼv">.</span>ResponseType<span class="ͼv">.</span>OK);</code></pre>
+<p>Crea el botón: [ Set ] y lo asocia con: <kbd class="inline-code">Gtk.ResponseType.OK</kbd></p>
+<p>El nombre: <span class="ͼ11">exportButton</span> es un poco engañoso, porque aquí no necesariamente estamos
+    exportando nada. Simplemente parece ser un nombre heredado del desarrollo anterior. Lo anotamos, pero no lo
+    cambiamos.</p>
+<h4>Botón Cancel</h4>
+<pre><code><span class="ͼ11">dialog</span><span class="ͼv">.</span>add_button(
+    <span class="ͼ11">_</span>(<span class="ͼz">"Cancel"</span>),
+    <span class="ͼ11">Gtk</span><span class="ͼv">.</span>ResponseType<span class="ͼv">.</span>CANCEL
+);</code></pre>
+<p>Tenemos:</p>
+<pre><samp>┌─────────────────────────────┐
+│ Choose a Script file        │
+│                             │
+│   archivos *.sh             │
+│                             │
+│              Cancel   Set   │
+└─────────────────────────────┘</samp></pre>
+<h4>Presenta el diálogo</h4>
+<p>Lo muestra al usuario.</p>
+<pre><code><span class="ͼ11">dialog</span><span class="ͼv">.</span>present();</code></pre>
+<h4>¿Cuando el usuario responde?</h4>
+<p>Ya conocemos este patrón.</p>
+<pre><code><span class="ͼ11">dialog</span><span class="ͼv">.</span>connect(<span class="ͼz">'response'</span>, <span class="ͼ11">Lang</span><span class="ͼv">.</span>bind(<span class="ͼy">this</span>, <span class="ͼv">function</span>(<span class="ͼ11">dialog</span>, <span class="ͼ11">id</span>) { ... }</code></pre>
+<p>Cuando el usuario pulsa <kbd class="inline-code">Set</kbd> o <kbd class="inline-code">Cancel</kbd>, se ejecuta la
+    función.</p>
+<pre><samp>Set     → Gtk.ResponseType.OK
+Cancel  → Gtk.ResponseType.CANCEL</samp></pre>
+<h4>Si pulsó Set</h4>
+<p>Esta es la parte más importante.</p>
+<pre><code><span class="ͼv">if</span>(<span class="ͼ11">id</span> <span class="ͼv">==</span> <span class="ͼ11">Gtk</span><span class="ͼv">.</span>ResponseType<span class="ͼv">.</span>OK) {
+    <span class="ͼy">this</span><span class="ͼv">.</span>scriptLocation<span class="ͼv">.</span>text <span class="ͼv">=</span>
+        <span class="ͼ11">dialog</span><span class="ͼv">.</span>get_file()<span class="ͼv">.</span>get_path();
+}</code></pre>
+<p>Primero: <span class="ͼ11">dialog</span><span class="ͼv">.</span>get_file() obtiene el archivo seleccionado.
+    Después: .<span class="ͼ11">get_path</span>() obtiene su ruta.</p>
+<p>Por ejemplo: <kbd class="inline-code">/home/user/scripts/notificacion.sh</kbd> y finalmente: <span
+        class="ͼy">this</span><span class="ͼv">.</span>scriptLocation<span class="ͼv">.</span>text <span
+        class="ͼv">=</span> ... coloca esa ruta en el campo de texto de la interfaz. Por tanto:</p>
+<pre><samp>Usuario selecciona:
+    /home/miguel/scripts/notificacion.sh
+              │
+              ▼
+       get_file().get_path()
+              │
+              ▼
+       scriptLocation.text</samp></pre>
+<h5>Esto es muy importante.</h5>
+<blockquote>Aquí <strong data-start="3298" data-end="3336">todavía NO se guarda <code data-start="3321"
+            data-end="3334">script-list</code></strong>.</blockquote>
+<p>Este método solamente hace:</p>
+<pre><samp>archivo seleccionado
+       ↓
+scriptLocation.text</samp></pre>
+<p>No vemos todavía: <span class="ͼ11">settings</span><span class="ͼv">.</span>set_strv(<span
+        class="ͼz">"script-list"</span>, ...)</p>
+<p>Por lo tanto, debe existir otro método —probablemente relacionado con <code data-start="3601"
+        data-end="3612">setButton</code> que vimos anteriormente— que tome el contenido de <code data-start="3663"
+        data-end="3684">scriptLocation.text</code> y finalmente lo guarde en <code data-start="3711"
+        data-end="3724">script-list</code>.</p>
+<h4>Finalmente cierra el diálogo</h4>
+<p>Tanto si seleccionó un archivo como si canceló, el diálogo termina cerrándose.</p>
+<pre><code><span class="ͼ11">dialog</span><span class="ͼv">.</span>destroy();
+<span class="ͼv">return</span>;</code></pre>
+<h3 id="section13" class="class-prefs">showPrefs: function() { ... }</h3>
+<hr>
+<h4>El <code data-start="181" data-end="187">Grid</code></h4>
+<p>Crea un <code data-start="456" data-end="466">Gtk.Grid</code> local llamado <code data-start="481"
+        data-end="486">box</code>. Será el contenedor donde se colocarán los controles que siguen.</p>
+<pre><code><span class="ͼv">let</span> <span class="ͼ11">box</span> <span class="ͼv">=</span> <span class="ͼv">new</span> <span class="ͼ11">Gtk</span><span class="ͼv">.</span>Grid({
+    column_spacing: <span class="ͼy">20</span>,
+    halign: <span class="ͼ11">Gtk</span><span class="ͼv">.</span>Align<span class="ͼv">.</span>CENTER,
+    margin_top: <span class="ͼy">20</span>,
+    margin_end: <span class="ͼy">20</span>,
+    margin_bottom: <span class="ͼy">20</span>,
+    margin_start: <span class="ͼy">20</span>,
+    row_spacing: <span class="ͼy">20</span>
+});</code></pre>
+<p>Visualmente podemos imaginar:</p>
+<pre><samp>box
+┌──────────────────────────────────────┐
+│                                      │
+│      controles de Profiles           │
+│                                      │
+└──────────────────────────────────────┘</samp></pre>
+<p>Los <code data-start="823" data-end="827">20</code> son principalmente separación y márgenes.</p>
+<h4>Botón Add</h4>
+<pre><code><span class="ͼv">let</span> <span class="ͼ11">addButton</span> <span class="ͼv">=</span> <span class="ͼv">new</span> <span class="ͼ11">Gtk</span><span class="ͼv">.</span>Button({
+    label: <span class="ͼ11">_</span>(<span class="ͼz">"     Add    "</span>),
+    halign: <span class="ͼ11">Gtk</span><span class="ͼv">.</span>Align<span class="ͼv">.</span>START
+});</code></pre>
+<p>Crea el botón y <code data-start="1074" data-end="1091">Gtk.Align.START</code> hace que se alinee hacia el
+    inicio de su espacio.</p>
+<pre><samp>[     Add    ]</samp></pre>
+<p>Todavía no sabemos qué ocurre al pulsarlo; eso vendrá cuando aparezca el <code data-start="1216"
+        data-end="1227">connect()</code> correspondiente.</p>
+<h4>Botón Remove</h4>
+<pre><code><span class="ͼv">let</span> <span class="ͼ11">delButton</span> <span class="ͼv">=</span> <span class="ͼv">new</span> <span class="ͼ11">Gtk</span><span class="ͼv">.</span>Button({
+    label: <span class="ͼ11">_</span>(<span class="ͼz">" Remove "</span>),
+    halign: <span class="ͼ11">Gtk</span><span class="ͼv">.</span>Align<span class="ͼv">.</span>END
+});</code></pre>
+<p>Es el botón: </p>
+<pre><samp>[ Remove ]</samp></pre>
+<p>Y aquí ya conocemos su futuro método: <span class="ͼ11">removeApp</span>(). Así que probablemente más adelante
+    veremos: <span class="ͼ11">delButton</span><span class="ͼv">.</span>connect(... <span class="ͼ11">removeApp</span>
+    <span class="ͼv">...</span>). Pero todavía no adelantamos acontecimientos.
+</p>
+<h4>Campo <code data-start="1697" data-end="1713">scriptLocation</code></h4>
+<p>Este es especialmente importante para nuestro expediente.</p>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>scriptLocation <span class="ͼv">=</span> <span class="ͼv">new</span> <span class="ͼ11">Gtk</span><span class="ͼv">.</span>Entry({
+    text: <span class="ͼz">""</span>,
+    sensitive: <span class="ͼy">false</span>
+});</code></pre>
+<p>Es el campo de texto donde vimos que: <span class="ͼ11">fileManagementDialogWindow</span>() coloca la ruta
+    seleccionada:</p>
+<pre><samp>this.scriptLocation.text = dialog.get_file().get_path();</samp></pre>
+<p>Inicialmente:</p>
+<pre><samp>scriptLocation
+└── ""</samp></pre>
+<p>y: <kbd class="inline-code">sensitive</kbd>: <var class="inline-code">false</var> significa que
+    inicialmente está deshabilitado. Eso tiene sentido porque todavía no hay una aplicación seleccionada.</p>
+<h4>Botón Set</h4>
+<p>Este probablemente será el botón que <strong data-start="2521" data-end="2561">termine guardando la ruta del
+        script</strong>.</p>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>setButton <span class="ͼv">=</span> <span class="ͼv">new</span> <span class="ͼ11">Gtk</span><span class="ͼv">.</span>Button({
+    label: <span class="ͼ11">_</span>(<span class="ͼz">"Set"</span>),
+    halign: <span class="ͼ11">Gtk</span><span class="ͼv">.</span>Align<span class="ͼv">.</span>END,
+    sensitive: <span class="ͼy">false</span>
+});</code></pre>
+<p>Esto es importante porque acabamos de descubrir:</p>
+<pre><samp>fileManagementDialogWindow()
+        ↓
+scriptLocation.text
+        ↓
+¿setButton?
+        ↓
+script-list[i]</samp></pre>
+<p>Todavía no sabemos exactamente cómo, pero este botón es un candidato muy claro.</p>
+<h4>Botón Clear</h4>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>clearButton <span class="ͼv">=</span> <span class="ͼv">new</span> <span class="ͼ11">Gtk</span><span class="ͼv">.</span>Button({
+    label: <span class="ͼ11">_</span>(<span class="ͼz">"Clear"</span>),
+    halign: <span class="ͼ11">Gtk</span><span class="ͼv">.</span>Align<span class="ͼv">.</span>START,
+    sensitive: <span class="ͼy">false</span>
+});</code></pre>
+<p>Probablemente permitirá eliminar la ruta del script asociado. De nuevo, no asumimos todavía qué hace hasta ver su
+    <code data-start="3108" data-end="3119">connect()</code>.
+</p>
+<h4>Botón Browse</h4>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>browseButton <span class="ͼv">=</span> <span class="ͼv">new</span> <span class="ͼ11">Gtk</span><span class="ͼv">.</span>Button({
+    label: <span class="ͼ11">_</span>(<span class="ͼz">"Browse"</span>),
+    halign: <span class="ͼ11">Gtk</span><span class="ͼv">.</span>Align<span class="ͼv">.</span>START,
+    sensitive: <span class="ͼy">false</span>
+});</code></pre>
+<p>Este encaja directamente con: <span class="ͼ11">fileManagementDialogWindow</span>(...). Probablemente:</p>
+<pre><samp>Browse
+  ↓
+fileManagementDialogWindow()
+  ↓
+seleccionar .sh
+  ↓
+scriptLocation.text</samp></pre>
+<p>Y nuevamente está inicialmente deshabilitado porque no hay aplicación seleccionada.</p>
+<h4>Label de la aplicación</h4>
+<p>Es el texto que identifica la aplicación actualmente seleccionada.</p>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>AppLabel <span class="ͼv">=</span> <span class="ͼv">new</span> <span class="ͼ11">Gtk</span><span class="ͼv">.</span>Label({
+    xalign: <span class="ͼy">1</span>,
+    use_markup: <span class="ͼy">true</span>,
+    halign: <span class="ͼ11">Gtk</span><span class="ͼv">.</span>Align<span class="ͼv">.</span>CENTER
+});</code></pre>
+<p>Y enseguida:</p>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>AppLabel<span class="ͼv">.</span>label <span class="ͼv">=</span> <span class="ͼ11">_</span>(<span class="ͼz">"No application selected"</span>);</code></pre>
+<p>Por tanto, inicialmente veremos: <var class="inline-code">No</var> <var class="inline-code">application</var>
+    <var class="inline-code">selected</var> y cuando seleccionemos una aplicación, <code data-start="4048"
+        data-end="4065">appViewChange()</code> ya sabemos que hace:
+</p>
+<pre><samp><span class="ͼy">this</span><span class="ͼv">.</span>AppLabel<span class="ͼv">.</span>label <span class="ͼv">=</span>
+    <span class="ͼ11">_</span>(<span class="ͼz">"Custom script location for"</span>) <span class="ͼv">+</span>
+    <span class="ͼz">" "</span> <span class="ͼv">+</span>
+    <span class="ͼ11">nameList</span>[<span class="ͼy">this</span><span class="ͼv">.</span>selectedIndex];</samp></pre>
+<p>Así que ahora podemos conectar las piezas:</p>
+<pre><samp>ninguna selección
+      ↓
+"No application selected"
+
+selección de aplicación
+      ↓
+"Custom script location for Firefox"</samp></pre>
+<h4>Icono de la aplicación</h4>
+<p>Crea la imagen inicialmente vacía.</p>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>AppIcon <span class="ͼv">=</span> <span class="ͼv">new</span> <span class="ͼ11">Gtk</span><span class="ͼv">.</span>Image({
+    gicon: <span class="ͼy">null</span>,
+    pixel_size: <span class="ͼy">96</span>
+})</code></pre>
+<p>Después <code data-start="4594" data-end="4611">appViewChange()</code> hace:</p>
+<pre><samp><span class="ͼy">this</span><span class="ͼv">.</span>AppIcon<span class="ͼv">.</span>gicon <span class="ͼv">=</span> <span class="ͼ11">appInfo</span><span class="ͼv">.</span>get_icon();</samp></pre>
+<p>Así que:</p>
+<pre><samp>AppInfo
+   │
+   └── get_icon()
+          ↓
+       AppIcon</samp></pre>
+<p>Y si no hay aplicación: <span class="ͼy">this</span><span class="ͼv">.</span>AppIcon<span class="ͼv">.</span>gicon
+    <span class="ͼv">=</span> <span class="ͼy">null</span>;
+</p>
+<h4>iconImageBox</h4>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>iconImageBox <span class="ͼv">=</span> <span class="ͼv">new</span> <span class="ͼ11">Gtk</span><span class="ͼv">.</span>Box({
+    halign: <span class="ͼ11">Gtk</span><span class="ͼv">.</span>Align<span class="ͼv">.</span>CENTER
+});
+
+<span class="ͼy">this</span><span class="ͼv">.</span>iconImageBox<span class="ͼv">.</span>append(<span class="ͼy">this</span><span class="ͼv">.</span>AppIcon);</code></pre>
+<p>Crea un contenedor para el icono:</p>
+<pre><samp>iconImageBox
+    │
+    └── AppIcon</samp></pre>
+<p>Esto probablemente facilita colocar el icono dentro del Grid posteriormente.</p>
+<h4>Lo más interesante</h4>
+<p>Ya tenemos prácticamente identificada la <strong data-start="5934" data-end="5964">zona de gestión del
+        script</strong>:</p>
+<pre><samp>seleccionar aplicación
+        │
+        ▼
+   selectedIndex
+        │
+        ├───────────────┐
+        ▼               ▼
+script-list[i]      name-list[i]
+        │
+        ▼
+scriptLocation
+        │
+        ├── Browse
+        ├── Set
+        └── Clear</samp></pre>
+<p>Pero todavía falta ver <strong data-start="6268" data-end="6301">cómo se conectan esos botones</strong>. Ahí
+    seguramente aparecerá por fin el paso que falta entre <code data-start="6361"
+        data-end="6382">scriptLocation.text</code> y <code data-start="6385" data-end="6401">script-list[i]</code>.</p>
+<h4>Estado inicial de selección</h4>
+<p>Ya lo habíamos encontrado en <code data-start="342" data-end="355">removeApp()</code> y <code data-start="358"
+        data-end="375">appViewChange()</code>.</p>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>selectedIndex <span class="ͼv">=</span> <span class="ͼv">-</span><span class="ͼy">1</span>;</code></pre>
+<p>Aquí se establece inicialmente:</p>
+<pre><samp>selectedIndex = -1
+        ↓
+no hay aplicación seleccionada</samp></pre>
+<p>Esto será la condición que permite saber si acciones como <code data-start="542" data-end="547">Set</code> o <code
+        data-start="550" data-end="557">Clear</code> tienen un perfil al cual aplicarse.</p>
+<h4>Botón Add</h4>
+<pre><code><span class="ͼ11">addButton</span><span class="ͼv">.</span>connect(<span class="ͼz">'clicked'</span>, <span class="ͼ11">Lang</span><span class="ͼv">.</span>bind(<span class="ͼy">this</span>, <span class="ͼy">this</span><span class="ͼv">.</span>addApp));</code></pre>
+<p>Al hacer clic:</p>
+<pre><samp>Add
+ ↓
+addApp()</samp></pre>
+<p>Y <code data-start="743" data-end="753">addApp()</code> ya lo conocemos:</p>
+<pre><samp>selecciona aplicación
+       ↓
+application-list
+name-list
+script-list
+       ↓
+agrega perfil
+       ↓
+reloadApplicationProfiles()</samp></pre>
+<p>Aquí <code data-start="920" data-end="942">Lang.bind(this, ...)</code> permite que <code data-start="955"
+        data-end="965">addApp()</code> se ejecute con el <code data-start="984" data-end="990">this</code> de esta
+    clase.</p>
+<h4>Botón Remove</h4>
+<pre><code><span class="ͼ11">delButton</span><span class="ͼv">.</span>connect(<span class="ͼz">'clicked'</span>, <span class="ͼ11">Lang</span><span class="ͼv">.</span>bind(<span class="ͼy">this</span>, <span class="ͼy">this</span><span class="ͼv">.</span>removeApp));</code></pre>
+<p>Mismo patrón:</p>
+<pre><samp>Remove
+   ↓
+removeApp()
+   ↓
+elimina las tres listas
+   ↓
+elimina fila del TreeView
+   ↓
+reloadApplicationProfiles()</samp></pre>
+<h4>Botón Browse</h4>
+<p>Ahora podemos cerrar otra pieza que habíamos dejado pendiente.</p>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>browseButton<span class="ͼv">.</span>connect(
+    <span class="ͼz">"clicked"</span>,
+    ()=&gt;<span class="ͼy">this</span><span class="ͼv">.</span>fileManagementDialogWindow(<span class="ͼy">0</span>)
+);</code></pre>
+<p>Al pulsar:</p>
+<pre><samp>Browse
+   ↓
+fileManagementDialogWindow(0)
+   ↓
+selector de archivos
+   ↓
+*.sh
+   ↓
+scriptLocation.text = ruta</samp></pre>
+<p>El <code data-start="1592" data-end="1595">0</code> es el valor que recibe: <span
+        class="ͼ11">fileManagementDialogWindow</span>(<span class="ͼ11">action</span>) y se convierte en: <span
+        class="ͼ13">action</span>: <span class="ͼy">0</span> en: <span class="ͼv">new</span> <span
+        class="ͼ11">Gtk</span><span class="ͼv">.</span>FileChooserDialog(...)</p>
+<p>Todavía podemos investigar qué representa exactamente ese <code data-start="1837" data-end="1840">0</code>, pero
+    <strong data-start="1847" data-end="1927">ya sabemos que en esta llamada está indicando el modo de acción del
+        selector</strong>.
+</p>
+<h4>Cuando cambia <code data-start="1954" data-end="1970">scriptLocation</code></h4>
+<p>Este bloque es interesante:</p>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>scriptLocation<span class="ͼv">.</span>connect(<span class="ͼz">"changed"</span>, ()=&gt; { ... }</code></pre>
+<p>Se ejecuta cada vez que cambia el contenido del campo de texto.</p>
+<p>Entonces:<span class="ͼv">if</span>(<span class="ͼy">this</span><span class="ͼv">.</span>scriptLocation<span
+        class="ͼv">.</span>text <span class="ͼv">!=</span> <span class="ͼz">""</span>) { ... }</p>
+<p>Si contiene algo:<kbd class="inline-code">scriptLocation</kbd> = "<var class="inline-code">/home/.../script.sh</var>"
+    habilita:</p>
+<pre><samp><span class="ͼy">this</span><span class="ͼv">.</span>setButton<span class="ͼv">.</span>sensitive <span class="ͼv">=</span> <span class="ͼy">true</span>;
+<span class="ͼy">this</span><span class="ͼv">.</span>clearButton<span class="ͼv">.</span>sensitive <span class="ͼv">=</span> <span class="ͼy">true</span>;</samp></pre>
+<p>Por el contrario, si está vacío:</p>
+<pre><samp><span class="ͼy">this</span><span class="ͼv">.</span>setButton<span class="ͼv">.</span>sensitive <span class="ͼv">=</span> <span class="ͼy">false</span>;
+<span class="ͼy">this</span><span class="ͼv">.</span>clearButton<span class="ͼv">.</span>sensitive <span class="ͼv">=</span> <span class="ͼy">false</span>;</samp></pre>
+<p>Así que la interfaz tiene esta lógica:</p>
+<pre><samp>scriptLocation
+     │
+     ├── vacío
+     │    ├── Set   OFF
+     │    └── Clear OFF
+     │
+     └── tiene texto
+          ├── Set   ON
+          └── Clear ON</samp></pre>
+<p>Esto también explica por qué inicialmente ambos botones fueron creados con:<span class="ͼ13">sensitive</span>:
+    <span class="ͼy">false</span>
+</p>
+<h4>El guardado de <code data-start="2864" data-end="2877">script-list</code></h4>
+<p>Este es el paso que estábamos buscando.</p>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>setButton<span class="ͼv">.</span>connect(<span class="ͼz">'clicked'</span>, ()=&gt; {
+    <span class="ͼv">if</span>(<span class="ͼy">this</span><span class="ͼv">.</span>selectedIndex <span class="ͼv">&gt;</span> <span class="ͼv">-</span><span class="ͼy">1</span>) {
+        <span class="ͼv">let</span> <span class="ͼ11">scriptList</span> <span class="ͼv">=</span> <span class="ͼ11">settings</span><span class="ͼv">.</span>get_strv(<span class="ͼz">'script-list'</span>);
+        <span class="ͼ11">scriptList</span>[<span class="ͼy">this</span><span class="ͼv">.</span>selectedIndex] <span class="ͼv">=</span> <span class="ͼy">this</span><span class="ͼv">.</span>scriptLocation<span class="ͼv">.</span>text;
+        <span class="ͼ11">settings</span><span class="ͼv">.</span>set_strv(<span class="ͼz">'script-list'</span>, <span class="ͼ11">scriptList</span>);
+    }
+});</code></pre>
+<p>El flujo completo es:</p>
+<pre><samp>Browse
+  ↓
+fileManagementDialogWindow()
+  ↓
+usuario selecciona archivo .sh
+  ↓
+scriptLocation.text
+  ↓
+Set
+  ↓
+get_strv("script-list")
+  ↓
+scriptList[selectedIndex] = scriptLocation.text
+  ↓
+set_strv("script-list", scriptList)</samp></pre>
+<p>Por tanto ahora podemos afirmar con seguridad:</p>
+<blockquote><code data-start="3519" data-end="3535">script-list[i]</code> almacena la ruta del script <code
+        data-start="3564" data-end="3569">.sh</code> asociado a la aplicación que ocupa el índice <code
+        data-start="3615" data-end="3618">i</code> de <code data-start="3622" data-end="3640">application-list</code>.
+</blockquote>
+<h4>¿Por qué <code data-start="3751" data-end="3771">selectedIndex &gt; -1</code>?</h4>
+<div class="row">
+    <div class="col"><span>Porque:</span>
+        <pre><samp>-1 = no hay selección
+ 0 = primera aplicación
+ 1 = segunda
+ 2 = tercera
+ ...</samp></pre>
+    </div>
+    <div class="col"><span>Por eso:</span>
+        <pre><samp><span class="ͼv">if</span>(<span class="ͼy">this</span><span class="ͼv">.</span>selectedIndex <span class="ͼv">&gt;</span> <span class="ͼv">-</span><span class="ͼy">1</span>)</samp></pre>
+    </div>
+</div>
+<p>Significa:</p>
+<blockquote>"Solo modifica <code data-start="3959" data-end="3972">script-list</code> si existe una aplicación
+    seleccionada."</blockquote>
+<h4>Botón Clear</h4>
+<p>Ahora la operación inversa:</p>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>clearButton<span class="ͼv">.</span>connect(<span class="ͼz">'clicked'</span>, ()=&gt; {
+    <span class="ͼv">if</span>(<span class="ͼy">this</span><span class="ͼv">.</span>selectedIndex <span class="ͼv">&gt;</span> <span class="ͼv">-</span><span class="ͼy">1</span>) {
+        <span class="ͼv">let</span> <span class="ͼ11">scriptList</span> <span class="ͼv">=</span> <span class="ͼ11">settings</span><span class="ͼv">.</span>get_strv(<span class="ͼz">'script-list'</span>);
+        <span class="ͼy">this</span><span class="ͼv">.</span>scriptLocation<span class="ͼv">.</span>text <span class="ͼv">=</span> <span class="ͼz">""</span>;
+        <span class="ͼ11">scriptList</span>[<span class="ͼy">this</span><span class="ͼv">.</span>selectedIndex] <span class="ͼv">=</span> <span class="ͼz">""</span>;
+        <span class="ͼ11">settings</span><span class="ͼv">.</span>set_strv(<span class="ͼz">'script-list'</span>, <span class="ͼ11">scriptList</span>);
+    }
+});</code></pre>
+<p>Hace dos cosas:</p>
+<div class="row">
+    <div class="col">
+        <span>Primero limpia la interfaz</span>
+        <pre><samp><span class="ͼy">this</span><span class="ͼv">.</span>scriptLocation<span class="ͼv">.</span>text <span class="ͼv">=</span> <span class="ͼz">""</span>;</samp></pre>
+    </div>
+    <div class="col">
+        <span>Después limpia la configuración</span>
+        <pre><samp><span class="ͼ11">scriptList</span>[<span class="ͼy">this</span><span class="ͼv">.</span>selectedIndex] <span class="ͼv">=</span> <span class="ͼz">""</span>;</samp></pre>
+    </div>
+</div>
+<p>Y la guarda:<span class="ͼ11">settings</span><span class="ͼv">.</span>set_strv(<span class="ͼz">'script-list'</span>,
+    <span class="ͼ11">scriptList</span>); Entonces:
+</p>
+<pre><samp>Clear
+ ├── scriptLocation.text = ""
+ └── script-list[selectedIndex] = ""</samp></pre>
+<p>Y como <code data-start="4738" data-end="4754">scriptLocation</code> cambió, además se dispara:<span
+        class="ͼ11">scriptLocation</span><span class="ͼv">.</span>connect(<span class="ͼz">"changed"</span>, ...) que
+    deshabilitará automáticamente a:</p>
+<pre><samp>Set
+Clear</samp></pre>
+<p>Es un pequeño encadenamiento interesante:</p>
+<pre><samp>Clear
+  ↓
+scriptLocation.text = ""
+  ↓
+"changed"
+  ↓
+Set.sensitive = false
+Clear.sensitive = false</samp></pre>
+<h4>En modo de resumen</h4>
+<h5><code data-start="5786" data-end="5794">Browse</code> <strong data-start="5795" data-end="5808">no guarda</strong>
+    el script.</h5>
+<p>Solo selecciona el archivo y coloca su ruta en:<kbd class="inline-code">scriptLocation.text</kbd></p>
+<h5><code data-start="5907" data-end="5912">Set</code> <strong data-start="5913" data-end="5926">sí guarda</strong> la
+    ruta.</h5>
+<pre><samp>scriptLocation.text
+        ↓
+script-list[selectedIndex]</samp></pre>
+<h5><code data-start="6011" data-end="6018">Clear</code> elimina la asociación.</h5>
+<pre><samp>script-list[selectedIndex] = ""</samp></pre>
+<h4>El siguiente bloque</h4>
+<p>Este bloque ya no crea controles ni define comportamiento; aquí <strong data-start="74" data-end="105">arma la
+        distribución visual</strong> de la página y conecta la selección del <code data-start="146"
+        data-end="156">TreeView</code> con <code data-start="161" data-end="178">appViewChange()</code>.</p>
+<p>Hay además un detalle que vale la pena observar: los números que parecen coordenadas son efectivamente las posiciones
+    dentro del <code data-start="310" data-end="320">Gtk.Grid</code>.</p>
+<h4>Botones Add y Remove</h4>
+<pre><code><span class="ͼ11">box</span><span class="ͼv">.</span>attach(<span class="ͼ11">addButton</span>, <span class="ͼy">0</span>, <span class="ͼy">0</span>, <span class="ͼy">1</span>, <span class="ͼy">1</span>);
+<span class="ͼ11">box</span><span class="ͼv">.</span>attach(<span class="ͼ11">delButton</span>, <span class="ͼy">1</span>, <span class="ͼy">0</span>, <span class="ͼy">1</span>, <span class="ͼy">1</span>);</code></pre>
+<p>La estructura empieza así:</p>
+<pre><samp>        columna 0       columna 1
+fila 0  [ Add ]          [ Remove ]</samp></pre>
+<p>Esto explica por qué antes vimos:<span class="ͼ13">halign</span>: <span class="ͼ11">Gtk</span><span
+        class="ͼv">.</span>Align<span class="ͼv">.</span>START para <code data-start="639" data-end="644">Add</code>
+    y:<span class="ͼ13">halign</span>: <span class="ͼ11">Gtk</span><span class="ͼv">.</span>Align<span
+        class="ͼv">.</span>END para <code data-start="695" data-end="703">Remove</code>.</p>
+<p>El <code data-start="709" data-end="715">Grid</code> ya los coloca en columnas distintas, y <code data-start="755"
+        data-end="763">halign</code> determina cómo se alinean dentro de su celda.</p>
+<h4>Primera etiqueta vacía</h4>
+<pre><code><span class="ͼ11">box</span><span class="ͼv">.</span>attach(<span class="ͼv">new</span> <span class="ͼ11">Gtk</span><span class="ͼv">.</span>Label({label: <span class="ͼz">""</span>}), <span class="ͼy">0</span>, <span class="ͼy">1</span>, <span class="ͼy">2</span>, <span class="ͼy">1</span>);</code></pre>
+<p>Esto crea una etiqueta sin texto que ocupa:</p>
+<pre><samp>columna 0 → 2 columnas
+fila 1</samp></pre>
+<p>Es básicamente <strong data-start="1020" data-end="1042">espaciado vertical</strong>. Es un recurso bastante
+    rudimentario, pero común en código GTK antiguo:</p>
+<pre><samp>fila 0  botones
+fila 1  espacio
+fila 2  título
+fila 3  espacio</samp></pre>
+<h4>Título "For All Applications on the List"</h4>
+<pre><code><span class="ͼ11">box</span><span class="ͼv">.</span>attach(
+    <span class="ͼv">new</span> <span class="ͼ11">Gtk</span><span class="ͼv">.</span>Label({
+        use_markup: <span class="ͼy">true</span>,
+        label: <span class="ͼz">"&lt;big&gt;&lt;b&gt;"</span><span class="ͼv">+</span><span class="ͼ11">_</span>(<span class="ͼz">"For All Applications on the List"</span>)<span class="ͼv">+</span><span class="ͼz">"&lt;/b&gt;&lt;/big&gt;"</span>,
+        halign: <span class="ͼ11">Gtk</span><span class="ͼv">.</span>Align<span class="ͼv">.</span>CENTER
+    }),
+    <span class="ͼy">0</span>, <span class="ͼy">2</span>, <span class="ͼy">2</span>, <span class="ͼy">1</span>
+);</code></pre>
+<p>Aquí tenemos:</p>
+<pre><samp>┌──────────────────────────────┐
+│  For All Applications on     │
+│          the List            │
+└──────────────────────────────┘</samp></pre>
+<p>La etiqueta ocupa <strong data-start="1638" data-end="1658">las dos columnas</strong>, por eso:</p>
+<pre><samp>columna inicial = 0
+ancho = 2</samp></pre>
+<p>Y se centra dentro de ellas.</p>
+<p><code data-start="1743" data-end="1761">use_markup: true</code> permite:<span
+        class="ͼ13">&lt;big&gt;&lt;b&gt;</span>...<span class="ͼ13">&lt;/b&gt;&lt;/big&gt;</span></p>
+<h4>Otro espacio</h4>
+<p>Otra fila utilizada como separación.</p>
+<pre><code><span class="ͼ11">box</span><span class="ͼv">.</span>attach(
+    <span class="ͼv">new</span> <span class="ͼ11">Gtk</span><span class="ͼv">.</span>Label({label: <span class="ͼz">""</span>}),
+    <span class="ͼy">0</span>, <span class="ͼy">3</span>, <span class="ͼy">2</span>, <span class="ͼy">1</span>
+);</code></pre>
+<p>Ya podemos visualizar:</p>
+<pre><samp>fila 0   Add             Remove
+fila 1   [espacio]
+fila 2   For All Applications on the List
+fila 3   [espacio]</samp></pre>
+<h4>for-list</h4>
+<p>Ahora aparece una de nuestras <strong data-start="2152" data-end="2172">keys del gschema</strong>:</p>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>prefCombo(
+    <span class="ͼz">'for-list'</span>,
+    <span class="ͼy">4</span>,
+    [<span class="ͼz">'none'</span>,<span class="ͼz">'count'</span>,<span class="ͼz">'banner'</span>,<span class="ͼz">'both'</span>],
+    [
+        <span class="ͼ11">_</span>(<span class="ͼz">'Show them'</span>),
+        <span class="ͼ11">_</span>(<span class="ͼz">'Show counts only'</span>),
+        <span class="ͼ11">_</span>(<span class="ͼz">'Show banner only'</span>),
+        <span class="ͼ11">_</span>(<span class="ͼz">'Ignore them'</span>)
+    ],
+    <span class="ͼ11">box</span>
+);</code></pre>
+<p>Esto es muy bueno porque ahora podemos conectar tres capas:</p>
+<pre><samp>gschema
+   │
+   └── for-list
+          │
+          ▼
+      prefCombo()
+          │
+          ▼
+      Gtk.ComboBoxText</samp></pre>
+<div class="row">
+    <div class="col"><span>Los valores reales almacenados son:</span>
+        <pre><samp>none
+count
+banner
+both</samp></pre>
+    </div>
+    <div class="col"><span>Mientras que el usuario ve:</span>
+        <pre><samp>Show them
+Show counts only
+Show banner only
+Ignore them</samp></pre>
+    </div>
+</div>
+<p>Esto es exactamente la separación entre <strong data-start="2809" data-end="2826">valor interno</strong> y <strong
+        data-start="2829" data-end="2860">texto presentado al usuario</strong> que vimos en <code data-start="2874"
+        data-end="2887">prefCombo()</code>.</p>
+<p>Además, <code data-start="2898" data-end="2911">prefCombo()</code> hace:<span class="ͼ11">settings</span><span
+        class="ͼv">.</span>get_string(<span class="ͼ11">KEY</span>) y:<span class="ͼ11">settings</span><span
+        class="ͼv">.</span>set_string(<span class="ͼ11">KEY</span>, ...) por lo que ahora sabemos que <code
+        data-start="3045" data-end="3055">for-list</code> es un <strong data-start="3062" data-end="3086">GSettings
+        string key</strong>.</p>
+<h4>run-script</h4>
+<p>Otra key que ya conocemos del gschema.</p>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>prefSwitch(<span class="ͼz">"run-script"</span>, <span class="ͼy">5</span>, <span class="ͼ11">box</span>);</code></pre>
+<p>Aquí se utiliza <code data-start="3227" data-end="3241">prefSwitch()</code>, por lo que sabemos inmediatamente que:
+</p>
+<div class="row">
+    <div class="col"><span>Tenemos:</span>
+        <pre><samp>run-script
+    ↓
+boolean
+    ↓
+Gtk.Switch</samp></pre>
+    </div>
+    <div class="col"><span>Y al cambiarlo:</span>
+        <pre><samp>Gtk.Switch
+   ↓
+settings.set_boolean("run-script", ...)
+   ↓
+reloadExtension()</samp></pre>
+    </div>
+</div>
+<p>Esto conecta directamente con el propósito que estamos investigando de <code data-start="3518"
+        data-end="3531">script-list</code>.</p>
+<h4>Separador</h4>
+<p>Otra fila vacía.</p>
+<pre><code><span class="ͼ11">box</span><span class="ͼv">.</span>attach(
+    <span class="ͼv">new</span> <span class="ͼ11">Gtk</span><span class="ͼv">.</span>Label({label: <span class="ͼz">""</span>}),
+    <span class="ͼy">0</span>, <span class="ͼy">6</span>, <span class="ͼy">2</span>, <span class="ͼy">1</span>
+);</code></pre>
+<h4>Segundo título</h4>
+<pre><code><span class="ͼ11">box</span><span class="ͼv">.</span>attach(
+    <span class="ͼv">new</span> <span class="ͼ11">Gtk</span><span class="ͼv">.</span>Label({
+        use_markup: <span class="ͼy">true</span>,
+        label: <span class="ͼz">"&lt;big&gt;&lt;b&gt;"</span><span class="ͼv">+</span><span class="ͼ11">_</span>(<span class="ͼz">"For Selected Application"</span>)<span class="ͼv">+</span><span class="ͼz">"&lt;/b&gt;&lt;/big&gt;"</span>,
+        halign: <span class="ͼ11">Gtk</span><span class="ͼv">.</span>Align<span class="ͼv">.</span>CENTER
+    }),
+    <span class="ͼy">0</span>, <span class="ͼy">7</span>, <span class="ͼy">2</span>, <span class="ͼy">1</span>
+);</code></pre>
+<p>Ahora cambia el contexto:</p>
+<pre><samp>For All Applications on the List
+              │
+              ▼
+       configuración global
+              │
+              │
+              ▼
+For Selected Application
+              │
+              ▼
+      configuración individual</samp></pre>
+<p>Y esto es muy importante para entender esta página.</p>
+<h4>Icono</h4>
+<p>El <code data-start="4301" data-end="4315">iconImageBox</code> ocupa ambas columnas.</p>
+<pre><code><span class="ͼ11">box</span><span class="ͼv">.</span>attach(
+    <span class="ͼy">this</span><span class="ͼv">.</span>iconImageBox,
+    <span class="ͼy">0</span>, <span class="ͼy">9</span>, <span class="ͼy">2</span>, <span class="ͼy">1</span>
+);</code></pre>
+<p>Recordemos:</p>
+<pre><samp>iconImageBox
+    └── AppIcon</samp></pre>
+<p>Por eso el icono de la aplicación seleccionada queda centrado en la página.</p>
+<h4>Nombre de la aplicación</h4>
+<p>También ocupa las dos columnas.</p>
+<pre><code><span class="ͼ11">box</span><span class="ͼv">.</span>attach(
+    <span class="ͼy">this</span><span class="ͼv">.</span>AppLabel,
+    <span class="ͼy">0</span>, <span class="ͼy">10</span>, <span class="ͼy">2</span>, <span class="ͼy">1</span>
+);</code></pre>
+<p>Inicialmente: <kbd class="inline-code">No application selected</kbd>. Después <code data-start="4669"
+        data-end="4686">appViewChange()</code> lo cambia por algo como:</p>
+<pre><samp>Custom script location for Firefox</samp></pre>
+<h4>Ruta del script</h4>
+<pre><code><span class="ͼ11">box</span><span class="ͼv">.</span>attach(
+    <span class="ͼy">this</span><span class="ͼv">.</span>scriptLocation,
+    <span class="ͼy">0</span>, <span class="ͼy">11</span>, <span class="ͼy">2</span>, <span class="ͼy">1</span>
+);</code></pre>
+<p>Otra vez ocupa ambas columnas:</p>
+<pre><samp>┌──────────────────────────────────┐
+│ /home/miguel/scripts/foo.sh      │
+└──────────────────────────────────┘</samp></pre>
+<h4>Botones de script</h4>
+<p>Aquí hay un detalle interesante:</p>
+<pre><code><span class="ͼ11">box</span><span class="ͼv">.</span>attach(<span class="ͼy">this</span><span class="ͼv">.</span>setButton,      <span class="ͼy">1</span>, <span class="ͼy">12</span>, <span class="ͼy">1</span>, <span class="ͼy">1</span>);
+<span class="ͼ11">box</span><span class="ͼv">.</span>attach(<span class="ͼy">this</span><span class="ͼv">.</span>browseButton,   <span class="ͼy">0</span>, <span class="ͼy">12</span>, <span class="ͼy">1</span>, <span class="ͼy">1</span>);
+<span class="ͼ11">box</span><span class="ͼv">.</span>attach(<span class="ͼy">this</span><span class="ͼv">.</span>clearButton,    <span class="ͼy">1</span>, <span class="ͼy">12</span>, <span class="ͼy">1</span>, <span class="ͼy">1</span>);</code></pre>
+<p>Las posiciones son:</p>
+<div class="row">
+    <div class="col">
+        <pre><samp>             columna 0       columna 1
+fila 12     [ Browse ]       [ Clear ]
+                                ↑
+                             Set también
+                             aquí</samp></pre>
+    </div>
+    <div class="col">
+        <p>Y aquí aparece algo que debemos <strong>marcar para investigar</strong>, porque <code>setButton</code> y
+            <code>clearButton</code> están siendo colocados en <strong>la misma celda del Grid</strong>:
+        </p>
+        <pre><samp>setButton   → (1,12)
+clearButton → (1,12)</samp></pre>
+    </div>
+</div>
+<h4>El<code data-start="6229" data-end="6239">attach()</code></h4>
+<p>Estepertenece al Grid exterior.</p>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>attach(<span class="ͼ11">box</span>, <span class="ͼy">1</span>, <span class="ͼy">0</span>, <span class="ͼy">1</span>, <span class="ͼy">1</span>);</code></pre>
+<p>Recordemos que esta clase: <span class="ͼ11">PrefsWindowForAppList_NotificationCenterExtension</span> extiende: <span
+        class="ͼ11">Gtk</span><span class="ͼv">.</span>Grid. Por lo tanto tenemos <strong data-start="6474"
+        data-end="6487">dos grids</strong>:</p>
+<pre><samp>this
+└── Gtk.Grid exterior
+     │
+     └── box
+          └── Gtk.Grid interior</samp></pre>
+<p>El <code data-start="6585" data-end="6590">box</code> que construimos durante <code data-start="6615"
+        data-end="6628">showPrefs()</code> se coloca dentro del Grid principal de la clase.</p>
+<h4>Finalmente: selección del TreeView</h4>
+<p>Y aquí conectamos otra pieza que ya habíamos estudiado.</p>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>treeView<span class="ͼv">.</span>connect(
+    <span class="ͼz">"cursor-changed"</span>,
+    ()=&gt;<span class="ͼy">this</span><span class="ͼv">.</span>appViewChange()
+);</code></pre>
+<p>Cuando cambia el cursor/selección de la lista:</p>
+<pre><samp>TreeView
+   │
+   │ cursor-changed
+   ▼
+appViewChange()</samp></pre>
+<p>Y <code data-start="6997" data-end="7014">appViewChange()</code>:</p>
+<pre><samp>obtiene aplicación seleccionada
+        ↓
+selectedIndex
+        ↓
+script-list[selectedIndex]
+        ↓
+scriptLocation.text
+
+name-list[selectedIndex]
+        ↓
+AppLabel
+
+appInfo.get_icon()
+        ↓
+AppIcon</samp></pre>
+<p>Ahora sí se empieza a ver <strong data-start="7265" data-end="7301">el flujo completo de la interfaz</strong>.</p>
+<h3 id="section14" class="class-prefs">setNotificationBannerPolicy: function(caninicalizedNameWithPath, value)</h3>
+<hr>
+<pre><code><span class="ͼ13">setNotificationBannerPolicy</span>: <span class="ͼv">function</span>(<span class="ͼ11">caninicalizedNameWithPath</span>, <span class="ͼ11">value</span>) { ... }</code></pre>
+<p>Recibe dos parámetros:</p>
+<pre><samp>caninicalizedNameWithPath
+value</samp></pre>
+<p>El nombre de la primera variable tiene un pequeño detalle ortográfico:<kbd
+        class="inline-code">caninicalized</kbd>probablemente pretendía ser:<kbd class="inline-code">canonicalized</kbd>
+    pero por ahora <strong data-start="636" data-end="655">no lo
+        cambiamos</strong>.</p>
+<h4>El <code data-start="672" data-end="680">switch</code></h4>
+<p>Aquí <code data-start="722" data-end="729">value</code> determina la política que se aplicará a los banners de
+    notificaciones.</p>
+<pre><code><span class="ͼv">switch</span>(<span class="ͼ11">value</span>) { ... }</code></pre>
+<p>Tenemos tres casos relevantes:</p>
+<pre><samp><span class="ͼ13">case</span> 0:
+<span class="ͼ13">case</span> 2:</samp></pre>
+<p>y todo lo demás:<span class="ͼ13">default</span>: Por lo tanto:</p>
+<pre><samp>value
+ │
+ ├── 0 ──┐
+ │       │
+ ├── 2 ──┤── show-banners = true
+ │       │
+ └── otro ─── show-banners = false</samp></pre>
+<h4>Casos <code data-start="1069" data-end="1072">0</code> y <code data-start="1075" data-end="1078">2</code></h4>
+<p>Aquí ocurre algo muy importante.</p>
+<pre><code><span class="ͼv">new</span> <span class="ͼ11">Gio</span><span class="ͼv">.</span>Settings({
+    schema_id: <span class="ͼz">"org.gnome.desktop.notifications.application"</span>,
+    path: <span class="ͼ11">caninicalizedNameWithPath</span>
+})<span class="ͼv">.</span>set_boolean(<span class="ͼz">"show-banners"</span>, <span class="ͼy">true</span>);</code></pre>
+<p>La extensión está creando un objeto <code data-start="1324" data-end="1338">Gio.Settings</code> utilizando:</p>
+<pre><samp>schema_id:
+org.gnome.desktop.notifications.application</samp></pre>
+<p>Ese <strong data-start="1424" data-end="1464">no es el schema de nuestra extensión</strong>. Es un schema de GNOME
+    relacionado con las preferencias de notificaciones por aplicación.</p>
+<p>La ruta se recibe externamente:<span class="ͼ13">path</span>: <span class="ͼ11">caninicalizedNameWithPath</span></p>
+<p>Por ejemplo, conceptualmente: <kbd class="inline-code">/org/gnome/desktop/notifications/application/firefox/</kbd>
+</p>
+<p>Y finalmente: .<span class="ͼ11">set_boolean</span>(<span class="ͼz">"show-banners"</span>, <span
+        class="ͼy">true</span>); activa los banners para esa aplicación.</p>
+<h4>default</h4>
+<pre><code><span class="ͼ13">default</span>:
+    <span class="ͼ13">new</span> <span class="ͼ12">Gio</span><span class="ͼv">.</span>Settings({
+        schema_id: <span class="ͼz">"org.gnome.desktop.notifications.application"</span>,
+        path: <span class="ͼ11">caninicalizedNameWithPath</span>
+    })<span class="ͼv">.</span>set_boolean(<span class="ͼz">"show-banners"</span>, <span class="ͼy">false</span>);</code></pre>
+<p>Para cualquier otro valor:<kbd class="inline-code">show-banners</kbd> = <var class="inline-code">false</var>.
+    Es decir:</p>
+<pre><samp><span style="font-size: 12px;">value 0 → banners activados
+value 2 → banners activados
+otros  → banners desactivados</span></samp></pre>
+<h4>¿De dónde viene ese <code data-start="2273" data-end="2280">value</code>?</h4>
+<p>Aquí podemos conectar esta función con la que vimos anteriormente:</p>
+<pre><code><span class="ͼ13">prefCombo</span>: <span class="ͼv">function</span>(<span class="ͼ11">KEY</span>, <span class="ͼ11">pos</span>, <span class="ͼ11">options</span>, <span class="ͼ11">items</span>, <span class="ͼ11">box</span>)</code></pre>
+<p>Recordemos que allí teníamos:</p>
+<pre><code><span class="ͼ11">SettingCombo</span><span class="ͼv">.</span>connect(<span class="ͼz">'changed'</span>, <span class="ͼ11">Lang</span><span class="ͼv">.</span>bind(<span class="ͼy">this</span>, <span class="ͼv">function</span>(<span class="ͼ11">widget</span>) { ... }</code></pre>
+<p>y después:</p>
+<pre><samp><span class="ͼ11">settings</span><span class="ͼv">.</span>get_strv(<span class="ͼz">'application-list'</span>)<span class="ͼv">.</span>forEach(<span class="ͼv">function</span>(<span class="ͼ11">application</span>) {
+    <span class="ͼy">this</span><span class="ͼv">.</span>setNotificationBannerPolicy(
+        <span class="ͼz">"/org/gnome/desktop/notifications/application/"</span> <span class="ͼv">+</span>
+        <span class="ͼ11">application</span>
+            <span class="ͼv">.</span>toLowerCase()
+            <span class="ͼv">.</span>replace(<span class="ͼz">/[^a-z0-9-]/g</span>, <span class="ͼz">'-'</span>)
+            <span class="ͼv">.</span>replace(<span class="ͼz">/--+/g</span>, <span class="ͼz">'-'</span>)
+            <span class="ͼv">.</span>substring(<span class="ͼy">0</span>, <span class="ͼ11">application</span><span class="ͼv">.</span>length<span class="ͼv">-</span><span class="ͼy">8</span>) <span class="ͼv">+</span>
+        <span class="ͼz">"/"</span>,
+        <span class="ͼ11">widget</span><span class="ͼv">.</span>get_active()
+    );
+}, <span class="ͼy">this</span>);</samp></pre>
+<h5>¡Aquí se completa el rompecabezas!</h5>
+<p><code data-start="3004" data-end="3025">widget.get_active()</code> devuelve el <strong data-start="3038"
+        data-end="3074">índice de la opción seleccionada</strong> en el <code data-start="3081"
+        data-end="3091">ComboBox</code>. Por tanto:</p>
+<pre><samp>for-list
+   │
+   ▼
+ComboBox
+   │
+   ├── opción 0
+   ├── opción 1
+   ├── opción 2
+   └── opción 3
+   │
+   ▼
+widget.get_active()
+   │
+   ▼
+setNotificationBannerPolicy(..., value)</samp></pre>
+<p>Y esta función convierte ese índice en:</p>
+<pre><samp>0 → show-banners = true
+1 → show-banners = false
+2 → show-banners = true
+3 → show-banners = false</samp></pre>
+<h4>¿Qué significa eso en la práctica?</h4>
+<div class="row">
+    <div class="col">
+        <p>Recordemos las opciones que vimos:</p>
+        <pre><code>[<span class="ͼz">'none'</span>,<span class="ͼz">'count'</span>,<span class="ͼz">'banner'</span>,<span class="ͼz">'both'</span>]</code></pre>
+    </div>
+    <div class="col">
+        <p>Con sus textos:</p>
+        <pre><samp>0 → Show them
+1 → Show counts only
+2 → Show banner only
+3 → Ignore them</samp></pre>
+    </div>
+</div>
+<p>Por lo tanto:</p>
+<table>
+    <thead>
+        <tr>
+            <th>Opción</th>
+            <th align="right">índice</th>
+            <th><code>show-banners</code></th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Show them</td>
+            <td align="right">0</td>
+            <td><code>true</code></td>
+        </tr>
+        <tr>
+            <td>Show counts only</td>
+            <td align="right">1</td>
+            <td><code>false</code></td>
+        </tr>
+        <tr>
+            <td>Show banner only</td>
+            <td align="right">2</td>
+            <td><code>true</code></td>
+        </tr>
+        <tr>
+            <td>Ignore them</td>
+            <td align="right">3</td>
+            <td><code>false</code></td>
+        </tr>
+    </tbody>
+</table>
+<p>Esto tiene bastante sentido. La función no está implementando toda la política de <code data-start="3961"
+        data-end="3971">for-list</code>; <strong data-start="3973" data-end="4040">solamente está modificando la
+        propiedad <code data-start="4015" data-end="4029">show-banners</code> de GNOME</strong>. La parte de "counts"
+    probablemente sea manejada por la propia extensión en otro lugar.</p>
+<h3 id="section15" class="class-prefs">Observaciones</h3>
+<hr>
+<p>Ahora tenemos una imagen bastante clara de esta clase.</p>
+<p>Hay <strong data-start="1762" data-end="1794">dos niveles de configuración</strong>:</p>
+<pre><samp>                    APP LIST
+                       │
+          ┌────────────┴────────────┐
+          │                         │
+    configuración               configuración
+      general                    individual
+          │                         │
+     ┌────┴────┐             ┌──────┴──────┐
+     │         │             │             │
+  for-list  run-script    name-list    script-list
+                             │             │
+                             └──────┬──────┘
+                                    │
+                            selectedIndex</samp></pre>
+<div class="row">
+    <div class="col">
+        <p>Y además <code>for-list</code> tiene un efecto externo:</p>
+        <pre><samp>for-list
+   ↓
+setNotificationBannerPolicy()
+   ↓
+GSettings de GNOME
+   ↓
+show-banners</samp></pre>
+    </div>
+    <div class="col">
+        <p>Mientras que <code>script-list</code> todavía queda con una pregunta fundamental:</p>
+        <pre><samp>script-list[i]
+     ↓
+ruta .sh
+     ↓
+¿quién ejecuta realmente ese script?</samp></pre>
+    </div>
+</div>
+<p><strong data-start="2689" data-end="2718">Eso todavía no lo sabemos</strong>, y precisamente por eso no debemos
+    adelantarnos.</p>
+<p>También quedan registrados nuestros pequeños candidatos a investigación:</p>
+<ul>
+    <li>substring(0, application.length - 8)</li>
+    <li>la canonicalización del nombre <code>.desktop</code></li>
+    <li>fileManagementDialogWindow(0)</li>
+    <li><code>setButton</code> y <code>clearButton</code> ocupando la misma celda <code>(1,12)</code></li>
+    <li>y, sobre todo, el consumidor real de <code>script-list</code> y <code>run-script</code>.</li>
+</ul>

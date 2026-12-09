@@ -1,0 +1,3475 @@
+<aside class="list-blocks">
+  <div class="card">
+    <p>Secciones:</p>
+    <div class="list-links">
+      <a href="#section21">startNotificationCenter ( )</a>
+      <hr />
+      <a href="#section22"> &#9873; Bloque 01</a>
+      <a href="#section23"> &#9873; Bloque 02</a>
+      <a href="#section24"> &#9873; Bloque 03</a>
+      <a href="#section25"> &#9873; Bloque 04</a>
+      <a href="#section26"> &#9873; Bloque 05</a>
+      <a href="#section27"> &#9873; Bloque 06</a>
+      <a href="#section28"> &#9873; Bloque 07</a>
+      <a href="#section29"> &#9873; Bloque 08</a>
+      <a href="#section30"> &#9873; Bloque 09</a>
+      <a href="#section31"> &#9873; Bloque 10</a>
+      <a href="#section32"> &#9873; Bloque 11</a>
+      <a href="#section33"> &#9873; Bloque 12</a>
+      <hr />
+      <a href="#section34"> Conclusión</a>
+    </div>
+  </div>
+</aside>
+<h2 id="section21" class="class-exts">startNotificationCenter ( )</h2>
+<hr />
+<p>
+  Mira qué interesante que
+  <strong data-start="40" data-end="133"
+    >la primera puerta que abre <code data-start="69" data-end="96">startNotificationCenter()</code> sea precisamente
+    <code data-start="114" data-end="131">current-version</code></strong
+  >.
+</p>
+<h3>La función comienza como un "control de actualización"</h3>
+<pre><code><span class="ͼv">if</span>(<span class="ͼy">this</span><span class="ͼv">.</span>prefs<span class="ͼv">.</span>get_double(<span class="ͼz">"current-version"</span>) <span class="ͼv">&lt;</span> <span class="ͼy">23.03</span>) { ... }</code></pre>
+<p>Aquí no está preguntando por la versión de GNOME ni por la versión actual de la extensión.</p>
+<p>Está preguntando por <strong data-start="465" data-end="501">el valor almacenado en GSettings</strong>:</p>
+<pre><samp>gschema
+   ↓
+current-version
+   ↓
+this.prefs.get_double("current-version")</samp></pre>
+<p>Y lo compara contra un número fijo: <kbd class="inline-code">23.03</kbd></p>
+<h4>¿Qué significa realmente la comparación?</h4>
+<p>La lógica es:</p>
+<pre><samp>current-version &lt; 23.03 ?
+        │
+    ┌───┴───┐
+   sí       no
+   │         │
+   ▼         ▼
+avisar      continuar
+y salir     startNotificationCenter()</samp></pre>
+<p>Si el valor almacenado es:</p>
+<div class="row">
+  <div class="col">
+    <p>Por ejemplo <kbd class="inline-code">22.10</kbd> entonces:</p>
+    <pre><samp>22.10 &lt; 23.03
+        ↓
+        true
+        ↓
+no inicia Notification Center</samp></pre>
+  </div>
+  <div class="col">
+    <p>Pero si: <kbd class="inline-code">23.03</kbd> entonces:</p>
+    <pre><samp>23.03 &lt; 23.03
+        ↓
+        false
+        ↓
+continúa</samp></pre>
+  </div>
+</div>
+<h4>¿Por qué muestra ese mensaje?</h4>
+<pre><code><span class="ͼ11">Main</span><span class="ͼv">.</span>notify(
+    <span class="ͼz">"Notification Center"</span>,
+    <span class="ͼz">"Extension is updated. Please Complete the update process in the extension preferences."</span>
+);</code></pre>
+<p>Aquí GNOME Shell muestra una notificación al usuario:</p>
+<blockquote>
+  La extensión fue actualizada y debe completarse el proceso de actualización desde las preferencias.
+</blockquote>
+<p>Y luego: <span class="ͼv">return</span>;</p>
+<p>Esto es fundamental. No continúa inicializando Notification Center. Por tanto:</p>
+<pre><samp>versión almacenada antigua
+          ↓
+      startNotificationCenter()
+          ↓
+    detecta actualización
+          ↓
+      Main.notify()
+          ↓
+         return
+          ↓
+   Notification Center NO arranca</samp></pre>
+<h4>¿Dónde se completa ese proceso?</h4>
+<p>
+  Ahora podemos conectar esto con lo que vimos en
+  <code data-start="2013" data-end="2053">UpdatePage_NotificationCenterExtension</code>.
+</p>
+<p>
+  Recordemos: <span class="ͼ11">settings</span><span class="ͼv">.</span>set_double(<span class="ͼz"
+    >'current-version'</span
+  >, <span class="ͼ11">Metadata</span><span class="ͼv">.</span>version);
+</p>
+<p>Eso ocurría en:</p>
+<pre><samp>UpdatePage
+    ↓
+updateDone()
+    ↓
+current-version = Metadata.version</samp></pre>
+<p>Así que ahora aparece el circuito completo:</p>
+<pre><samp>                    startNotificationCenter()
+                           │
+                           ▼
+               current-version &lt; 23.03?
+                       │          │
+                      sí          no
+                       │           │
+                       ▼           ▼
+                  Main.notify   continuar
+                       │
+                       ▼
+                 UpdatePage
+                       │
+                       ▼
+                  updateDone()
+                       │
+                       ▼
+              current-version =
+                  Metadata.version
+                       │
+                       ▼
+                volver a iniciar
+                       │
+                       ▼
+                startNotificationCenter()
+                       │
+                       ▼
+                 pasa el chequeo</samp></pre>
+<p>
+  Ahora sí entendemos por qué <code data-start="3238" data-end="3255">current-version</code> no era completamente
+  inútil. Tiene participación real en el mecanismo histórico de actualización.
+</p>
+<h4>Una conclusión importante</h4>
+<p>
+  Esta primera línea de <code data-start="5202" data-end="5229">startNotificationCenter()</code> nos confirma que la
+  función tiene <strong data-start="5264" data-end="5289">dos responsabilidades</strong>:
+</p>
+<pre><samp>startNotificationCenter()
+        │
+        ├── 1. verificar estado de actualización
+        │
+        └── 2. inicializar Notification Center</samp></pre>
+<p>
+  Así que todavía
+  <strong data-start="5463" data-end="5543"
+    >no hemos llegado a la construcción del Notification Center propiamente dicha</strong
+  >. Primero atraviesa esta barrera histórica de actualización.
+</p>
+<p>
+  Y precisamente por lo que acordamos antes,
+  <strong data-start="5648" data-end="5688"
+    >no tocaría <code data-start="5661" data-end="5678">current-version</code> todavía</strong
+  >. Lo seguimos rastreando y cuando terminemos <code data-start="5733" data-end="5747">extension.js</code> podremos
+  decidir con evidencia si para RE conviene conservarlo, sustituirlo o eliminarlo.
+</p>
+
+<h3 id="section22" class="class-exts">Construye e inserta en el panel de GNOME</h3>
+<hr />
+<p>
+  Aquí empieza una parte fundamental de <code data-start="42" data-end="69">startNotificationCenter()</code>:
+  <strong data-start="71" data-end="201"
+    >hasta este punto hemos creado los actores visuales; ahora los estamos ensamblando y finalmente insertando en el
+    panel de GNOME</strong
+  >.
+</p>
+<h4>Construye el contenido del indicador</h4>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>_indicator<span class="ͼv">.</span>add_child(<span class="ͼy">this</span><span class="ͼv">.</span>eventsIcon);
+<span class="ͼy">this</span><span class="ͼv">.</span>_indicator<span class="ͼv">.</span>add_child(<span class="ͼy">this</span><span class="ͼv">.</span>eventsLabel);
+<span class="ͼy">this</span><span class="ͼv">.</span>_indicator<span class="ͼv">.</span>add_child(<span class="ͼy">this</span><span class="ͼv">.</span>mediaIcon);
+<span class="ͼy">this</span><span class="ͼv">.</span>_indicator<span class="ͼv">.</span>add_child(<span class="ͼy">this</span><span class="ͼv">.</span>notificationIcon);
+<span class="ͼy">this</span><span class="ͼv">.</span>_indicator<span class="ͼv">.</span>add_child(<span class="ͼy">this</span><span class="ͼv">.</span>notificationLabel);</code></pre>
+<p>
+  Recordemos que <code data-start="535" data-end="547">_indicator</code> fue creado en
+  <code data-start="562" data-end="571">_init()</code>:
+</p>
+<pre><samp><span class="ͼy">this</span><span class="ͼv">.</span>_indicator <span class="ͼv">=</span> <span class="ͼv">new</span> <span class="ͼ11">St</span><span class="ͼv">.</span>BoxLayout({
+    style_class: <span class="ͼz">'panel-status-menu-box'</span>
+});</samp></pre>
+<p>Y anteriormente creamos:</p>
+<pre><samp>eventsIcon
+eventsLabel
+mediaIcon
+notificationIcon
+notificationLabel</samp></pre>
+<p>Ahora los cinco pasan a ser hijos de <code data-start="819" data-end="831">_indicator</code>. Por tanto tenemos:</p>
+<pre><samp>_indicator
+   │
+   ├── eventsIcon
+   ├── eventsLabel
+   ├── mediaIcon
+   ├── notificationIcon
+   └── notificationLabel</samp></pre>
+<p>
+  El <strong data-start="1001" data-end="1018">orden importa</strong>, porque
+  <code data-start="1027" data-end="1041">St.BoxLayout</code> organiza visualmente sus hijos siguiendo el orden en que
+  fueron agregados. Y aquí podemos ver que los iconos y sus etiquetas no están agrupados como:
+</p>
+<pre><samp>eventsIcon + eventsLabel
+mediaIcon
+notificationIcon + notificationLabel</samp></pre>
+<p>
+  Sino que todos están formando <strong data-start="1309" data-end="1345">una única secuencia de elementos</strong>. La
+  visibilidad posterior de cada uno es la que determinará qué termina viendo el usuario.
+</p>
+<h4>Determina el icono normal</h4>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>setNotificationIconName();</code></pre>
+<p>Esto conecta directamente con la función que acabamos de estudiar:</p>
+<pre><samp>setNotificationIconName()
+        ↓
+notificationIconName</samp></pre>
+<p>
+  Aquí todavía <strong data-start="1692" data-end="1744">no está asignando el icono directamente al actor</strong>. Solo
+  determina cuál será el nombre apropiado según el tema de iconos disponible. Después
+  <code data-start="1837" data-end="1854">loadDndStatus()</code> será quien lo aplique al
+  <code data-start="1880" data-end="1898">notificationIcon</code>.
+</p>
+<h4>Se conecta al cambio de tema de iconos</h4>
+<p>Esta línea es especialmente interesante.</p>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>iconThemeChangeSig <span class="ͼv">=</span>
+    <span class="ͼy">this</span><span class="ͼv">.</span>textureCache<span class="ͼv">.</span>connect(
+        <span class="ͼz">'icon-theme-changed'</span>,
+        <span class="ͼy">this</span><span class="ͼv">.</span>iconThemeChanged<span class="ͼv">.</span>bind(<span class="ͼy">this</span>)
+    );</code></pre>
+<p>
+  En <code data-start="2152" data-end="2161">_init()</code> teníamos: <span class="ͼy">this</span
+  ><span class="ͼv">.</span>textureCache <span class="ͼv">=</span> <span class="ͼ11">St</span
+  ><span class="ͼv">.</span>TextureCache<span class="ͼv">.</span>get_default(); y: <span class="ͼy">this</span
+  ><span class="ͼv">.</span>iconThemeChangeSig <span class="ͼv">=</span> <span class="ͼy">null</span>;
+</p>
+<p>Ahora finalmente se utiliza ese <code data-start="2330" data-end="2344">textureCache</code>.</p>
+<p>La conexión queda:</p>
+<pre><samp>St.TextureCache
+      │
+      │ icon-theme-changed
+      ▼
+iconThemeChanged()
+      │
+      ├── setNotificationIconName()
+      └── loadDndStatus()</samp></pre>
+<p>
+  Y guardamos el identificador de la conexión en: <span class="ͼy">this</span
+  ><span class="ͼv">.</span>iconThemeChangeSig.
+</p>
+<p>
+  Esto será importante posteriormente cuando veamos <code data-start="2682" data-end="2697">undoChanges()</code>/<code
+    data-start="2698"
+    data-end="2709"
+    >destroy()</code
+  >, porque las señales conectadas deben poder desconectarse.
+</p>
+<h4>Ahora <code data-start="2785" data-end="2797">_indicator</code> entra dentro del botón</h4>
+<p>Aquí cambia el nivel de nuestra jerarquía.</p>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>add_child(<span class="ͼy">this</span><span class="ͼv">.</span>_indicator);</code></pre>
+<p>
+  Recordemos que <code data-start="2933" data-end="2953">NotificationCenter</code> hereda de:
+  <span class="ͼ13">Extends</span>: <span class="ͼ11">PanelMenuButton</span>
+</p>
+<p>Por tanto:</p>
+<pre><samp>NotificationCenter
+      │
+      └── _indicator
+            │
+            ├── eventsIcon
+            ├── eventsLabel
+            ├── mediaIcon
+            ├── notificationIcon
+            └── notificationLabel</samp></pre>
+<p>
+  Hasta aquí todo esto sigue siendo <strong data-start="3291" data-end="3327">nuestra propia estructura visual</strong>.
+  Pero la siguiente línea es el momento donde salimos de nuestra estructura y entramos directamente en GNOME Shell.
+</p>
+<h4>Se "inserta" en el panel superior</h4>
+<p>
+  Esta es probablemente una de las líneas más importantes de todo
+  <code data-start="3733" data-end="3760">startNotificationCenter()</code>.
+</p>
+<pre><code><span class="ͼ11">Main</span><span class="ͼv">.</span>panel<span class="ͼv">.</span>addToStatusArea(
+    <span class="ͼz">"NotificationCenter"</span>,
+    <span class="ͼy">this</span>,
+    <span class="ͼy">this</span><span class="ͼv">.</span>prefs<span class="ͼv">.</span>get_int(<span class="ͼz">'indicator-index'</span>),
+    <span class="ͼy">this</span><span class="ͼv">.</span>prefs<span class="ͼv">.</span>get_string(<span class="ͼz">'indicator-pos'</span>)
+);</code></pre>
+<p>Estamos diciéndole a GNOME Shell:</p>
+<blockquote>
+  "Agrega este <code data-start="3813" data-end="3833">NotificationCenter</code> al área de indicadores del panel."
+</blockquote>
+<p>Los argumentos son:</p>
+<pre><samp>"NotificationCenter"
+       ↓
+nombre/identificador del elemento
+
+this
+       ↓
+el objeto NotificationCenter que acabamos de crear
+
+indicator-index
+       ↓
+posición/índice
+
+indicator-pos
+       ↓
+zona del panel</samp></pre>
+<p>
+  Y aquí nuestras preferencias de <code data-start="4159" data-end="4184">PrefsWindowForIndicator</code> entran
+  directamente en acción.
+</p>
+<div class="row">
+  <div class="col">
+    <p>Recordemos:</p>
+    <pre><samp>indicator-pos
+   ├── left
+   ├── center
+   └── right</samp></pre>
+  </div>
+  <div class="col">
+    <p>Y:</p>
+    <pre><samp>indicator-index
+   └── 0 ... 20</samp></pre>
+  </div>
+</div>
+<p>Por lo tanto:</p>
+<pre><samp>PrefsGtk4
+    ↓
+indicator-pos
+indicator-index
+    ↓
+GSettings
+    ↓
+startNotificationCenter()
+    ↓
+Main.panel.addToStatusArea()
+    ↓
+posición del Notification Center</samp></pre>
+<p>Este es un ejemplo perfecto del flujo que queríamos encontrar:</p>
+<p>
+  El usuario selecciona algo en preferencias → se almacena en GSettings →
+  <code data-start="4719" data-end="4738">loadPreferences()</code> lo convierte en estado interno cuando corresponde → y
+  aquí <code data-start="4798" data-end="4825">startNotificationCenter()</code> lo entrega a GNOME Shell.
+</p>
+<div class="card">
+  <h4>Observaciones de este bloque</h4>
+  <hr />
+  <details>
+    <summary>La estructura completa de este bloque</summary>
+    <p>Ahora podemos visualizar exactamente qué está sucediendo:</p>
+    <pre><samp>NotificationCenter
+       │
+       │ add_child()
+       ▼
+  _indicator
+       │
+       ├── eventsIcon
+       ├── eventsLabel
+       ├── mediaIcon
+       ├── notificationIcon
+       └── notificationLabel
+              │
+              │
+              ▼
+       NotificationCenter
+              │
+              │ addToStatusArea()
+              ▼
+         Main.panel
+              │
+       ┌──────┴──────┐
+       ▼             ▼
+ indicator-pos  indicator-index
+   left/center/     0–20
+     right</samp></pre>
+    <p>Y paralelamente:</p>
+    <pre><samp>TextureCache
+     │
+     └── icon-theme-changed
+              ↓
+      iconThemeChanged()
+              ↓
+       actualiza iconos</samp></pre>
+  </details>
+  <details>
+    <summary>Dependencias que debemos marcar</summary>
+    <p>
+      Esta pequeña sección tiene
+      <strong>tres dependencias con GNOME Shell que serán relevantes para la migración</strong>:
+    </p>
+    <ol>
+      <li><code>St.TextureCache</code></li>
+      <li>señal <code>icon-theme-changed</code></li>
+      <li><code>Main.panel.addToStatusArea()</code></li>
+    </ol>
+    <p>
+      Especialmente la tercera, porque estamos dependiendo de la API de <code>Main.panel</code> para insertar nuestro
+      botón en el panel. No hacemos ningún cambio ahora. Solo la marcamos.
+    </p>
+    <p>
+      Y hay una observación muy buena:
+      <strong><code>indicator-pos</code> e <code>indicator-index</code> no son valores inventados aquí</strong>. Ya
+      vimos exactamente de dónde vienen gracias a <code>PrefsWindowForIndicator</code>.
+    </p>
+    <p>Eso es justamente lo que empieza a hacer mucho más provechoso este segundo recorrido.</p>
+  </details>
+</div>
+<h3 id="section23" class="class-exts">Modificando la estructura del menú de fecha/notificaciones</h3>
+<hr />
+<p>
+  Aquí entramos en una parte bastante más interesante. Este bloque ya no está creando controles:
+  <strong data-start="95" data-end="185"
+    >está modificando la estructura interna del menú de fecha/notificaciones de GNOME Shell</strong
+  >
+  para adaptarla a Notification Center.
+</p>
+<p>
+  Y ahora que conocemos <code data-start="247" data-end="262">eventsSection</code>,
+  <code data-start="264" data-end="278">_messageList</code>, <code data-start="280" data-end="294">_sectionList</code>,
+  <code data-start="296" data-end="314">calendar-on-left</code> y
+  <code data-start="317" data-end="334">events-position</code>, podemos leerlo con bastante precisión.
+</p>
+<h4>this.eventsSection.allowed = true</h4>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>eventsSection<span class="ͼv">.</span>allowed <span class="ͼv">=</span> <span class="ͼy">true</span>;  <span class="ͼt">// Compatibility with this._messageList</span></code></pre>
+<p>Aquí el comentario del propio autor es importante:</p>
+<blockquote><i>Compatibility with this._messageList</i></blockquote>
+<p>Estamos modificando directamente una propiedad del objeto de eventos.</p>
+<p>
+  Recordemos: <span class="ͼy">this</span><span class="ͼv">.</span>eventsSection <span class="ͼv">=</span>
+  <span class="ͼ11">Main</span><span class="ͼv">.</span>panel<span class="ͼv">.</span>statusArea<span class="ͼv">.</span
+  >dateMenu<span class="ͼv">.</span>_eventsItem; Así que:
+</p>
+<pre><samp>Date Menu
+   │
+   └── _eventsItem
+          ↓
+    eventsSection
+          ↓
+     allowed = true</samp></pre>
+<p>La extensión está <strong data-start="949" data-end="992">forzando que esa sección esté permitida</strong>.</p>
+<p>
+  No sabemos todavía, solamente con este bloque, quién consulta posteriormente
+  <code data-start="1072" data-end="1081">allowed</code> ni qué comportamiento exacto provoca en esa versión de GNOME.
+  El comentario nos dice la intención general, pero para entender el mecanismo exacto tendremos que seguir viendo cómo
+  se utiliza <code data-start="1272" data-end="1287">eventsSection</code>.
+</p>
+<blockquote class="hint">
+  <p>🟡 <strong>Dependencia interna de GNOME Shell.</strong></p>
+</blockquote>
+<h4>¿Los eventos deben estar "Beside Calendar"?</h4>
+<pre><code><span class="ͼv">if</span>(<span class="ͼy">this</span><span class="ͼv">.</span>eventsSectionPosition <span class="ͼv">==</span> <span class="ͼy">2</span>) { ... }</code></pre>
+<p>Esto conecta directamente con <code data-start="1488" data-end="1507">loadPreferences()</code>:</p>
+<pre><samp><span class="ͼy">this</span><span class="ͼv">.</span>eventsSectionPosition <span class="ͼv">=</span>
+    <span class="ͼy">this</span><span class="ͼv">.</span>prefs<span class="ͼv">.</span>get_enum(<span class="ͼz">"events-position"</span>);</samp></pre>
+<p>Y ya sabemos por <code data-start="1631" data-end="1655">PrefsWindowForCalendar</code> que las opciones son:</p>
+<pre><samp>dontshow
+below
+beside</samp></pre>
+<p>Por tanto, aquí:</p>
+<pre><samp>events-position
+      ↓
+     enum
+      ↓
+  eventsSectionPosition
+      ↓
+      == 2
+      ↓
+"Beside Calendar"</samp></pre>
+<h5>Primero lo saca de su ubicación actual</h5>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>newEventsSectionParent<span class="ͼv">.</span>remove_actor(<span class="ͼy">this</span><span class="ͼv">.</span>eventsSection);</code></pre>
+<p>Recordemos que en <code data-start="2030" data-end="2039">_init()</code>:</p>
+<pre><samp><span class="ͼy">this</span><span class="ͼv">.</span>newEventsSectionParent <span class="ͼv">=</span>
+    <span class="ͼy">this</span><span class="ͼv">.</span>eventsSection<span class="ͼv">.</span>get_parent();</samp></pre>
+<p>
+  En ese momento representa el <strong data-start="2169" data-end="2187">padre original</strong> de la sección de
+  eventos.
+</p>
+<p>Así que aquí:</p>
+<pre><samp>Calendar
+   │
+   └── eventsSection
+          ↓
+     remove_actor()</samp></pre>
+<p>La sección queda temporalmente fuera de ese contenedor.</p>
+<h5>Cambia cuál será su nuevo padre</h5>
+<p>Esto es muy importante.</p>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>newEventsSectionParent <span class="ͼv">=</span>
+    <span class="ͼy">this</span><span class="ͼv">.</span>_messageList<span class="ͼv">.</span>_sectionList;</code></pre>
+<p>
+  Ahora <code data-start="2551" data-end="2575">newEventsSectionParent</code> deja de representar el contenedor original
+  del calendario y pasa a ser:
+</p>
+<pre><samp>_messageList
+    │
+    └── _sectionList</samp></pre>
+<p>Por tanto:</p>
+<pre><samp>ANTES:
+newEventsSectionParent
+        ↓
+padre original de eventsSection
+
+DESPUÉS:
+newEventsSectionParent
+        ↓
+_messageList._sectionList</samp></pre>
+<p>
+  La variable <strong data-start="2904" data-end="2956">cambia de significado durante la vida del objeto</strong>. Eso
+  merece una anotación para nosotros.
+</p>
+<h5>Mete los eventos dentro de <code data-start="3038" data-end="3052">_sectionList</code></h5>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>newEventsSectionParent<span class="ͼv">.</span>insert_child_at_index(
+    <span class="ͼy">this</span><span class="ͼv">.</span>eventsSection,
+    <span class="ͼy">2</span>
+);</code></pre>
+<p>Ahora la estructura pasa a ser aproximadamente:</p>
+<div class="row">
+  <div class="col">
+    <pre><samp>_messageList
+   │
+   └── _sectionList
+        ├── ...
+        ├── ...
+        └── eventsSection</samp></pre>
+  </div>
+  <div class="col">
+    <p>En la posición <code>2</code>.</p>
+  </div>
+</div>
+<p>
+  Y esto conecta directamente con algo que vimos anteriormente en
+  <code data-start="3424" data-end="3440">manageEvents()</code>:
+</p>
+<pre><samp><span class="ͼy">this</span><span class="ͼv">.</span>box<span class="ͼv">.</span>insert_child_at_index(
+    <span class="ͼy">this</span><span class="ͼv">.</span>eventsSection,
+    <span class="ͼy">this</span><span class="ͼv">.</span>showingSections<span class="ͼv">.</span>indexOf(<span class="ͼz">"events"</span>)
+);</samp></pre>
+<p>
+  Es decir,
+  <strong data-start="3586" data-end="3698"
+    >la extensión mueve la sección de eventos entre distintos padres dependiendo de la configuración y del
+    estado</strong
+  >.
+</p>
+<h4>El comentario comentado</h4>
+<pre><code><span class="ͼt">//this.rebuildMessageList();</span></code></pre>
+<p>No debemos asumir qué hacía. Pero sí podemos registrar:</p>
+<blockquote>
+  Existió o se consideró una llamada a <code data-start="3893" data-end="3915">rebuildMessageList()</code>, actualmente
+  deshabilitada.
+</blockquote>
+<p>
+  Y como estamos en fase de análisis: <b>No tocar</b>. <b>No investigar todavía salvo que encontremos referencias</b>.
+</p>
+<h4>Este <code data-start="4072" data-end="4076">if</code> conecta tres cosas</h4>
+<pre><code><span class="ͼv">if</span>(<span class="ͼy">this</span><span class="ͼv">.</span>showingSections<span class="ͼv">.</span>length <span class="ͼv">==</span> <span class="ͼy">3</span> <span class="ͼv">&amp;&amp;</span> <span class="ͼv">!</span><span class="ͼy">this</span><span class="ͼv">.</span>showEventsInCalendarAlso) {
+    <span class="ͼy">this</span><span class="ͼv">.</span>dateMenuVbox<span class="ͼv">.</span>style <span class="ͼv">=</span> <span class="ͼz">"border-width: 0px"</span>;
+}</code></pre>
+<div class="row">
+  <div class="col">
+    <p>Aquí tenemos dos valores que ya conocemos:</p>
+    <pre><samp>showingSections
+      ↓
+sections-order</samp></pre>
+  </div>
+  <div class="col">
+    <p>Y:</p>
+    <pre><samp>showEventsInCalendarAlso
+      ↓
+eventsSectionToBeShown
+      +
+eventsSectionPosition != 1</samp></pre>
+  </div>
+</div>
+<p>Entonces la condición significa:</p>
+<pre><samp>¿Tenemos las 3 secciones
+ordenadas?
+
+       Y
+
+¿NO estamos mostrando
+eventos también en Calendar?</samp></pre>
+<p>
+  Si ambas son ciertas: <span class="ͼy">this</span><span class="ͼv">.</span>dateMenuVbox<span class="ͼv">.</span>style
+  <span class="ͼv">=</span> <span class="ͼz">"border-width: 0px"</span>; Se elimina el borde del
+  <code data-start="4764" data-end="4778">dateMenuVbox</code>.
+</p>
+<p>
+  Esto parece ser un <strong data-start="4800" data-end="4827">ajuste puramente visual</strong>, probablemente
+  relacionado con la apariencia del menú cuando las tres secciones están presentes pero el calendario no contiene además
+  la sección de eventos.
+</p>
+<p>
+  Todavía no afirmaría exactamente <em data-start="5019" data-end="5028">por qué</em> el borde debe desaparecer; eso
+  requiere observar la estructura visual completa.
+</p>
+<h4>Otra modificación estructural importante</h4>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>_messageListParent<span class="ͼv">.</span>remove_actor(<span class="ͼy">this</span><span class="ͼv">.</span>_messageList);</code></pre>
+<p>Recordemos <code data-start="5273" data-end="5282">_init()</code>:</p>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>_messageListParent <span class="ͼv">=</span>
+    <span class="ͼy">this</span><span class="ͼv">.</span>_messageList<span class="ͼv">.</span>get_parent();</code></pre>
+<div class="row">
+  <div class="col">
+    <p>Así que estamos haciendo:</p>
+    <pre><samp>_messageList
+     │
+     ↓
+_get_parent()
+     │
+     ↓
+_messageListParent</samp></pre>
+  </div>
+  <div class="col">
+    <p>Y ahora:</p>
+    <pre><samp>_messageListParent
+       │
+       └── remove_actor(_messageList)</samp></pre>
+  </div>
+</div>
+<p>
+  La extensión
+  <strong data-start="5618" data-end="5679">saca temporalmente el MessageList de su posición original</strong>.
+</p>
+<h5>¿Por qué?</h5>
+<p>Porque inmediatamente después lo va a volver a insertar en otra posición.</p>
+<h4>Aquí aparece <code data-start="5791" data-end="5809">calendar-on-left</code></h4>
+<pre><code><span class="ͼv">if</span>(<span class="ͼy">this</span><span class="ͼv">.</span>prefs<span class="ͼv">.</span>get_boolean(<span class="ͼz">"calendar-on-left"</span>)) { ... }</code></pre>
+<p>Esta vez no utiliza la variable cargada por <code data-start="5935" data-end="5954">loadPreferences()</code>.</p>
+<p>Lee directamente GSettings:</p>
+<pre><samp>gschema
+   ↓
+calendar-on-left
+   ↓
+get_boolean()</samp></pre>
+<p>
+  Esto es interesante porque tenemos dos patrones dentro de
+  <code data-start="6118" data-end="6145">startNotificationCenter()</code>:
+</p>
+<div class="row">
+  <div class="col">
+    <p>Tenemos:</p>
+    <pre><samp>loadPreferences()
+      ↓
+estado interno</samp></pre>
+  </div>
+  <div class="col">
+    <p>Pero aquí:</p>
+    <pre><samp>this.prefs.get_boolean(...)
+      ↓
+lectura directa</samp></pre>
+  </div>
+</div>
+<p>No es un error necesariamente; simplemente es una característica del código original que anotamos.</p>
+<h5>Si <code data-start="6417" data-end="6435">calendar-on-left</code> es verdadero</h5>
+<p>Lo vuelve a insertar en la posición <code data-start="6596" data-end="6599">1</code>.</p>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>_messageListParent<span class="ͼv">.</span>insert_child_at_index(
+    <span class="ͼy">this</span><span class="ͼv">.</span>_messageList,
+    <span class="ͼy">1</span>
+);</code></pre>
+<p>Y además:</p>
+<pre><samp><span class="ͼy">this</span><span class="ͼv">.</span>dateMenuVbox<span class="ͼv">.</span>add_style_class_name(
+    <span class="ͼz">"notification-center-datemenu-vbox"</span>
+);</samp></pre>
+<p>Aquí aparece otra modificación visual:</p>
+<pre><samp>dateMenuVbox
+     ↓
+add_style_class_name()
+     ↓
+notification-center-datemenu-vbox</samp></pre>
+<p>
+  Esta clase CSS seguramente será definida en <code data-start="6920" data-end="6936">stylesheet.css</code>, que será
+  interesante revisar cuando lleguemos al archivo.
+</p>
+<h5>Si <code data-start="7011" data-end="7029">calendar-on-left</code> es falso</h5>
+<p>
+  Simplemente vuelve a insertar <code data-start="7205" data-end="7219">_messageList</code> en la posición
+  <code data-start="7235" data-end="7238">0</code>.
+</p>
+<pre><code><span class="ͼv">else</span> {
+    <span class="ͼy">this</span><span class="ͼv">.</span>_messageListParent<span class="ͼv">.</span>insert_child_at_index(
+        <span class="ͼy">this</span><span class="ͼv">.</span>_messageList,
+        <span class="ͼy">0</span>
+    );
+}</code></pre>
+<p>Por tanto:</p>
+<pre><samp>calendar-on-left = true
+        ↓
+_messageList → índice 1
+        +
+CSS especial
+
+calendar-on-left = false
+        ↓
+_messageList → índice 0</samp></pre>
+<div class="card">
+  <h4>Observaciones de este bloque</h4>
+  <hr />
+  <details>
+    <summary>Este bloque completo</summary>
+    <p>Ahora podemos visualizarlo así:</p>
+    <pre><samp>                 startNotificationCenter()
+                          │
+                          ▼
+                 eventsSection.allowed
+                          │
+                          ▼
+                ¿events-position == beside?
+                     │             │
+                    no             sí
+                     │             │
+                     │             ▼
+                     │      quitar eventsSection
+                     │             │
+                     │             ▼
+                     │      cambiar parent a
+                     │      _messageList._sectionList
+                     │             │
+                     │             ▼
+                     │      insertar en índice 2
+                     │
+                     ▼
+             ajustes visuales
+                     │
+                     ▼
+             quitar _messageList
+                     │
+                     ▼
+              calendar-on-left?
+                  │        │
+                 sí        no
+                  │         │
+                  ▼         ▼
+             índice 1    índice 0
+                  │
+                  ▼
+             CSS especial</samp></pre>
+  </details>
+  <details>
+    <summary>🟡 Piezas críticas para GNOME moderno</summary>
+    <p>Y aquí tenemos varias piezas que serán críticas para GNOME moderno</p>
+    <p>Este bloque utiliza directamente:</p>
+    <pre><samp>Main.panel.statusArea.dateMenu
+_eventsItem
+_messageList
+_messageList._sectionList
+get_parent()
+remove_actor()
+insert_child_at_index()
+eventsSection.allowed</samp></pre>
+    <p>
+      Especialmente <code>_eventsItem</code>, <code>_sectionList</code> y <code>_messageList</code> son
+      <strong>estructuras internas de GNOME Shell</strong>, no una API pública de extensión especialmente estable. Pero,
+      nuevamente: <strong>no tocamos nada</strong>.
+    </p>
+    <p>Ahora simplemente sabemos que esta sección de <code>startNotificationCenter()</code> hace dos grandes cosas:</p>
+    <ol>
+      <li><strong>reubica Events Section cuando el usuario eligió "Beside Calendar"</strong>;</li>
+      <li><strong>reubica Message List para crear la disposición propia de Notification Center</strong>.</li>
+    </ol>
+    <p>
+      Y esto último nos prepara para la siguiente parte de <code>startNotificationCenter()</code>, que probablemente sea
+      donde empiece la verdadera reconstrucción del <code>MessageList</code>.
+    </p>
+  </details>
+</div>
+<h3 id="section24" class="class-exts">El núcleo de la reconstrucción del contenido</h3>
+<hr />
+<p>
+  Aquí ya entramos en
+  <strong data-start="24" data-end="95">el núcleo de la reconstrucción del contenido de Notification Center</strong>.
+  Este <code data-start="102" data-end="107">for</code> toma el orden que el usuario configuró en
+  <code data-start="150" data-end="166">sections-order</code> y, a partir de él, va construyendo
+  <code data-start="202" data-end="212">this.box</code>.
+</p>
+<p>
+  Recordemos que <code data-start="230" data-end="240">this.box</code> nació en
+  <code data-start="250" data-end="259">_init()</code> como:
+</p>
+<pre><samp><span class="ͼy">this</span><span class="ͼv">.</span>box <span class="ͼv">=</span> <span class="ͼv">new</span> <span class="ͼ11">St</span><span class="ͼv">.</span>BoxLayout({
+    style_class: <span class="ͼz">"notification-center-message-list"</span>,
+    vertical: <span class="ͼy">true</span>
+});</samp></pre>
+<h4>El recorrido depende de <code data-start="460" data-end="477">showingSections</code></h4>
+<pre><code><span class="ͼv">for</span>(<span class="ͼv">let</span> <span class="ͼ11">i</span><span class="ͼv">=</span><span class="ͼy">0</span>; <span class="ͼ11">i</span><span class="ͼv">&lt;</span><span class="ͼy">this</span><span class="ͼv">.</span>showingSections<span class="ͼv">.</span>length; <span class="ͼ11">i</span><span class="ͼv">++</span>) { .. }</code></pre>
+<p>
+  Y <code data-start="551" data-end="568">showingSections</code> viene de: <span class="ͼy">this</span
+  ><span class="ͼv">.</span>showingSections <span class="ͼv">=</span> <span class="ͼy">this</span
+  ><span class="ͼv">.</span>prefs<span class="ͼv">.</span>get_strv(<span class="ͼz">"sections-order"</span>); Además, ya
+  estudiamos <code data-start="683" data-end="709">reorderOrderOfSections()</code>, que construye ese
+  <code data-start="729" data-end="735">strv</code>.
+</p>
+<p>Por lo tanto, si tenemos:</p>
+<pre><samp>sections-order = ["media", "notification", "events"]</samp></pre>
+<p>El <code data-start="834" data-end="839">for</code> hará tres iteraciones:</p>
+<pre><samp>i = 0 → media
+i = 1 → notification
+i = 2 → events</samp></pre>
+<p>
+  Esto es importante: <strong data-start="947" data-end="987">el orden visual no está escrito aquí</strong>. El orden
+  viene de GSettings.
+</p>
+<h4>Cuando encuentra <code data-start="1047" data-end="1057">"events"</code></h4>
+<pre><code><span class="ͼv">if</span>(<span class="ͼy">this</span><span class="ͼv">.</span>showingSections[<span class="ͼ11">i</span>] <span class="ͼv">==</span> <span class="ͼz">"events"</span>) { ... }</code></pre>
+<p>Aquí aparece una diferencia importante respecto a las otras dos secciones.</p>
+<p>
+  Primero: <span class="ͼy">this</span><span class="ͼv">.</span>newEventsSectionParent<span class="ͼv">.</span
+  >remove_actor(<span class="ͼy">this</span><span class="ͼv">.</span>eventsSection);
+</p>
+<p>
+  La sección de eventos ya había sido colocada previamente en
+  <code data-start="1351" data-end="1378">startNotificationCenter()</code>. Ahora la vuelve a retirar.
+</p>
+<p>
+  Eso nos muestra que <code data-start="1429" data-end="1453">newEventsSectionParent</code> tiene precisamente el
+  propósito que vimos antes: recordar
+  <strong data-start="1512" data-end="1568">dónde está actualmente alojada la sección de eventos</strong>.
+</p>
+<h4>Events pasa a <code data-start="1596" data-end="1606">this.box</code></h4>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>box<span class="ͼv">.</span>add(<span class="ͼy">this</span><span class="ͼv">.</span>eventsSection);</code></pre>
+<p>Ahora sí:</p>
+<pre><samp>this.box
+   │
+   └── eventsSection</samp></pre>
+<p>
+  Y como <code data-start="1727" data-end="1737">this.box</code> es vertical, la posición en la que se agrega depende
+  directamente de la iteración.
+</p>
+<p>Por ejemplo:</p>
+<pre><samp>sections-order = ["notification", "events", "media"]</samp></pre>
+<p>Terminaría produciendo conceptualmente:</p>
+<pre><samp>box
+ ├── notificationSection
+ ├── eventsSection
+ └── mediaSection</samp></pre>
+<p>
+  Esta es justamente la razón por la que <code data-start="2061" data-end="2087">reorderOrderOfSections()</code> y
+  <code data-start="2090" data-end="2106">sections-order</code> son importantes.
+</p>
+<h4>Los eventos generan <code data-start="2190" data-end="2202">newNotif()</code></h4>
+<p>Aquí aparece algo muy interesante:</p>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>connectedSignals<span class="ͼv">.</span>push(
+    <span class="ͼy">this</span><span class="ͼv">.</span>eventsSection<span class="ͼv">.</span>_eventsList<span class="ͼv">.</span>connect(
+        <span class="ͼz">'actor-added'</span>,
+        ()=&gt; <span class="ͼy">this</span><span class="ͼv">.</span>newNotif(<span class="ͼy">this</span><span class="ͼv">.</span>showingSections[<span class="ͼ11">i</span>])
+    )
+);</code></pre>
+<p>Tenemos:</p>
+<pre><samp>_eventsList
+    │
+    └── actor-added
+            ↓
+         newNotif()</samp></pre>
+<p>
+  Cuando aparece un actor/evento dentro de la lista de eventos, Notification Center se entera. Y el argumento que recibe
+  <code data-start="2594" data-end="2606">newNotif()</code> es: <span class="ͼy">this</span
+  ><span class="ͼv">.</span>showingSections[<span class="ͼ11">i</span>].
+</p>
+<p>
+  En esta rama sabemos que es: <kbd class="inline-code">"events"</kbd> por lo que efectivamente termina siendo:
+  <span class="ͼ11">newNotif</span>(<span class="ͼz">"events"</span>).
+</p>
+<p>Eso conecta directamente con la función que ya analizamos:</p>
+<pre><samp>newNotif("events")
+     ↓
+eventsCount
+     ↓
+resetIndicator()</samp></pre>
+<p>
+  Y la señal queda registrada <span class="ͼy">this</span><span class="ͼv">.</span>connectedSignals<span class="ͼv"
+    >.</span
+  >push(...). Así que <code data-start="3014" data-end="3032">connectedSignals</code> está funcionando como nuestro
+  <strong data-start="3063" data-end="3108">registro de señales que la extensión creó</strong>.
+</p>
+<p>Esto será importante cuando estudiemos <code data-start="3150" data-end="3165">undoChanges()</code>.</p>
+<h4>Cuando se elimina un evento</h4>
+<p>Ocurre lo mismo:</p>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>connectedSignals<span class="ͼv">.</span>push(
+    <span class="ͼy">this</span><span class="ͼv">.</span>eventsSection<span class="ͼv">.</span>_eventsList<span class="ͼv">.</span>connect(
+        <span class="ͼz">'actor-removed'</span>,
+        ()=&gt; <span class="ͼy">this</span><span class="ͼv">.</span>remNotif(<span class="ͼy">this</span><span class="ͼv">.</span>showingSections[<span class="ͼ11">i</span>])
+    )
+);</code></pre>
+<p>Tenemos el flujo inverso:</p>
+<pre><samp>actor-removed
+      ↓
+remNotif("events")
+      ↓
+eventsCount
+      ↓
+resetIndicator()</samp></pre>
+<p>
+  Así que el contador de eventos no está siendo actualizado mediante un temporizador o una consulta periódica. Está
+  reaccionando a <strong data-start="3656" data-end="3690">cambios en el árbol de actores</strong>.
+</p>
+<h4>Actualiza la fecha de los eventos</h4>
+<p>Esto también es significativo.</p>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>eventsSection<span class="ͼv">.</span>setDate(<span class="ͼv">new</span> <span class="ͼ11">Date</span>());</code></pre>
+<p>
+  La extensión no solamente mueve <code data-start="3861" data-end="3876">eventsSection</code>: le indica explícitamente
+  que establezca su fecha actual. Es decir:
+</p>
+<pre><samp>eventsSection
+      ↓
+setDate(new Date())
+      ↓
+eventos correspondientes a hoy</samp></pre>
+<p>
+  Esto explica por qué <code data-start="4062" data-end="4089">startNotificationCenter()</code> necesita interactuar
+  directamente con el objeto interno <code data-start="4146" data-end="4159">_eventsItem</code> de GNOME.
+</p>
+<blockquote class="hint">🟡 Otra dependencia interna de GNOME Shell.</blockquote>
+<h4>Ahora viene la rama <code data-start="4246" data-end="4252">else</code></h4>
+<pre><code><span class="ͼv">else</span> { ... }</code></pre>
+<p>
+  Esta corresponde a: <kbd class="inline-code">media</kbd> y <kbd class="inline-code">notification</kbd> porque los tres
+  valores posibles son: <kbd class="inline-code">media</kbd>, <kbd class="inline-code">notification</kbd> y
+  <kbd class="inline-code">events</kbd>. Pero <code data-start="4413" data-end="4421">events</code> ya fue tratado
+  arriba.
+</p>
+<h4>Obtiene dinámicamente la sección</h4>
+<p>Esta es una de las expresiones más interesantes del bloque.</p>
+<pre><code><span class="ͼy">this</span>[<span class="ͼy">this</span><span class="ͼv">.</span>showingSections[<span class="ͼ11">i</span>]<span class="ͼv">+</span><span class="ͼz">"Section"</span>]</code></pre>
+<p>
+  Si: <span class="ͼy">this</span><span class="ͼv">.</span>showingSections[<span class="ͼ11">i</span>]
+  <span class="ͼv">==</span> <span class="ͼz">"media"</span> entonces: <span class="ͼy">this</span
+  ><span class="ͼv">.</span>showingSections[<span class="ͼ11">i</span>] <span class="ͼv">+</span>
+  <span class="ͼz">"Section"</span> produce: <kbd class="inline-code">"mediaSection"</kbd>.
+</p>
+<p>
+  Y: <span class="ͼy">this</span>[<span class="ͼz">"mediaSection"</span>] es equivalente a: <span class="ͼy">this</span
+  ><span class="ͼv">.</span>mediaSection.
+</p>
+<p>
+  Si fuera: <kbd class="inline-code">"notification"</kbd> obtendríamos: <span class="ͼy">this</span>[<span class="ͼz"
+    >"notificationSection"</span
+  >] o sea: <span class="ͼy">this</span><span class="ͼv">.</span>notificationSection.
+</p>
+<p>Esto permite que el mismo código maneje ambas secciones.</p>
+<h4>Retira la sección de su padre original</h4>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>removeSection(
+    <span class="ͼy">this</span>[<span class="ͼy">this</span><span class="ͼv">.</span>showingSections[<span class="ͼ11">i</span>]<span class="ͼv">+</span><span class="ͼz">"Section"</span>]
+);</code></pre>
+<p>
+  Aquí entra directamente la función que estudiamos: <span class="ͼ11">removeSection</span>(<span class="ͼ11"
+    >section</span
+  >).
+</p>
+<p>Recordemos:</p>
+<ul>
+  <li>para <code>events</code> hace una cosa especial;</li>
+  <li>
+    para <code>media</code> y <code>notification</code> utiliza <code>_sectionList.remove_actor()</code> y luego
+    <code>_sync()</code>.
+  </li>
+</ul>
+<div class="row">
+  <div class="col">
+    <p>Por tanto:</p>
+    <pre><samp>mediaSection
+     ↓
+removeSection()
+     ↓
+_messageList._sectionList.remove_actor()
+     ↓
+_messageList._sync()</samp></pre>
+  </div>
+  <div class="col">
+    <p>o:</p>
+    <pre><samp>notificationSection
+     ↓
+removeSection()
+     ↓
+_messageList._sectionList.remove_actor()
+     ↓
+_messageList._sync()</samp></pre>
+  </div>
+</div>
+<p>
+  La extensión está
+  <strong data-start="5748" data-end="5844"
+    >sacando las secciones del MessageList original para reconstruirlas dentro de su propio
+    <code data-start="5837" data-end="5842">box</code></strong
+  >.
+</p>
+<h4>Las agrega a <code data-start="5871" data-end="5881">this.box</code></h4>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>box<span class="ͼv">.</span>add(
+    <span class="ͼy">this</span>[<span class="ͼy">this</span><span class="ͼv">.</span>showingSections[<span class="ͼ11">i</span>]<span class="ͼv">+</span><span class="ͼz">"Section"</span>]
+);</code></pre>
+<p>Así, según <code data-start="5974" data-end="5990">sections-order</code>, se van acumulando:</p>
+<pre><samp>this.box
+   │
+   ├── sección 1
+   ├── sección 2
+   └── sección 3</samp></pre>
+<p>Esta es probablemente la operación más importante de todo este bloque.</p>
+<p>
+  La extensión está tomando componentes que originalmente pertenecían al
+  <code data-start="6233" data-end="6246">MessageList</code> de GNOME y
+  <strong data-start="6258" data-end="6306">los reutiliza dentro de su propio contenedor</strong>. No está creando
+  nuevos <code data-start="6332" data-end="6339">media</code>,
+  <code data-start="6341" data-end="6355">notification</code> y <code data-start="6358" data-end="6366">events</code>.
+  Está <strong data-start="6374" data-end="6416">secuestrando/reubicando los existentes</strong>.
+</p>
+<h4>Conecta los cambios de notificaciones</h4>
+<p>Aquí cambia ligeramente respecto a <code data-start="6694" data-end="6702">events</code>.</p>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>connectedSignals<span class="ͼv">.</span>push(
+    <span class="ͼy">this</span>[<span class="ͼy">this</span><span class="ͼv">.</span>showingSections[<span class="ͼ11">i</span>]<span class="ͼv">+</span><span class="ͼz">"Section"</span>]<span class="ͼv">.</span>_list<span class="ͼv">.</span>connect(
+        <span class="ͼz">'actor-added'</span>,
+        ()=&gt; <span class="ͼy">this</span><span class="ͼv">.</span>newNotif(<span class="ͼy">this</span><span class="ͼv">.</span>showingSections[<span class="ͼ11">i</span>])
+    )
+);</code></pre>
+<p>
+  Las secciones <code data-start="6719" data-end="6726">media</code> y
+  <code data-start="6729" data-end="6743">notification</code> tienen:
+</p>
+<pre><samp>Section
+   │
+   └── _list</samp></pre>
+<div class="row">
+  <div class="col">
+    <p>Cuando aparece un actor:</p>
+    <pre><samp>_list
+  ↓
+actor-added
+  ↓
+newNotif("media"/"notification")</samp></pre>
+  </div>
+  <div class="col">
+    <p>Por ejemplo:</p>
+    <pre><samp>media
+  ↓
+newNotif("media")
+  ↓
+mediaCount++</samp></pre>
+  </div>
+  <div class="col">
+    <p>Y:</p>
+    <pre><samp>notification
+  ↓
+newNotif("notification")
+  ↓
+notificationCount++</samp></pre>
+  </div>
+</div>
+<h4>Y también los eliminados</h4>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>connectedSignals<span class="ͼv">.</span>push(
+    <span class="ͼy">this</span>[<span class="ͼy">this</span><span class="ͼv">.</span>showingSections[<span class="ͼ11">i</span>]<span class="ͼv">+</span><span class="ͼz">"Section"</span>]<span class="ͼv">.</span>_list<span class="ͼv">.</span>connect(
+        <span class="ͼz">'actor-removed'</span>,
+        ()=&gt; <span class="ͼy">this</span><span class="ͼv">.</span>remNotif(<span class="ͼy">this</span><span class="ͼv">.</span>showingSections[<span class="ͼ11">i</span>])
+    )
+);</code></pre>
+<p>El flujo inverso:</p>
+<pre><samp>actor-removed
+      ↓
+remNotif("media")
+        o
+remNotif("notification")
+      ↓
+contador--
+      ↓
+resetIndicator()</samp></pre>
+<p>Así que ahora podemos entender de dónde se alimentan realmente varios de los contadores que vimos antes.</p>
+<h4>Finalmente aplica una clase CSS</h4>
+<pre><code><span class="ͼy">this</span>[<span class="ͼy">this</span><span class="ͼv">.</span>showingSections[<span class="ͼ11">i</span>]]<span class="ͼv">.</span>add_style_class_name(
+    <span class="ͼz">'notification-center-message-list-section'</span>
+);</code></pre>
+<h5>Aquí hay algo que quiero marcar para revisar.</h5>
+<p>
+  Tal como está escrito: <span class="ͼy">this</span>[<span class="ͼy">this</span
+  ><span class="ͼv">.</span>showingSections[<span class="ͼ11">i</span>]], si
+  <code data-start="7826" data-end="7846">showingSections[i]</code> es
+  <code data-start="7850" data-end="7859">"media"</code>, eso sería: <span class="ͼy">this</span>[<span class="ͼz"
+    >"media"</span
+  >] y no: <span class="ͼy">this</span>[<span class="ͼz">"mediaSection"</span>].
+</p>
+<p>
+  Mientras que las líneas anteriores utilizan: <span class="ͼy">this</span>[<span class="ͼy">this</span
+  ><span class="ͼv">.</span>showingSections[<span class="ͼ11">i</span>]<span class="ͼv">+</span
+  ><span class="ͼz">"Section"</span>]. Por tanto, a simple vista tenemos una posible inconsistencia.
+</p>
+<p>
+  Podría ser que exista una propiedad <code data-start="8157" data-end="8169">this.media</code>/<code
+    data-start="8170"
+    data-end="8189"
+    >this.notification</code
+  >, pero
+  <strong data-start="8196" data-end="8259">en lo que hemos visto hasta ahora no las hemos identificado</strong>. No
+  quiero llamarlo error todavía. En esta fase lo correcto es:
+</p>
+<blockquote class="hint">
+  🟠
+  <strong data-start="8329" data-end="8434"
+    >Punto de investigación: verificar qué devuelve
+    <code data-start="8378" data-end="8409">this[this.showingSections[i]]</code> en el código original.</strong
+  >
+</blockquote>
+<div class="card">
+  <h4>Observaciones de este bloque</h4>
+  <hr />
+  <details>
+    <summary>Una imagen mucho más completa</summary>
+    <p>Este <code>for</code> es prácticamente un pequeño <strong>motor de reconstrucción</strong>:</p>
+    <pre><samp>sections-order
+      │
+      ▼
+┌─────────────────────┐
+│ recorrer cada       │
+│ sección configurada │
+└─────────┬───────────┘
+          │
+          ▼
+      ¿events?
+       /     \
+     sí       no
+     │         │
+     ▼         ▼
+eventsSection  mediaSection /
+               notificationSection
+     │         │
+     ▼         ▼
+remove        removeSection()
+     │         │
+     └────┬────┘
+          ▼
+       this.box
+          │
+          ▼
+     sección visible
+          │
+     ┌────┴────┐
+     ▼         ▼
+actor-added actor-removed
+     │         │
+     ▼         ▼
+newNotif()  remNotif()
+     │         │
+     └────┬────┘
+          ▼
+   resetIndicator()</samp></pre>
+    <p>Y ahora hay una conclusión que me parece particularmente valiosa:</p>
+    <ul>
+      <li><code>this.box</code> es el verdadero corazón visual de Notification Center.</li>
+      <li><code>NotificationCenter</code> no crea un sistema de notificaciones completamente nuevo.</li>
+    </ul>
+    <p>Más bien:</p>
+    <blockquote>
+      Toma las secciones que GNOME Shell ya creó, las desconecta de su ubicación original y las vuelve a ensamblar
+      dentro de su propio <code>box</code>, respetando el orden configurado por el usuario.
+    </blockquote>
+    <p>
+      Eso explica por qué tantas propiedades de <code>_messageList</code> y sus secciones aparecen en
+      <code>extension.js</code>. Y también nos revela dónde estará probablemente
+      <strong>uno de los mayores retos de compatibilidad con GNOME moderno</strong>: esta extensión depende muchísimo de
+      la estructura interna del <code>MessageList</code>.
+    </p>
+  </details>
+</div>
+<h3 id="section25" class="class-exts">Continúa la construcción del menú</h3>
+<hr />
+<p>
+  Aquí continúa la construcción del menú. El bloque anterior
+  <strong data-start="63" data-end="108"
+    >rearmó las secciones dentro de <code data-start="96" data-end="106">this.box</code></strong
+  >; ahora este bloque toma ese <code data-start="137" data-end="142">box</code>, lo mete dentro de un
+  <code data-start="165" data-end="177">ScrollView</code> y después agrega los controles adicionales.
+</p>
+<h4><code data-start="254" data-end="270">arrangeItems()</code> está fuera de servicio</h4>
+<p>
+  Exactamente igual que el <code data-start="362" data-end="384">rebuildMessageList()</code> anterior: existe una
+  llamada comentada.
+</p>
+<pre><code><span class="ͼt">//this.arrangeItems();</span></code></pre>
+<p>
+  Por ahora solo anotamos: <code data-start="455" data-end="471">arrangeItems()</code> fue contemplada, pero actualmente
+  no participa.
+</p>
+<h4>scrollView._delegate = this</h4>
+<p>Aquí hay una dependencia interesante.</p>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>scrollView<span class="ͼv">.</span>_delegate <span class="ͼv">=</span> <span class="ͼy">this</span>;</code></pre>
+<p>En <code data-start="659" data-end="668">_init()</code> creamos:</p>
+<pre><samp><span class="ͼy">this</span><span class="ͼv">.</span>scrollView <span class="ͼv">=</span> <span class="ͼv">new</span> <span class="ͼ11">St</span><span class="ͼv">.</span>ScrollView(...)</samp></pre>
+<p>Ahora le asignamos como delegado al propio <code data-start="782" data-end="802">NotificationCenter</code>:</p>
+<pre><samp>scrollView
+    │
+    └── _delegate
+           ↓
+     NotificationCenter</samp></pre>
+<p>
+  Esto nos dice que <code data-start="920" data-end="935">St.ScrollView</code> espera que el objeto delegado implemente
+  algún comportamiento relacionado con el scroll.
+</p>
+<p>Y aquí hay que marcarlo:</p>
+<blockquote class="hint">
+  🟡 <code data-start="1055" data-end="1066">_delegate</code> es una propiedad con
+  <code data-start="1088" data-end="1091">_</code>, por lo que estamos accediendo a una
+  <strong data-start="1129" data-end="1161">API interna de St.ScrollView</strong>.
+</blockquote>
+<p>
+  No significa todavía que esté rota o que debamos cambiarla; simplemente es otra dependencia que tendremos que
+  verificar cuando hagamos la adaptación.
+</p>
+<h4>Mete <code data-start="1332" data-end="1337">box</code> dentro del ScrollView</h4>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>scrollView<span class="ͼv">.</span>add_actor(<span class="ͼy">this</span><span class="ͼv">.</span>box);</code></pre>
+<p>La estructura queda:</p>
+<pre><samp>scrollView
+    │
+    └── box
+         │
+         ├── media
+         ├── notification
+         └── events</samp></pre>
+<p>Por tanto, todo lo que construimos en el bloque anterior queda dentro de una zona desplazable.</p>
+<h4>Agrega el mensaje de "No Notifications"</h4>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>box<span class="ͼv">.</span>add_child(<span class="ͼy">this</span><span class="ͼv">.</span>noNotificationLabel);</code></pre>
+<p>
+  Recordemos que <code data-start="1798" data-end="1819">noNotificationLabel</code> fue creado en
+  <code data-start="1834" data-end="1843">_init()</code>:
+</p>
+<pre><samp><span class="ͼy">this</span><span class="ͼv">.</span>noNotificationLabel <span class="ͼv">=</span> <span class="ͼv">new</span> <span class="ͼ11">St</span><span class="ͼv">.</span>Label({
+    text: <span class="ͼ11">_</span>(<span class="ͼz">"No Notifications"</span>),
+    ...
+});</samp></pre>
+<p>Ahora queda dentro del mismo <code data-start="1981" data-end="1986">box</code>.</p>
+<p>
+  Esto es interesante porque <code data-start="2016" data-end="2034">manageAutohide()</code> controla:
+  <span class="ͼy">this</span><span class="ͼv">.</span>noNotificationLabel<span class="ͼv">.</span>visible
+  <span class="ͼv">=</span> ...
+</p>
+<p>Así que tenemos el flujo:</p>
+<pre><samp>estado de las secciones
+        ↓
+manageAutohide()
+        ↓
+noNotificationLabel.visible
+        ↓
+"No Notifications"</samp></pre>
+<p>Y ahora sabemos dónde termina físicamente ese label:</p>
+<pre><samp>scrollView
+    ↓
+box
+    ↓
+noNotificationLabel</samp></pre>
+<h4>El ScrollView entra en el menú</h4>
+<p>
+  Aquí ya estamos construyendo el contenido del menú de <code data-start="2559" data-end="2576">PanelMenuButton</code>.
+</p>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>menu<span class="ͼv">.</span>box<span class="ͼv">.</span>add_child(<span class="ͼy">this</span><span class="ͼv">.</span>scrollView);</code></pre>
+<p>La jerarquía queda aproximadamente:</p>
+<pre><samp>NotificationCenter
+    │
+    └── menu
+         │
+         └── menu.box
+              │
+              └── scrollView
+                   │
+                   └── box
+                        ├── sections
+                        └── noNotificationLabel</samp></pre>
+<p>
+  Este es un punto importante:
+  <strong data-start="2919" data-end="2974"
+    ><code data-start="2921" data-end="2931">this.box</code> no es directamente el contenido del menú</strong
+  >. Está dentro de <code data-start="2991" data-end="3003">scrollView</code>, que a su vez está dentro de
+  <code data-start="3033" data-end="3043">menu.box</code>.
+</p>
+<h4>Ahora aparece el botón Clear</h4>
+<p>Otra función que existe o existió pero que actualmente no se utiliza.</p>
+<pre><code><span class="ͼt">//this.addClearButton()</span></code></pre>
+<p>Pero inmediatamente después tenemos su lógica directamente aquí.</p>
+<h4>Obtiene la posición del botón</h4>
+<pre><code><span class="ͼv">let</span> <span class="ͼ11">clearButtonPos</span> <span class="ͼv">=</span>
+    <span class="ͼy">this</span><span class="ͼv">.</span>prefs<span class="ͼv">.</span>get_enum(<span class="ͼz">"clear-button-alignment"</span>);</code></pre>
+<div class="row">
+  <div class="col">
+    <p>Esto conecta directamente con <code>PrefsWindowForNotifications</code>:</p>
+    <pre><samp>clear-button-alignment
+    ├── left
+    ├── center
+    ├── right
+    └── hide</samp></pre>
+  </div>
+  <div class="col">
+    <p>El <code>enum</code> almacenado corresponde a:</p>
+    <pre><samp>0 → left
+1 → center
+2 → right
+3 → hide</samp></pre>
+  </div>
+</div>
+<p>
+  Por eso: <span class="ͼv">if</span>(<span class="ͼ11">clearButtonPos</span> <span class="ͼv">!=</span>
+  <span class="ͼy">3</span>) significa:
+</p>
+<blockquote>
+  Si el usuario <strong data-start="3759" data-end="3789">no eligió ocultar el botón</strong>, configurarlo y mostrarlo.
+</blockquote>
+<h5>Cuando se pulsa Clear</h5>
+<p>Aquí hay un detalle muy bonito del diseño original.</p>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>clearButton<span class="ͼv">.</span>connect(<span class="ͼz">'clicked'</span>, ()=&gt; {
+    <span class="ͼy">this</span><span class="ͼv">.</span>notificationSection<span class="ͼv">.</span>clear();
+});</code></pre>
+<p>El botón no intenta borrar directamente los actores del <code data-start="4078" data-end="4083">box</code>. Hace:</p>
+<pre><samp>Clear
+  ↓
+notificationSection.clear()
+  ↓
+GNOME elimina las notificaciones
+  ↓
+actor-removed
+  ↓
+remNotif("notification")
+  ↓
+resetIndicator()</samp></pre>
+<p>
+  Es decir,
+  <strong data-start="4271" data-end="4350"
+    >utiliza el mecanismo normal de <code data-start="4304" data-end="4325">notificationSection</code> para hacer la
+    limpieza</strong
+  >, y las señales que ya conectamos se encargan de actualizar nuestro estado. Eso es bastante limpio conceptualmente.
+</p>
+<h5>Alineación del botón</h5>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>clearButton<span class="ͼv">.</span>set_x_align(<span class="ͼy">1</span> <span class="ͼv">+</span> <span class="ͼ11">clearButtonPos</span>);</code></pre>
+<p>Con los valores:</p>
+<pre><samp>clearButtonPos = 0 → x_align = 1
+clearButtonPos = 1 → x_align = 2
+clearButtonPos = 2 → x_align = 3</samp></pre>
+<p>
+  Aquí tenemos que tener cuidado de no interpretar esos números como si fueran directamente
+  <code data-start="4803" data-end="4814">Gtk.Align</code>.
+  <code data-start="4817" data-end="4830">clearButton</code> es un
+  <code data-start="4837" data-end="4848">St.Button</code>, no un
+  <code data-start="4856" data-end="4868">Gtk.Button</code>, y
+  <code data-start="4872" data-end="4887">set_x_align()</code> pertenece al sistema de alineación de Clutter/St.
+</p>
+<p>
+  Lo importante para nuestro análisis es que
+  <strong data-start="4982" data-end="5044">la preferencia controla la alineación horizontal del botón</strong>.
+</p>
+<h5>Introduce el botón en el menú</h5>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>menu<span class="ͼv">.</span>box<span class="ͼv">.</span>add_child(<span class="ͼy">this</span><span class="ͼv">.</span>clearButton);</code></pre>
+<p>Ahora:</p>
+<pre><samp>menu.box
+   ├── scrollView
+   │     └── box
+   │          ├── sections
+   │          └── noNotificationLabel
+   │
+   └── clearButton</samp></pre>
+<p>
+  Esto también es importante visualmente:
+  <strong data-start="5359" data-end="5406"
+    >el botón Clear queda fuera del <code data-start="5392" data-end="5404">scrollView</code></strong
+  >. Por lo tanto, cuando el contenido de las notificaciones se desplaza, el botón no forma parte de esa zona
+  desplazable.
+</p>
+<h4>Y finalmente</h4>
+<p>Se modifica el botón Clear original de GNOME</p>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>_messageList<span class="ͼv">.</span>_clearButton<span class="ͼv">.</span>opacity <span class="ͼv">=</span>
+    <span class="ͼy">255</span> <span class="ͼv">*</span> (<span class="ͼv">!</span><span class="ͼy">this</span><span class="ͼv">.</span>notificationSectionToBeShown);</code></pre>
+<p>Esta línea me gusta mucho para entender la estrategia de la extensión.</p>
+<p>
+  <code data-start="5775" data-end="5802">_messageList._clearButton</code> es el botón
+  <strong data-start="5815" data-end="5827">original</strong> de GNOME. La extensión no lo elimina. Simplemente cambia
+  su opacidad.
+</p>
+<p>Si: <kbd class="inline-code">notificationSectionToBeShown</kbd> = <var class="inline-code">true</var> entonces:</p>
+<pre><samp>!true = false
+255 × false = 0</samp></pre>
+<p>Si: <kbd class="inline-code">notificationSectionToBeShown</kbd> = <var class="inline-code">false</var> entonces:</p>
+<pre><samp>!false = true
+255 × true = 255</samp></pre>
+<blockquote>→ completamente visible.</blockquote>
+<p>Así que:</p>
+<pre><samp>¿Notification Center muestra
+Notification Section?
+        │
+   ┌────┴────┐
+  sí         no
+   │           │
+   ▼           ▼
+ocultar       mostrar
+botón         botón
+original      original</samp></pre>
+<h4>Esto revela una decisión de diseño</h4>
+<p>
+  Cuando Notification Center <strong data-start="6489" data-end="6524">sí incorpora las notificaciones</strong>, utiliza
+  su propio: <kbd class="inline-code">clearButton</kbd> y oculta el botón original de GNOME.
+</p>
+<p>
+  Cuando Notification Center <strong data-start="6636" data-end="6669">no muestra las notificaciones</strong>, deja
+  disponible el botón original de GNOME. Es decir, intenta evitar tener
+  <strong data-start="6747" data-end="6790">dos botones Clear para la misma función</strong>.
+</p>
+<div class="card">
+  <h4>Observaciones de este bloque</h4>
+  <hr />
+  <details>
+    <summary>La estructura al terminar este bloque</summary>
+    <p>Ya podemos visualizar una buena parte del menú:</p>
+    <pre><samp>NotificationCenter
+│
+└── menu
+    │
+    └── menu.box
+        │
+        ├── scrollView
+        │   │
+        │   └── box
+        │       ├── mediaSection
+        │       ├── notificationSection
+        │       ├── eventsSection
+        │       └── noNotificationLabel
+        │
+        └── clearButton</samp></pre>
+    <p>Y simultáneamente:</p>
+    <pre><samp>_messageList._clearButton
+          │
+          └── opacity
+                ↑
+      notificationSectionToBeShown</samp></pre>
+    <p>Aquí ya se empieza a ver claramente la filosofía de la extensión:</p>
+    <blockquote>
+      No reemplaza completamente los componentes de GNOME; reutiliza muchos de ellos, los mueve, los envuelve y controla
+      cuándo aparecen.
+    </blockquote>
+    <p>
+      Y eso explica por qué nuestra revisión de <code data-start="7625" data-end="7639">extension.js</code> está
+      resultando tan útil: ahora podemos distinguir qué parte pertenece realmente a
+      <strong data-start="7723" data-end="7750">RE: Notification Center</strong> y qué parte depende de que GNOME Shell
+      conserve exactamente esa estructura interna.
+    </p>
+  </details>
+</div>
+<h3 id="section26" class="class-exts">Dónde aparece el control de No molestar (DND)</h3>
+<hr />
+<p>
+  Este bloque cierra una parte muy importante de <code data-start="51" data-end="78">startNotificationCenter()</code>:
+  <strong data-start="80" data-end="158"
+    >decide dónde aparece el control de No molestar (DND) dentro del nuevo menú</strong
+  >, y además desactiva los controles originales de GNOME cuando corresponde.
+</p>
+<p>
+  Aquí ya podemos aprovechar todo lo que vimos en
+  <code data-start="282" data-end="311">PrefsWindowForNotifications</code>.
+</p>
+<h4>La preferencia <code data-start="340" data-end="354">dnd-position</code></h4>
+<pre><code><span class="ͼv">switch</span>(<span class="ͼy">this</span><span class="ͼv">.</span>prefs<span class="ͼv">.</span>get_enum(<span class="ͼz">"dnd-position"</span>)) { ... }</code></pre>
+<div class="row">
+  <div class="col">
+    <p>En <code>displayPrefs()</code> vimos:</p>
+    <pre><samp>dnd-position
+    
+    0 → none
+    1 → top
+    2 → bottom</samp></pre>
+  </div>
+  <div class="col">
+    <p>Así que tenemos tres escenarios.</p>
+    <pre><samp>dnd-position
+    │
+    ├── 0 → no mostrar
+    ├── 1 → arriba
+    └── 2 → abajo</samp></pre>
+  </div>
+</div>
+<p>
+  Y fíjate en algo importante:
+  <strong data-start="670" data-end="692">no existe <code data-start="682" data-end="690">case 0</code></strong
+  >. Eso significa que cuando el valor es <code data-start="732" data-end="735">0</code>, simplemente no entra en
+  ninguno de los casos y continúa con:
+</p>
+<pre><samp><span class="ͼy">this</span><span class="ͼv">.</span>loadDndStatus();
+<span class="ͼy">this</span><span class="ͼv">.</span>resetIndicator();</samp></pre>
+<p>Es una forma implícita de representar "Don't Show".</p>
+<h4>Caso <code data-start="931" data-end="934">1</code>: DND arriba</h4>
+<pre><code><span class="ͼv">case</span> <span class="ͼy">1</span>:</code></pre>
+<p>
+  Primero: <span class="ͼy">this</span><span class="ͼv">.</span>dndItem<span class="ͼv">.</span>_delegate
+  <span class="ͼv">=</span> <span class="ͼy">this</span>;
+</p>
+<p>
+  Recordemos que <code data-start="1050" data-end="1059">dndItem</code> fue creado en
+  <code data-start="1074" data-end="1083">_init()</code>:
+</p>
+<pre><samp><span class="ͼy">this</span><span class="ͼv">.</span>dndItem <span class="ͼv">=</span> <span class="ͼv">new</span> <span class="ͼ11">PopupMenu</span><span class="ͼv">.</span>PopupSwitchMenuItem(
+    <span class="ͼy">this</span><span class="ͼv">.</span>_messageList<span class="ͼv">.</span>_dndButton<span class="ͼv">.</span>label_actor<span class="ͼv">.</span>text,
+    <span class="ͼy">true</span>,
+    {}
+);</samp></pre>
+<p>
+  Ahora le asigna como delegado al propio <code data-start="1266" data-end="1286">NotificationCenter</code>. Esto es
+  parecido a lo que vimos con: <span class="ͼy">this</span><span class="ͼv">.</span>scrollView<span class="ͼv">.</span
+  >_delegate <span class="ͼv">=</span> <span class="ͼy">this</span>;
+</p>
+<p>Así que otra vez tenemos:</p>
+<blockquote class="hint">
+  🟡
+  <strong data-start="1410" data-end="1459"
+    >Dependencia de propiedad interna <code data-start="1445" data-end="1456">_delegate</code>.</strong
+  >
+</blockquote>
+<h5>Conecta el interruptor</h5>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>dndItem<span class="ͼv">.</span>connect(<span class="ͼz">"toggled"</span>, ()=&gt;<span class="ͼy">this</span><span class="ͼv">.</span>dndToggle());</code></pre>
+<p>Cuando el usuario cambia el switch:</p>
+<pre><samp>dndItem
+   ↓
+toggled
+   ↓
+dndToggle()
+   ↓
+dndpref.set_boolean("show-banners", ...)</samp></pre>
+<p>
+  Y <code data-start="1706" data-end="1715">dndpref</code> ya lo conocíamos desde
+  <code data-start="1739" data-end="1748">_init()</code>:
+</p>
+<pre><samp><span class="ͼy">this</span><span class="ͼv">.</span>dndpref <span class="ͼv">=</span>
+    <span class="ͼ11">Main</span><span class="ͼv">.</span>panel<span class="ͼv">.</span>statusArea<span class="ͼv">.</span>dateMenu<span class="ͼv">.</span>_indicator<span class="ͼv">.</span>_settings;</samp></pre>
+<p>
+  Así que DND
+  <strong data-start="1854" data-end="1924">no está utilizando las preferencias propias de Notification Center</strong>.
+  Está modificando directamente la configuración de notificaciones de GNOME:
+</p>
+<pre><samp>Main.panel.statusArea.dateMenu._indicator._settings
+                 ↓
+             show-banners</samp></pre>
+<p>Esto es muy importante.</p>
+<h5>Oculta el DND original</h5>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>_messageList<span class="ͼv">.</span>_dndSwitch<span class="ͼv">.</span>visible <span class="ͼv">=</span> <span class="ͼy">false</span>;
+<span class="ͼy">this</span><span class="ͼv">.</span>_messageList<span class="ͼv">.</span>_dndButton<span class="ͼv">.</span>label_actor<span class="ͼv">.</span>visible <span class="ͼv">=</span> <span class="ͼy">false</span>;</code></pre>
+<p>
+  La extensión acaba de crear su propio: <kbd class="inline-code">dndItem</kbd>. Por lo tanto, oculta elementos del
+  control original de GNOME:
+</p>
+<pre><samp>_messageList
+   └── _dndSwitch       → hidden
+   └── _dndButton
+          └── label_actor → hidden</samp></pre>
+<p>Otra vez aparece la estrategia que vimos con <code data-start="2576" data-end="2590">_clearButton</code>:</p>
+<blockquote>No necesariamente elimina el componente original; lo oculta y coloca uno propio.</blockquote>
+<h5>Agrega un separador arriba</h5>
+<p>Crea un separador y lo inserta en el índice <code data-start="2872" data-end="2875">0</code>.</p>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>menu<span class="ͼv">.</span>box<span class="ͼv">.</span>insert_child_at_index(
+    <span class="ͼv">new</span> <span class="ͼ11">PopupMenu</span><span class="ͼv">.</span>PopupSeparatorMenuItem(),
+    <span class="ͼy">0</span>
+);</code></pre>
+<p>Después: mete DND también en el índice <code data-start="3001" data-end="3004">0</code>.</p>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>menu<span class="ͼv">.</span>box<span class="ͼv">.</span>insert_child_at_index(
+    <span class="ͼy">this</span><span class="ͼv">.</span>dndItem,
+    <span class="ͼy">0</span>
+);</code></pre>
+<p>
+  Como acabamos de insertar primero el separador en <code data-start="3057" data-end="3060">0</code> y después
+  <code data-start="3071" data-end="3080">dndItem</code> nuevamente en <code data-start="3095" data-end="3098">0</code>,
+  el resultado termina siendo:
+</p>
+<pre><samp>menu.box
+   ├── dndItem
+   ├── Separator
+   ├── scrollView
+   └── clearButton</samp></pre>
+<p>
+  Así que el separador queda <strong data-start="3248" data-end="3266">debajo del DND</strong>, separándolo del
+  contenido siguiente. Esto es una pequeña demostración de por qué el índice y el orden de las inserciones importan.
+</p>
+<h4>Caso <code data-start="3416" data-end="3419">2</code>: DND abajo</h4>
+<pre><code><span class="ͼv">case</span> <span class="ͼy">2</span>:</code></pre>
+<p>
+  Aquí conecta el switch: <span class="ͼy">this</span><span class="ͼv">.</span>dndItem<span class="ͼv">.</span
+  >connect(<span class="ͼz">"toggled"</span>, ()=&gt;<span class="ͼy">this</span><span class="ͼv">.</span>dndToggle());
+  pero ya no asigna: <span class="ͼy">this</span><span class="ͼv">.</span>dndItem<span class="ͼv">.</span>_delegate
+  <span class="ͼv">=</span> <span class="ͼy">this</span>;
+</p>
+<div class="card">
+  <p>Eso merece una anotación.</p>
+  <p>Diferencia entre los casos <code>1</code> y <code>2</code>:</p>
+  <div class="row">
+    <div class="col">
+      <pre><samp>top:
+    _delegate = this
+    +
+    toggled</samp></pre>
+    </div>
+    <div class="col">
+      <pre><samp>bottom:
+    toggled</samp></pre>
+    </div>
+  </div>
+  <p>
+    No debemos asumir que el <code>_delegate</code> es necesario solamente arriba. Puede ser una particularidad de
+    <code>PopupMenu</code> o simplemente código histórico. Lo dejamos pendiente.
+  </p>
+</div>
+<h5>También oculta el control original</h5>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>_messageList<span class="ͼv">.</span>_dndSwitch<span class="ͼv">.</span>visible <span class="ͼv">=</span> <span class="ͼy">false</span>
+<span class="ͼy">this</span><span class="ͼv">.</span>_messageList<span class="ͼv">.</span>_dndButton<span class="ͼv">.</span>label_actor<span class="ͼv">.</span>visible <span class="ͼv">=</span> <span class="ͼy">false</span></code></pre>
+<p>Mismo principio:</p>
+<pre><samp>control DND original de GNOME
+        ↓
+      ocultar
+        ↓
+usar dndItem propio</samp></pre>
+<h5>Pero ahora lo agrega al final</h5>
+<p>A diferencia del caso anterior, utiliza <code data-start="4436" data-end="4449">add_child()</code>.</p>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>menu<span class="ͼv">.</span>box<span class="ͼv">.</span>add_child(
+    <span class="ͼv">new</span> <span class="ͼ11">PopupMenu</span><span class="ͼv">.</span>PopupSeparatorMenuItem()
+);
+
+<span class="ͼy">this</span><span class="ͼv">.</span>menu<span class="ͼv">.</span>box<span class="ͼv">.</span>add_child(<span class="ͼy">this</span><span class="ͼv">.</span>dndItem);</code></pre>
+<div class="row">
+  <div class="col">
+    <p>Así que el resultado conceptual es:</p>
+    <pre><samp>menu.box
+   ├── scrollView
+   ├── clearButton
+   ├── Separator
+   └── dndItem</samp></pre>
+  </div>
+  <div class="col">
+    <p>Por tanto:</p>
+    <pre><samp>case 1 → DND arriba
+case 2 → DND abajo</samp></pre>
+  </div>
+</div>
+<h4>¿Y <code data-start="4657" data-end="4665">case 0</code>?</h4>
+<p>No hace nada. Eso encaja perfectamente con la opción: <var class="inline-code">Don't Show</var>.</p>
+<p>
+  Pero hay un detalle interesante: Aunque no agregamos <code data-start="4802" data-end="4811">dndItem</code>,
+  posteriormente ejecutamos: <span class="ͼy">this</span><span class="ͼv">.</span>loadDndStatus();
+</p>
+<blockquote>
+  Por lo que <strong data-start="4893" data-end="4951">el estado DND sigue siendo cargado y aplicado al icono</strong>,
+  aunque no exista un switch DND propio dentro del menú.
+</blockquote>
+<h4><code data-start="5020" data-end="5037">loadDndStatus()</code> vuelve a unir todo</h4>
+<p>Recordemos lo que estudiamos:</p>
+<pre><samp>loadDndStatus()
+   │
+   ├── lee show-banners
+   ├── actualiza dndItem
+   ├── detiene animaciones
+   ├── manageAutohide()
+   ├── restaura icono
+   └── si DND está activo:
+          ├── cambia icono
+          └── oculta labels</samp></pre>
+<p>Así que aquí: <span class="ͼy">this</span><span class="ͼv">.</span>loadDndStatus(); estamos diciendo:</p>
+<blockquote>"Ya construimos el control DND. Ahora sincronízalo con el estado real de GNOME."</blockquote>
+<h4>Y finalmente <code data-start="5510" data-end="5528">resetIndicator()</code></h4>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>resetIndicator();</code></pre>
+<p>Esto vuelve a recalcular:</p>
+<pre><samp>visibilidad
+   +
+Clear
+   +
+contadores
+   +
+labels
+   +
+autohide</samp></pre>
+<p>Es decir, después de terminar la construcción inicial del menú:</p>
+<pre><samp>construir estructura
+       ↓
+configurar DND
+       ↓
+loadDndStatus()
+       ↓
+sincronizar estado
+       ↓
+resetIndicator()
+       ↓
+sincronizar indicador</samp></pre>
+
+<div class="card">
+  <h4>Observaciones de este bloque</h4>
+  <hr />
+  <details>
+    <summary>Tenemos otro pedazo importante del mapa</summary>
+    <pre><samp>                     dnd-position
+                          │
+             ┌────────────┼────────────┐
+             │            │            │
+             ▼            ▼            ▼
+           none          top         bottom
+             │            │            │
+             │       dndItem        dndItem
+             │          ↓              ↓
+             │      menú arriba    menú abajo
+             │
+             └────────────┬────────────┘
+                          ▼
+                    loadDndStatus()
+                          │
+                          ▼
+                    resetIndicator()</samp></pre>
+    <p>Y por debajo:</p>
+    <pre><samp>dndItem.toggled
+       ↓
+dndToggle()
+       ↓
+show-banners
+       ↓
+GNOME notification settings</samp></pre>
+  </details>
+  <details>
+    <summary>Dependencias GNOME que acabamos de encontrar</summary>
+    <p>Este bloque nos deja varias para nuestra futura matriz de compatibilidad:</p>
+    <pre><samp>_messageList._dndSwitch
+_messageList._dndButton
+_messageList._dndButton.label_actor
+dateMenu._indicator._settings
+PopupMenu.PopupSwitchMenuItem
+PopupMenu.PopupSeparatorMenuItem
+dndItem._delegate</samp></pre>
+    <p>
+      Especialmente esta: <span class="ͼ11">Main</span><span class="ͼv">.</span>panel<span class="ͼv">.</span
+      >statusArea<span class="ͼv">.</span>dateMenu<span class="ͼv">.</span>_indicator<span class="ͼv">.</span>_settings
+      es bastante reveladora porque confirma que la extensión está
+      <strong data-start="7212" data-end="7324"
+        >reutilizando directamente el objeto de configuración interno que utiliza el indicador de calendario de
+        GNOME</strong
+      >.
+    </p>
+    <p>
+      Y algo que me parece importante para nuestro análisis: <code data-start="7382" data-end="7396">dnd-position</code>
+      <strong data-start="7397" data-end="7452">solo controla dónde coloca el control propio de DND</strong>. No
+      determina el estado DND. El estado real continúa viviendo en: <kbd class="inline-code">show-banners</kbd>.
+    </p>
+    <p>Eso separa claramente:</p>
+    <pre><samp>"dnd-position" → dónde muestro el control
+"show-banners" → cuál es el estado real</samp></pre>
+    <p>Muy buena distinción para nuestro mapa.</p>
+  </details>
+</div>
+<h3 id="section27" class="class-exts">El banner de notificaciones y dateMenu</h3>
+<hr />
+<p>
+  Y aquí llegamos a otro bloque que mezcla
+  <strong data-start="45" data-end="80">dos responsabilidades distintas</strong>: primero configura la posición del
+  banner de notificaciones; inmediatamente después empieza a modificar la estructura visual del
+  <code data-start="210" data-end="220">dateMenu</code>.
+</p>
+<h4>Recupera <code data-start="238" data-end="250">banner-pos</code></h4>
+<pre><code><span class="ͼv">let</span> <span class="ͼ11">bannerPos</span> <span class="ͼv">=</span> <span class="ͼy">this</span><span class="ͼv">.</span>prefs<span class="ͼv">.</span>get_string(<span class="ͼz">'banner-pos'</span>);</code></pre>
+<p>
+  Esto conecta directamente con lo que ya habíamos investigado en
+  <code data-start="388" data-end="417">PrefsWindowForNotifications</code>:
+</p>
+<pre><samp>banner-pos
+   ├── "11" → Top Left
+   ├── "12" → Top Center
+   ├── "13" → Top Right
+   ├── "21" → Middle Left
+   ├── "22" → Middle Center
+   ├── "23" → Middle Right
+   ├── "31" → Bottom Left
+   ├── "32" → Bottom Center
+   └── "33" → Bottom Right</samp></pre>
+<p>
+  Aquí ya podemos confirmar que esos dos caracteres
+  <strong data-start="728" data-end="778">no son simplemente un identificador arbitrario</strong>. La extensión los
+  utiliza individualmente.
+</p>
+<h4>Primera cifra → posición vertical</h4>
+<pre><code><span class="ͼ11">Main</span><span class="ͼv">.</span>messageTray<span class="ͼv">.</span>_bannerBin<span class="ͼv">.</span>set_y_align(<span class="ͼ11">bannerPos</span>[<span class="ͼy">0</span>]);</code></pre>
+<p>Se toma: <span class="ͼ11">bannerPos</span>[<span class="ͼy">0</span>]. Es decir, el primer carácter.</p>
+<div class="row">
+  <div class="col">
+    <p>Por ejemplo:</p>
+    <pre><samp>"11" → "1"
+"22" → "2"
+"33" → "3"</samp></pre>
+  </div>
+  <div class="col">
+    <p>Y ese valor se entrega a:</p>
+    <pre><samp>Main.messageTray
+       ↓
+_bannerBin
+       ↓
+set_y_align()</samp></pre>
+  </div>
+</div>
+<p>
+  Así que la primera cifra representa la <strong data-start="1216" data-end="1237">posición vertical</strong> del
+  banner:
+</p>
+<pre><samp>1 → arriba
+2 → centro
+3 → abajo</samp></pre>
+<p>Esto confirma la interpretación que habíamos hecho anteriormente.</p>
+<h4>Segunda cifra → posición horizontal</h4>
+<pre><code><span class="ͼ11">Main</span><span class="ͼv">.</span>messageTray<span class="ͼv">.</span>bannerAlignment <span class="ͼv">=</span> <span class="ͼ11">bannerPos</span>[<span class="ͼy">1</span>];</code></pre>
+<p>Ahora toma el segundo carácter:</p>
+<pre><samp>"11" → "1"
+"12" → "2"
+"13" → "3"</samp></pre>
+<p>
+  Y lo asigna a: <span class="ͼ11">Main</span><span class="ͼv">.</span>messageTray<span class="ͼv">.</span
+  >bannerAlignment. Por tanto:
+</p>
+<pre><samp>1 → izquierda
+2 → centro
+3 → derecha</samp></pre>
+<p>Tenemos finalmente:</p>
+<pre><samp>banner-pos = "23"
+
+       ↓
+
+     "2"          "3"
+      │            │
+      ▼            ▼
+   vertical     horizontal
+    centro       derecha</samp></pre>
+<p>
+  Por eso <code data-start="1875" data-end="1881">"23"</code> significa
+  <strong data-start="1892" data-end="1908">Middle Right</strong>. Y
+  <code data-start="1913" data-end="1919">"31"</code>:
+</p>
+<div class="row">
+  <div class="col">
+    <pre><samp>3 → abajo
+1 → izquierda</samp></pre>
+  </div>
+  <div class="col">
+    <blockquote>→ <strong>Bottom Left</strong>.</blockquote>
+  </div>
+</div>
+<h5>Confirmación importante</h5>
+<p>
+  Ahora ya no estamos suponiendo cómo funciona <code data-start="2056" data-end="2068">banner-pos</code>. Lo hemos
+  encontrado en el código que realmente lo consume:
+</p>
+<pre><samp>banner-pos
+   │
+   ├── [0] → y_align
+   │
+   └── [1] → bannerAlignment</samp></pre>
+<p>Esto es exactamente el tipo de relación que queríamos descubrir en este segundo recorrido.</p>
+<h4>Llamada comentada</h4>
+<p>Otra función que quedó fuera de ejecución.</p>
+<pre><code><span class="ͼt">//this.removeDotAndBorderFromDateMenu();</span></code></pre>
+<p>La anotamos, pero no necesitamos desviarnos ahora.</p>
+<h4>Ahora cambiamos al dateMenu</h4>
+<p>Esta línea es bastante importante.</p>
+<pre><code><span class="ͼ11">Main</span><span class="ͼv">.</span>panel<span class="ͼv">.</span>statusArea<span class="ͼv">.</span>dateMenu
+    <span class="ͼv">.</span>get_children()[<span class="ͼy">0</span>]
+    <span class="ͼv">.</span>remove_actor(
+        <span class="ͼ11">Main</span><span class="ͼv">.</span>panel<span class="ͼv">.</span>statusArea<span class="ͼv">.</span>dateMenu<span class="ͼv">.</span>_indicator
+    )</code></pre>
+<p>
+  Recordemos que <code data-start="2741" data-end="2753">_indicator</code> fue creado por
+  <strong data-start="2769" data-end="2790">nuestra extensión</strong>: <span class="ͼy">this</span
+  ><span class="ͼv">.</span>_indicator <span class="ͼv">=</span> <span class="ͼv">new</span> <span class="ͼ11">St</span
+  ><span class="ͼv">.</span>BoxLayout(...);
+</p>
+<p>
+  Y anteriormente hicimos: <span class="ͼy">this</span><span class="ͼv">.</span>add_child(<span class="ͼy">this</span
+  ><span class="ͼv">.</span>_indicator);
+</p>
+<p>
+  Por tanto, <code data-start="2942" data-end="2954">_indicator</code> actualmente forma parte de nuestro
+  <code data-start="2990" data-end="3010">NotificationCenter</code>.
+</p>
+<p>
+  Pero aquí ocurre algo distinto: estamos accediendo al
+  <strong data-start="3067" data-end="3097"
+    >primer hijo del <code data-start="3085" data-end="3095">dateMenu</code></strong
+  >
+  y retirando nuestro indicador de ese contenedor.
+</p>
+<p>Conceptualmente:</p>
+<pre><samp>dateMenu
+   │
+   └── child[0]
+         │
+         └── _indicator
+                ↓
+           remove_actor()</samp></pre>
+<blockquote class="hint">🟡 Otra manipulación directa de la estructura interna de GNOME Shell.</blockquote>
+<h4>Guarda todos los actores del contenedor</h4>
+<p>Aquí hacemos algo muy útil para entender lo que viene.</p>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>dtActors <span class="ͼv">=</span>
+    <span class="ͼ11">Main</span><span class="ͼv">.</span>panel<span class="ͼv">.</span>statusArea<span class="ͼv">.</span>dateMenu
+        <span class="ͼv">.</span>get_children()[<span class="ͼy">0</span>]
+        <span class="ͼv">.</span>get_children();</code></pre>
+<p>
+  Primero: <span class="ͼ11">dateMenu</span><span class="ͼv">.</span>get_children()[<span class="ͼy">0</span>] obtiene
+  un contenedor.
+</p>
+<p>
+  Después: .<span class="ͼ11">get_children</span>() obtiene
+  <strong data-start="3721" data-end="3777">todos los actores que están dentro de ese contenedor</strong>.
+</p>
+<p>
+  Y finalmente los guardamos: <span class="ͼy">this</span><span class="ͼv">.</span>dtActors
+  <span class="ͼv">=</span> ...
+</p>
+<p>Así que:</p>
+<pre><samp>dateMenu
+   │
+   └── child[0]
+         │
+         ├── actor 0
+         ├── actor 1
+         ├── actor 2
+         └── ...</samp></pre>
+<p>Queda temporalmente representado por: <kbd class="inline-code">this.dtActors</kbd>.</p>
+<p>
+  Esto parece ser una forma de
+  <strong data-start="4087" data-end="4180"
+    >recordar los actores originales antes de continuar desmontando/reorganizando el Date Menu</strong
+  >.
+</p>
+<p>
+  Y aquí hay una cosa que debemos comprobar más adelante: qué actores concretos contiene
+  <code data-start="4270" data-end="4280">dtActors</code> en la versión de GNOME para la que fue escrito este código.
+</p>
+<p>No debemos asumir todavía cuáles son.</p>
+<h4>Retira el primer actor</h4>
+<pre><code><span class="ͼ11">Main</span><span class="ͼv">.</span>panel<span class="ͼv">.</span>statusArea<span class="ͼv">.</span>dateMenu
+    <span class="ͼv">.</span>get_children()[<span class="ͼy">0</span>]
+    <span class="ͼv">.</span>remove_actor(<span class="ͼy">this</span><span class="ͼv">.</span>dtActors[<span class="ͼy">0</span>]);</code></pre>
+<p>Después de haber guardado los hijos: <kbd class="inline-code">this.dtActors[0]</kbd> se retira del contenedor.</p>
+<p>Así que tenemos:</p>
+<pre><samp>dateMenu
+   │
+   └── child[0]
+         │
+         ├── actor 0  ← eliminado
+         ├── actor 1
+         ├── actor 2
+         └── ...</samp></pre>
+<h5>¿Por qué?</h5>
+<p>
+  Todavía no debemos afirmarlo. Probablemente forma parte de la transformación del
+  <code data-start="4882" data-end="4892">dateMenu</code> que realiza Notification Center, pero para saber exactamente
+  qué representa <code data-start="4969" data-end="4982">dtActors[0]</code> necesitamos continuar con las siguientes
+  líneas de <code data-start="5034" data-end="5061">startNotificationCenter()</code>.
+</p>
+<p>Y esto es importante porque aquí es muy fácil caer en la tentación de decir:</p>
+<blockquote>"<code data-start="5145" data-end="5158">dtActors[0]</code> es X."</blockquote>
+<p>No tenemos evidencia suficiente todavía.</p>
+
+<div class="card">
+  <h4>Observaciones de este bloque</h4>
+  <hr />
+  <details>
+    <summary>Lo que acabamos de descubrir</summary>
+    <p>Este bloque tiene dos operaciones independientes:</p>
+    <div class="row">
+      <div class="col">
+        <h4>Configuración del banner</h4>
+        <pre><samp>banner-pos
+   │
+   ├── [0] ──→ _bannerBin.set_y_align()
+   │
+   └── [1] ──→ messageTray.bannerAlignment</samp></pre>
+      </div>
+      <div class="col">
+        <h4>Manipulación del Date Menu</h4>
+        <pre><samp>dateMenu
+   │
+   └── child[0]
+        │
+        ├── _indicator → remove
+        │
+        └── get_children()
+              ↓
+          dtActors
+              ↓
+          dtActors[0] → remove</samp></pre>
+      </div>
+    </div>
+    <p>Y aquí aparece otra pista bastante fuerte sobre la arquitectura de la extensión:</p>
+    <p>
+      Notification Center no solamente crea su propio menú; también está desmontando partes del
+      <code data-start="5868" data-end="5878">dateMenu</code> original de GNOME para impedir que determinados elementos
+      sigan apareciendo allí.
+    </p>
+    <p>Eso encaja perfectamente con lo que vimos antes con:</p>
+    <ul>
+      <li><code>_messageList</code></li>
+      <li><code>_eventsItem</code></li>
+      <li><code>_clearButton</code></li>
+      <li><code>_dndSwitch</code></li>
+      <li><code>_dndButton</code></li>
+      <li><code>_indicator</code></li>
+    </ul>
+    <p>La estrategia general empieza a quedar muy clara:</p>
+    <blockquote>
+      Reutilizar componentes internos de GNOME, mover algunos a Notification Center, ocultar otros y retirar aquellos
+      que ya no deben formar parte del Date Menu original.
+    </blockquote>
+    <p>
+      Y esta última parte —<code data-start="6358" data-end="6368">dtActors</code>— parece ser precisamente otra pieza
+      de ese desmontaje.
+      <strong data-start="6424" data-end="6514" data-is-last-node=""
+        >Sigamos las siguientes líneas antes de ponerle nombre exacto a lo que está eliminando.</strong
+      >
+    </p>
+  </details>
+</div>
+<h3 id="section28" class="class-exts">El atajo de teclado</h3>
+<hr />
+<p>
+  Aquí <code data-start="18" data-end="45">startNotificationCenter()</code> termina de conectar una de las preferencias
+  de usuario con una acción global del Shell:
+  <strong data-start="134" data-end="195">el atajo de teclado para abrir/cerrar Notification Center</strong>.
+</p>
+<p>También aparece otra función comentada:</p>
+<pre><code><span class="ͼt">//this.indicatorViewShortcut();</span></code></pre>
+<p>La dejamos como pendiente, igual que las anteriores.</p>
+<h4>Registra el atajo de teclado</h4>
+<pre><code><span class="ͼ11">Main</span><span class="ͼv">.</span>wm<span class="ͼv">.</span>addKeybinding(
+    <span class="ͼz">'indicator-shortcut'</span>,
+    <span class="ͼy">this</span><span class="ͼv">.</span>prefs,
+    <span class="ͼ11">MetaKeyBindingFlags</span><span class="ͼv">.</span>NONE,
+    <span class="ͼ11">ShellActionMode</span><span class="ͼv">.</span>NORMAL <span class="ͼv">|</span> <span class="ͼ11">ShellActionMode</span><span class="ͼv">.</span>OVERVIEW <span class="ͼv">|</span> <span class="ͼ11">ShellActionMode</span><span class="ͼv">.</span>POPUP,
+    () =&gt; {
+        ...
+    }
+);</code></pre>
+<p>
+  La pieza fundamental es: <span class="ͼz">'idicator-shortcut'</span> que corresponde directamente a la preferencia que
+  vimos en <code data-start="735" data-end="764">PrefsWindowForNotifications</code>:
+</p>
+<pre><samp>indicator-shortcut
+    ├── Alt
+    ├── Ctrl
+    ├── Shift
+    └── Super</samp></pre>
+<p>Y, por tanto, el flujo es:</p>
+<pre><samp>PrefsGtk4
+    ↓
+indicator-shortcut
+    ↓
+this.prefs
+    ↓
+Main.wm.addKeybinding()
+    ↓
+atajo global de GNOME Shell</samp></pre>
+<p>
+  Aquí vemos claramente que
+  <strong data-start="1035" data-end="1097"
+    ><code data-start="1037" data-end="1057">indicator-shortcut</code> no es solamente una opción almacenada</strong
+  >: GNOME Shell la utiliza para construir el binding.
+</p>
+<h4>this.prefs</h4>
+<p>
+  <span class="ͼy">this</span><span class="ͼv">.</span>prefs es el objeto que obtuvimos en
+  <code data-start="1235" data-end="1244">_init()</code>:
+</p>
+<pre><samp><span class="ͼy">this</span><span class="ͼv">.</span>prefs <span class="ͼv">=</span> <span class="ͼ11">ExtensionUtils</span><span class="ͼv">.</span>getSettings(
+    <span class="ͼz">"org.gnome.shell.extensions.notification-center"</span>
+);</samp></pre>
+<p>
+  Por tanto <code data-start="1373" data-end="1390">addKeybinding()</code> recibe el
+  <code data-start="1401" data-end="1412">GSettings</code> de nuestra extensión. Eso permite que GNOME Shell conozca qué
+  combinación de teclas está configurada para: <kbd class="inline-code">indicator-shortcut</kbd>.
+</p>
+<h4>MetaKeyBindingFlags.NONE</h4>
+<pre><code><span class="ͼ11">MetaKeyBindingFlags</span><span class="ͼv">.</span>NONE</code></pre>
+<p>
+  Aquí no se están estableciendo flags adicionales para el binding. No necesitamos profundizar más por ahora; lo
+  importante para nuestro mapa es que forma parte de la API de
+  <code data-start="1810" data-end="1835">Main.wm.addKeybinding()</code>.
+</p>
+<blockquote class="hint">
+  🟡 <strong data-start="1841" data-end="1879">Dependencia de GNOME Shell / Meta.</strong>
+</blockquote>
+<p>Y ya la teníamos desde los imports:</p>
+<pre><samp><span class="ͼv">const</span> <span class="ͼ11">MetaKeyBindingFlags</span> <span class="ͼv">=</span> <span class="ͼ11">imports</span><span class="ͼv">.</span>gi<span class="ͼv">.</span>Meta<span class="ͼv">.</span>KeyBindingFlags;</samp></pre>
+<h4>¿Cuándo puede ejecutarse?</h4>
+<p>Esto es interesante.</p>
+<pre><code><span class="ͼ11">ShellActionMode</span><span class="ͼv">.</span>NORMAL <span class="ͼv">|</span>
+<span class="ͼ11">ShellActionMode</span><span class="ͼv">.</span>OVERVIEW <span class="ͼv">|</span>
+<span class="ͼ11">ShellActionMode</span><span class="ͼv">.</span>POPUP</code></pre>
+<p>
+  El <code data-start="2153" data-end="2156">|</code> es un OR bit a bit: se están permitiendo varios modos de acción de
+  GNOME Shell. En términos conceptuales:
+</p>
+<pre><samp>NORMAL
+OVERVIEW
+POPUP
+   │
+   └──→ el binding puede responder en esos modos</samp></pre>
+<p>Por ejemplo, no está limitado exclusivamente al escritorio normal.</p>
+<blockquote class="hint">🟡 Nuevamente, dependencia directa de la API interna de Shell.</blockquote>
+<h4>Y finalmente la acción del shortcut</h4>
+<pre><code>() =&gt; {
+    <span class="ͼy">this</span><span class="ͼv">.</span>notificationIcon<span class="ͼv">.</span>visible <span class="ͼv">=</span>
+        <span class="ͼv">!</span>(<span class="ͼy">this</span><span class="ͼv">.</span>mediaIcon<span class="ͼv">.</span>visible <span class="ͼv">||</span> <span class="ͼy">this</span><span class="ͼv">.</span>eventsIcon<span class="ͼv">.</span>visible);
+
+    <span class="ͼy">this</span><span class="ͼv">.</span>visible <span class="ͼv">=</span> <span class="ͼy">true</span>;
+    <span class="ͼy">this</span><span class="ͼv">.</span>menu<span class="ͼv">.</span>toggle();
+}</code></pre>
+<p>Aquí hay tres operaciones.</p>
+<h5>1. Ajusta temporalmente <code data-start="2771" data-end="2789">notificationIcon</code></h5>
+<p>Esto merece atención.</p>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>notificationIcon<span class="ͼv">.</span>visible <span class="ͼv">=</span>
+    <span class="ͼv">!</span>(<span class="ͼy">this</span><span class="ͼv">.</span>mediaIcon<span class="ͼv">.</span>visible <span class="ͼv">||</span> <span class="ͼy">this</span><span class="ͼv">.</span>eventsIcon<span class="ͼv">.</span>visible);</code></pre>
+<p>
+  La expresión: <kbd class="inline-code">mediaIcon.visible</kbd> ||
+  <kbd class="inline-code">eventsIcon.visible</kbd> pregunta:
+</p>
+<blockquote>¿Está visible alguno de esos dos iconos?</blockquote>
+<p>Y luego: <kbd class="inline-code">!</kbd> invierte el resultado así:</p>
+<table>
+  <thead>
+    <tr>
+      <th>media</th>
+      <th>events</th>
+      <th>notification</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>false</td>
+      <td>false</td>
+      <td>true</td>
+    </tr>
+    <tr>
+      <td>true</td>
+      <td>false</td>
+      <td>false</td>
+    </tr>
+    <tr>
+      <td>false</td>
+      <td>true</td>
+      <td>false</td>
+    </tr>
+    <tr>
+      <td>true</td>
+      <td>true</td>
+      <td>false</td>
+    </tr>
+  </tbody>
+</table>
+<p>Es decir:</p>
+<blockquote>Si no hay un icono de media ni de eventos visible, hace visible el icono de notificaciones.</blockquote>
+<p>Esto parece estar pensado para garantizar que haya un indicador visible cuando el menú se abre mediante teclado.</p>
+<h5>2. Hace visible el indicador</h5>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>visible <span class="ͼv">=</span> <span class="ͼy">true</span>;</code></pre>
+<p>
+  Aunque <code data-start="3559" data-end="3577">manageAutohide()</code> pudiera haber determinado anteriormente:
+  <span class="ͼy">this</span><span class="ͼv">.</span>visible <span class="ͼv">=</span> <span class="ͼy">false</span>;
+  el shortcut fuerza:
+</p>
+<pre><samp>NotificationCenter.visible = true</samp></pre>
+<p>
+  Esto tiene bastante sentido. Si el usuario pulsa el shortcut,
+  <strong data-start="3792" data-end="3872"
+    >debe poder abrir el menú aunque el indicador estuviera oculto por
+    <code data-start="3860" data-end="3870">autohide</code></strong
+  >.
+</p>
+<h5>3. Abre/cierra el menú</h5>
+<p>Esta es la acción final.</p>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>menu<span class="ͼv">.</span>toggle();</code></pre>
+<div class="row">
+  <div class="col">
+    <p>Si estaba cerrado:</p>
+    <pre><samp>shortcut
+   ↓
+menu.toggle()
+   ↓
+ABRIR</samp></pre>
+  </div>
+  <div class="col">
+    <p>Si estaba abierto:</p>
+    <pre><samp>shortcut
+   ↓
+menu.toggle()
+   ↓
+CERRAR</samp></pre>
+  </div>
+</div>
+<p>Por eso el mismo atajo funciona como <strong data-start="4155" data-end="4165">toggle</strong>.</p>
+
+<div class="card">
+  <h4>Observaciones de este bloque</h4>
+  <hr />
+  <details>
+    <summary>El flujo completo</summary>
+    <p>Ahora podemos añadirlo al mapa:</p>
+    <pre><samp>indicator-shortcut
+        │
+        ▼
+Main.wm.addKeybinding()
+        │
+        │ usuario pulsa combinación
+        ▼
+      callback
+        │
+        ├── ajustar notificationIcon.visible
+        │
+        ├── this.visible = true
+        │
+        └── this.menu.toggle()
+                    │
+              ┌─────┴─────┐
+              ▼           ▼
+            abrir       cerrar</samp></pre>
+    <p>Y aquí aparece una relación muy bonita con <code>manageAutohide()</code>:</p>
+    <pre><samp>             manageAutohide()
+                    │
+                    ▼
+          ¿hay algo que mostrar?
+              │           │
+             no           sí
+              │           │
+              ▼           ▼
+       visible = false   visible = true
+              │
+              │
+        usuario pulsa
+         shortcut
+              │
+              ▼
+        visible = true
+              │
+              ▼
+         menu.toggle()</samp></pre>
+    <p>Así que el shortcut <strong>puede imponerse temporalmente al autohide</strong>.</p>
+  </details>
+  <details>
+    <summary>Algo que conservar en nuestras notas</summary>
+    <p>
+      Hay una pequeña diferencia conceptual entre: <span class="ͼy">this</span><span class="ͼv">.</span>visible y:
+      <span class="ͼy">this</span><span class="ͼv">.</span>notificationIcon<span class="ͼv">.</span>visible.
+    </p>
+    <p>Son dos niveles diferentes:</p>
+    <div class="row">
+      <div class="col">
+        <pre><samp>NotificationCenter
+       │
+       └── visible
+             ↓
+       ¿aparece el indicador?</samp></pre>
+      </div>
+      <div class="col">
+        <pre><samp>_notificationIcon
+       │
+       └── visible
+             ↓
+       ¿aparece el icono?</samp></pre>
+      </div>
+    </div>
+    <p>
+      Esto explica por qué el callback toca <strong data-start="5664" data-end="5673">ambos</strong>. No está diciendo
+      simplemente "mostrar Notification Center"; está asegurándose de que
+      <strong data-start="5761" data-end="5849"
+        >el actor que representa el estado de notificación también sea visible en ese momento</strong
+      >.
+    </p>
+    <p>
+      Y esto nos deja prácticamente terminada la parte de
+      <code data-start="5904" data-end="5931">startNotificationCenter()</code> que conecta las preferencias con la
+      interfaz. La siguiente sección será especialmente interesante porque probablemente terminaremos de entender
+      <strong data-start="6076" data-end="6172"
+        >cómo la extensión modifica el <code data-start="6108" data-end="6118">dateMenu</code> original después de haber
+        construido su propio menú</strong
+      >.
+    </p>
+  </details>
+</div>
+<h3 id="section29" class="class-exts">
+  Completa la <strong data-start="37" data-end="62">sincronización de DND</strong>
+</h3>
+<hr />
+<p>
+  Este bloque completa la parte de <strong data-start="37" data-end="62">sincronización de DND</strong>. Y ahora que ya
+  conocemos <code data-start="89" data-end="102">dndToggle()</code> y
+  <code data-start="105" data-end="122">loadDndStatus()</code>, se entiende mucho mejor que cuando lo vimos
+  aisladamente.
+</p>
+<h4>Escuchar cambios en <code data-start="210" data-end="224">show-banners</code></h4>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>dndSig <span class="ͼv">=</span> <span class="ͼy">this</span><span class="ͼv">.</span>dndpref<span class="ͼv">.</span>connect(
+    <span class="ͼz">"changed::show-banners"</span>,
+    () =&gt; {
+        <span class="ͼy">this</span><span class="ͼv">.</span>loadDndStatus();
+    }
+);</code></pre>
+<p>Recordemos de <code data-start="375" data-end="384">_init()</code>:</p>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>dndpref <span class="ͼv">=</span> <span class="ͼ11">Main</span><span class="ͼv">.</span>panel<span class="ͼv">.</span>statusArea<span class="ͼv">.</span>dateMenu<span class="ͼv">.</span>_indicator<span class="ͼv">.</span>_settings;</code></pre>
+<p>
+  Por lo tanto, <code data-start="488" data-end="497">dndpref</code>
+  <strong data-start="498" data-end="525">no es nuestro GSettings</strong>. Es la configuración que utiliza el indicador
+  de GNOME para las notificaciones.
+</p>
+<p>La señal: <kbd class="inline-code">changed::show-banners</kbd> significa:</p>
+<blockquote>
+  Ejecuta el callback cada vez que cambie la clave <code data-start="716" data-end="730">show-banners</code>.
+</blockquote>
+<p>Y el callback simplemente hace:</p>
+<pre><samp>show-banners
+     ↓
+cambió
+     ↓
+loadDndStatus()
+     ↓
+actualizar estado visual de Notification Center</samp></pre>
+<p>
+  Esto es muy importante porque el cambio de DND
+  <strong data-start="931" data-end="960">puede venir de otro sitio</strong>. No necesariamente tiene que ser nuestro
+  <code data-start="1003" data-end="1012">dndItem</code>.
+</p>
+<div class="row">
+  <div class="col">
+    <p>Por ejemplo:</p>
+    <pre><samp>┌───────────────────────┐
+│ Control DND de nuestra│
+│ extensión              │
+└──────────┬────────────┘
+           │
+           ▼
+      show-banners
+           │
+           ▼
+     changed::...
+           │
+           ▼
+    loadDndStatus()</samp></pre>
+  </div>
+  <div class="col">
+    <p>Pero también podría ser:</p>
+    <pre><samp>┌───────────────────────┐
+│ Control DND original  │
+│ de GNOME / otro actor │
+└──────────┬────────────┘
+           │
+           ▼
+      show-banners
+           │
+           ▼
+     changed::...
+           │
+           ▼
+    loadDndStatus()</samp></pre>
+  </div>
+</div>
+<p>
+  Así que <code data-start="1568" data-end="1576">dndSig</code> funciona como
+  <strong data-start="1591" data-end="1619">puente de sincronización</strong>. Y ahora entendemos por qué en
+  <code data-start="1652" data-end="1661">_init()</code> se inicializaba: <span class="ͼy">this</span
+  ><span class="ͼv">.</span>dndSig <span class="ͼv">=</span> <span class="ͼy">null</span>; para después guardar aquí el
+  ID de la conexión.
+</p>
+<h4>¿Se permite DND con clic central?</h4>
+<pre><code><span class="ͼv">if</span>(<span class="ͼy">this</span><span class="ͼv">.</span>prefs<span class="ͼv">.</span>get_boolean(<span class="ͼz">"middle-click-dnd"</span>)) { ... }</code></pre>
+<p>
+  Esta vez sí estamos leyendo una preferencia
+  <strong data-start="1944" data-end="1977">propia de Notification Center</strong>:
+  <kbd class="inline-code">middle-click-dnd</kbd> que vimos en
+  <code data-start="2023" data-end="2048">PrefsWindowForIndicator</code>. La opción es simplemente:
+</p>
+<pre><samp>middle-click-dnd
+    ├── false
+    └── true</samp></pre>
+<h4>Si está activada, conecta el evento</h4>
+<p>Aquí conectamos un evento directamente al <code data-start="2357" data-end="2377">NotificationCenter</code>.</p>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>connect(
+    <span class="ͼz">"button-press-event"</span>,
+    (<span class="ͼ11">actor</span>, <span class="ͼ11">event</span>) =&gt;
+        <span class="ͼy">this</span><span class="ͼv">.</span>middleClickDndToggle(<span class="ͼ11">actor</span>, <span class="ͼ11">event</span>)
+);</code></pre>
+<p>El flujo queda:</p>
+<pre><samp>clic sobre NotificationCenter
+          ↓
+button-press-event
+          ↓
+middleClickDndToggle(actor,event)</samp></pre>
+<div class="row">
+  <div class="col">
+    <p>Y ya vimos qué hace esa función:</p>
+    <pre><samp>event.get_button()
+       ↓
+¿2?
+       ↓
+clic central
+       ↓
+dndToggle()
+       ↓
+show-banners cambia
+       ↓
+changed::show-banners
+       ↓
+loadDndStatus()</samp></pre>
+  </div>
+  <div class="col">
+    <p>Por lo tanto, tenemos un circuito completo:</p>
+    <pre><samp>             middle-click
+                  │
+                  ▼
+        middleClickDndToggle()
+                  │
+                  ▼
+             dndToggle()
+                  │
+                  ▼
+          show-banners
+                  │
+                  ▼
+        changed::show-banners
+                  │
+                  ▼
+          loadDndStatus()</samp></pre>
+  </div>
+</div>
+<p>
+  Esto está bastante bien diseñado conceptualmente:
+  <strong data-start="3193" data-end="3254">el clic central no modifica directamente toda la interfaz</strong>.
+  Solamente cambia el estado real (<code data-start="3289" data-end="3303">show-banners</code>) y deja que la señal se
+  encargue de sincronizar la interfaz.
+</p>
+<h4>Hay además un detalle interesante</h4>
+<p>En <code data-start="3415" data-end="3439">middleClickDndToggle()</code> vimos:</p>
+<pre><samp><span class="ͼv">switch</span>(<span class="ͼ11">event</span><span class="ͼv">.</span>get_button()) {
+    <span class="ͼv">case</span> <span class="ͼy">2</span>:
+        ...
+}</samp></pre>
+<p>
+  Así que aunque la conexión se establece para: <kbd class="inline-code">button-press-event</kbd>
+  <strong data-start="3601" data-end="3654"
+    >todos los clics llegan a <code data-start="3628" data-end="3652">middleClickDndToggle()</code></strong
+  >, pero solamente el botón <code data-start="3680" data-end="3683">2</code> produce una acción.
+</p>
+<p>Conceptualmente:</p>
+<pre><samp>button-press-event
+       │
+       ├── botón 1 → ignorado
+       ├── botón 2 → DND
+       └── botón 3 → ignorado</samp></pre>
+<p>No es necesariamente la implementación más minimalista, pero es perfectamente comprensible.</p>
+<div class="card">
+  <h4>Observaciones de este bloque</h4>
+  <hr />
+  <details>
+    <summary>Y con esto podemos completar el mapa de DND</summary>
+    <p>Tenemos ya prácticamente todo el circuito:</p>
+    <pre><samp>                 GSettings
+                    │
+        ┌───────────┴───────────┐
+        │                       │
+middle-click-dnd          show-banners
+        │                       │
+        ▼                       │
+button-press-event             │
+        │                       │
+        ▼                       │
+middleClickDndToggle()         │
+        │                       │
+        ▼                       │
+   dndToggle() ────────────────┘
+                                │
+                                ▼
+                       changed::show-banners
+                                │
+                                ▼
+                         loadDndStatus()
+                                │
+                   ┌────────────┴────────────┐
+                   ▼                         ▼
+             dndItem state             icon / labels</samp></pre>
+    <p>Y hay una separación muy clara entre las dos preferencias:</p>
+    <div class="card">
+      <h5><code>middle-click-dnd</code></h5>
+      <blockquote>→ decide <strong>si habilitamos el gesto</strong>.</blockquote>
+      <hr />
+      <h5><code>show-banners</code></h5>
+      <blockquote>→ representa <strong>el estado real de DND</strong>.</blockquote>
+    </div>
+    <p>Eso es justo lo que queríamos identificar durante este segundo recorrido.</p>
+  </details>
+  <details>
+    <summary>🟡 Para nuestra futura matriz de compatibilidad</summary>
+    <p>Aquí aparecen nuevamente dependencias internas que tendremos que comprobar cuando lleguemos a GNOME moderno:</p>
+    <pre><samp>Main.panel.statusArea.dateMenu._indicator._settings
+button-press-event
+PopupMenu / St
+changed::show-banners</samp></pre>
+    <p>Pero por ahora, <strong>no cambiamos absolutamente nada</strong>. Solo hemos conseguido entender el circuito.</p>
+  </details>
+</div>
+<h3 id="section30" class="class-exts">El comportamiento del calendario cambiar la fecha</h3>
+<hr />
+<p>
+  Este bloque nos revela algo que hasta ahora no habíamos visto con tanta claridad:
+  <strong data-start="88" data-end="195"
+    >la extensión está interviniendo en el comportamiento del calendario cuando cambia la fecha seleccionada</strong
+  >. Además, conecta directamente con la decisión de dónde colocar
+  <code data-start="260" data-end="275">eventsSection</code>.
+</p>
+<h4>La señal que se está escuchando</h4>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>unFreezeSig <span class="ͼv">=</span>
+    <span class="ͼ11">Main</span><span class="ͼv">.</span>panel<span class="ͼv">.</span>statusArea<span class="ͼv">.</span>dateMenu<span class="ͼv">.</span>_calendar<span class="ͼv">.</span>connect(
+        <span class="ͼz">'selected-date-changed'</span>,
+        (<span class="ͼ11">calendar</span>, <span class="ͼ11">datetime</span>) =&gt; {
+            ...
+        }
+    );</code></pre>
+<p>La fuente del evento es:</p>
+<pre><samp>Main.panel
+   └── statusArea
+       └── dateMenu
+           └── _calendar</samp></pre>
+<p>
+  Y la señal: <kbd class="inline-code">selected-date-changed</kbd> se dispara cuando cambia la fecha seleccionada en el
+  calendario. Los parámetros: (<span class="ͼ11">calendar</span>, <span class="ͼ11">datetime</span>) representan el
+  calendario y la fecha nueva.
+</p>
+<p>
+  Curiosamente, <strong data-start="905" data-end="961">este código no utiliza ninguno de los dos parámetros</strong>.
+  La extensión solamente aprovecha el evento como señal de que el calendario cambió.
+</p>
+<h4>¿Por qué se llama <code data-start="1075" data-end="1088">unFreezeSig</code>?</h4>
+<p>El nombre ahora empieza a tener sentido cuando vemos el primer statement:</p>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>_messageList<span class="ͼv">.</span>get_parent()
+    <span class="ͼv">.</span>get_parent()
+    <span class="ͼv">.</span>layout_manager<span class="ͼv">.</span>frozen <span class="ͼv">=</span> <span class="ͼy">false</span>;</code></pre>
+<p>Aquí estamos subiendo dos niveles desde <code data-start="1322" data-end="1336">_messageList</code>:</p>
+<pre><samp>_messageList
+    ↓ get_parent()
+padre
+    ↓ get_parent()
+abuelo
+    ↓
+layout_manager</samp></pre>
+<p>
+  Y modificando: <span class="ͼ11">layout_manager</span><span class="ͼv">.</span>frozen <span class="ͼv">=</span>
+  <span class="ͼy">false</span>; Es decir:
+</p>
+<blockquote>
+  Cuando cambia la fecha, la extensión fuerza a que el
+  <code data-start="1593" data-end="1609">layout_manager</code> deje de estar congelado.
+</blockquote>
+<p>Esto explica el nombre <code data-start="1659" data-end="1672">unFreezeSig</code>:</p>
+<pre><samp>selected-date-changed
+        ↓
+unFreezeSig
+        ↓
+frozen = false</samp></pre>
+<h5>🟡 Dependencia especialmente interesante</h5>
+<p>Aquí tenemos otra manipulación bastante profunda de internals de GNOME:</p>
+<pre><samp>_messageList
+  → parent
+    → parent
+      → layout_manager
+          → frozen</samp></pre>
+<p>
+  No estamos simplemente usando una API pública de <code data-start="2041" data-end="2054">MessageList</code>; estamos
+  recorriendo su jerarquía de actores y tocando el administrador de layout.
+</p>
+<p>Esto definitivamente va a entrar en nuestra futura lista de puntos de compatibilidad.</p>
+<h4>Después viene <code data-start="2250" data-end="2273">eventsSectionPosition</code></h4>
+<pre><code><span class="ͼv">switch</span>(<span class="ͼy">this</span><span class="ͼv">.</span>eventsSectionPosition) { ... }</code></pre>
+<p>Este valor lo cargamos en <code data-start="2369" data-end="2388">loadPreferences()</code>:</p>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>eventsSectionPosition <span class="ͼv">=</span>
+    <span class="ͼy">this</span><span class="ͼv">.</span>prefs<span class="ͼv">.</span>get_enum(<span class="ͼz">"events-position"</span>);</code></pre>
+<div class="row">
+  <div class="col">
+    <p>Y ya tenemos documentado:</p>
+    <pre><samp>events-position
+
+0 → below
+1 → don't show
+2 → beside</samp></pre>
+  </div>
+  <div class="col">
+    <p>Pero aquí ocurre algo interesante:</p>
+    <blockquote>No existe <code>case 1</code>.</blockquote>
+  </div>
+</div>
+<p>Por tanto:</p>
+<pre><samp>0 → ejecuta lógica
+1 → no hace nada
+2 → ejecuta lógica</samp></pre>
+<p>Esto encaja con "Don't Show": si los eventos no deben mostrarse, no hay nada que actualizar aquí.</p>
+<h5>Events beside Calendar: <code data-start="2862" data-end="2870">case 2</code></h5>
+<pre><code><span class="ͼv">case</span> <span class="ͼy">2</span>:</code></pre>
+<p>
+  Esto corresponde a: <kbd class="inline-code">events-position</kbd> = <var class="inline-code">beside</var> Y entonces:
+</p>
+<pre><code>[
+    <span class="ͼy">this</span><span class="ͼv">.</span>eventsSection<span class="ͼv">.</span>visible,
+    <span class="ͼy">this</span><span class="ͼv">.</span>dateMenuVbox<span class="ͼv">.</span>style
+] <span class="ͼv">=</span> [
+    (<span class="ͼy">this</span><span class="ͼv">.</span>showEventsSectionIfEmpty <span class="ͼv">||</span>
+     <span class="ͼy">this</span><span class="ͼv">.</span>shouldShowEventsSection()),
+    <span class="ͼz">""</span>
+];</code></pre>
+<p>Aquí hace dos cosas simultáneamente.</p>
+<h6>Visibilidad</h6>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>eventsSection<span class="ͼv">.</span>visible <span class="ͼv">=</span>
+    <span class="ͼy">this</span><span class="ͼv">.</span>showEventsSectionIfEmpty <span class="ͼv">||</span>
+    <span class="ͼy">this</span><span class="ͼv">.</span>shouldShowEventsSection();</code></pre>
+<p>Es exactamente la lógica que ya conocemos:</p>
+<pre><samp>showEventsSectionIfEmpty
+        OR
+shouldShowEventsSection()
+        ↓
+eventsSection.visible</samp></pre>
+<p>
+  Así que si hay eventos, se muestra. Y si está habilitada la opción:
+  <kbd class="inline-code">show-events-section-if-empty</kbd> también puede mostrarse aunque no haya eventos.
+</p>
+<h5>Limpia el estilo del <code data-start="3760" data-end="3774">dateMenuVbox</code></h5>
+<p>
+  La segunda asignación: <span class="ͼy">this</span><span class="ͼv">.</span>dateMenuVbox<span class="ͼv">.</span>style
+  <span class="ͼv">=</span> <span class="ͼz">""</span>; Esto es interesante porque antes vimos en
+  <code data-start="3903" data-end="3930">startNotificationCenter()</code>:
+</p>
+<pre><samp><span class="ͼv">if</span>(<span class="ͼy">this</span><span class="ͼv">.</span>showingSections<span class="ͼv">.</span>length <span class="ͼv">==</span> <span class="ͼy">3</span> <span class="ͼv">&amp;&amp;</span>
+   <span class="ͼv">!</span><span class="ͼy">this</span><span class="ͼv">.</span>showEventsInCalendarAlso) {
+    <span class="ͼy">this</span><span class="ͼv">.</span>dateMenuVbox<span class="ͼv">.</span>style <span class="ͼv">=</span> <span class="ͼz">"border-width: 0px"</span>;
+}</samp></pre>
+<p>Por tanto, ahora tenemos dos puntos que modifican el mismo objeto:</p>
+<pre><samp>dateMenuVbox.style
+       │
+       ├── startNotificationCenter()
+       │      → "border-width: 0px"
+       │
+       └── selected-date-changed
+              → ""</samp></pre>
+<p>
+  Esto sugiere que el estilo aplicado durante la configuración inicial puede necesitar ser
+  <strong data-start="4437" data-end="4474">restaurado cuando cambia la fecha</strong>. No diría todavía exactamente por
+  qué; necesitamos ver cómo se comporta el <code data-start="4551" data-end="4561">dateMenu</code> durante ese cambio.
+</p>
+<h5>Después sincroniza <code data-start="4612" data-end="4626">_messageList</code></h5>
+<p>Otra dependencia interna que ya conocemos.</p>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>_messageList<span class="ͼv">.</span>_sync();</code></pre>
+<p>Y el flujo completo del <code data-start="4754" data-end="4762">case 2</code> es:</p>
+<pre><samp>fecha seleccionada cambia
+        ↓
+frozen = false
+        ↓
+eventsSection.visible = ...
+        ↓
+dateMenuVbox.style = ""
+        ↓
+_messageList._sync()</samp></pre>
+<p>
+  Ese <code data-start="4951" data-end="4960">_sync()</code> probablemente es necesario para que los cambios realizados
+  en la estructura/visibilidad se reflejen correctamente en el layout del MessageList.
+</p>
+<h5>Y <code data-start="5118" data-end="5126">return</code></h5>
+<pre><code><span class="ͼv">return</span>;</code></pre>
+<p>
+  Evita que se ejecute el <code data-start="5191" data-end="5199">case 0</code>. No hay
+  <code data-start="5209" data-end="5216">break</code>, sino <code data-start="5223" data-end="5231">return</code>,
+  porque el callback termina completamente.
+</p>
+<h4>Events debajo del calendario: <code data-start="5286" data-end="5294">case 0</code></h4>
+<p>Aquí solamente actualiza la visibilidad.</p>
+<pre><code><span class="ͼv">case</span> <span class="ͼy">0</span>:
+    <span class="ͼy">this</span><span class="ͼv">.</span>eventsSection<span class="ͼv">.</span>visible <span class="ͼv">=</span>
+        (<span class="ͼy">this</span><span class="ͼv">.</span>showEventsSectionIfEmpty <span class="ͼv">||</span>
+         <span class="ͼy">this</span><span class="ͼv">.</span>shouldShowEventsSection());</code></pre>
+<p>
+  Y eso tiene sentido porque cuando: <kbd class="inline-code">events-position = 0</kbd>, los eventos permanecen
+  <strong data-start="5628" data-end="5653">debajo del calendario</strong>, en su ubicación correspondiente.
+</p>
+<p>
+  No necesita hacer: <span class="ͼ11">_messageList</span><span class="ͼv">.</span>_sync(); ni modificar:
+  <kbd class="inline-code">dateMenuVbox.style</kbd> porque esa reorganización no está ocurriendo aquí.
+</p>
+
+<div class="card">
+  <h4>Observaciones de este bloque</h4>
+  <hr />
+  <details>
+    <summary>El comportamiento del calendario</summary>
+    <p>Ahora tenemos una pieza muy interesante del comportamiento del calendario. Podemos representarlo así:</p>
+    <pre><samp>              selected-date-changed
+                       │
+                       ▼
+              layout_manager.frozen
+                       │
+                       ▼
+                    false
+                       │
+                       ▼
+              eventsSectionPosition
+                 /          \
+                /            \
+          position 0       position 2
+          "below"          "beside"
+             │                │
+             ▼                ▼
+       actualizar         actualizar
+       visibility         visibility
+                              +
+                         limpiar style
+                              +
+                           _sync()</samp></pre>
+    <p>Y <code>position 1</code> simplemente no participa.</p>
+  </details>
+  <details>
+    <summary>Algo que me parece particularmente valioso</summary>
+    <p>
+      Hasta ahora <code>events-position</code> podía parecer solamente una preferencia visual. Ahora vemos que realmente
+      determina <strong>cómo debe reaccionar la extensión a eventos internos del calendario</strong>.
+    </p>
+    <p>Es decir:</p>
+    <pre><samp>events-position
+      ↓
+no solamente "dónde poner Events"
+      ↓
+también
+      ↓
+qué comportamiento ejecutar
+cuando cambia la fecha seleccionada</samp></pre>
+    <p>
+      Eso es exactamente el tipo de relación entre
+      <strong>GSettings → preferencias → estado → comportamiento de GNOME</strong> que queríamos descubrir en este
+      segundo recorrido.
+    </p>
+    <p>Y aquí anotaría dos dependencias para nuestra futura etapa de compatibilidad:</p>
+    <p>🟡 <code>dateMenu._calendar</code></p>
+    <p>🟡 <code>_messageList ... layout_manager.frozen</code></p>
+    <p>Especialmente la segunda merece atención porque es una cadena bastante profunda de internals.</p>
+  </details>
+</div>
+<h3 id="section31" class="class-exts">Se sincroniza con el menú del calendario</h3>
+<hr />
+<p>
+  Este <code data-start="9" data-end="16">dmSig</code> es una pieza central porque ahora podemos ver cómo la extensión
+  <strong data-start="81" data-end="155">sincroniza su propio menú con el menú original del calendario de GNOME</strong
+  >. Y además conecta varias cosas que ya estudiamos por separado.
+</p>
+<h4>La señal</h4>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>dmSig <span class="ͼv">=</span> <span class="ͼ11">Main</span><span class="ͼv">.</span>panel<span class="ͼv">.</span>statusArea<span class="ͼv">.</span>dateMenu<span class="ͼv">.</span>menu<span class="ͼv">.</span>connect(
+    <span class="ͼz">"open-state-changed"</span>,
+    () =&gt; {
+        ...
+    }
+);</code></pre>
+<p>La fuente es:</p>
+<pre><samp>dateMenu
+   └── menu
+        └── open-state-changed</samp></pre>
+<p>
+  Por tanto, el callback se ejecuta
+  <strong data-start="487" data-end="557">cada vez que el menú del calendario cambia entre abierto y cerrado</strong>. Y
+  <code data-start="562" data-end="569">dmSig</code> queda guardando el identificador de la conexión, igual que
+  <code data-start="629" data-end="637">dndSig</code> y las demás señales.
+</p>
+<h4>Cuando se abre el Date Menu</h4>
+<p>Aquí entramos en la rama de <strong data-start="796" data-end="812">menú abierto</strong>.</p>
+<pre><code><span class="ͼv">if</span> (<span class="ͼ11">Main</span><span class="ͼv">.</span>panel<span class="ͼv">.</span>statusArea<span class="ͼv">.</span>dateMenu<span class="ͼv">.</span>menu<span class="ͼv">.</span>isOpen) { ... }</code></pre>
+<p>Lo primero que pregunta es:</p>
+<blockquote>¿Está abierto el menú original de fecha/calendario?</blockquote>
+<p>Si <b>sí</b>, comienza una secuencia bastante interesante.</p>
+<h5>¿Debe mostrar también Events en el Calendar?</h5>
+<pre><code><span class="ͼv">if</span>(<span class="ͼy">this</span><span class="ͼv">.</span>eventsSectionPosition <span class="ͼv">!=</span> <span class="ͼy">1</span>) { ... }</code></pre>
+<p>Recordemos:</p>
+<pre><samp>events-position
+    0 → below
+    1 → don't show
+    2 → beside</samp></pre>
+<p>Así que: <kbd class="inline-code">!= 1</kbd> significa:</p>
+<blockquote>Si Events está habilitado para mostrarse de alguna manera...</blockquote>
+<p>Es decir, cuando abrimos el calendario:</p>
+<pre><samp>Notification Center
+      │
+      └── Events
+           ↓
+        SALE
+           ↓
+Date Menu / Calendar
+      │
+      └── Events</samp></pre>
+<p>
+  Esto confirma algo que antes solamente podíamos sospechar.
+  <code data-start="1737" data-end="1753">manageEvents()</code> realmente implementa una especie de "préstamo" del
+  Events Section:
+</p>
+<ul>
+  <li>Cuando el Notification Center está activo, Events puede estar dentro de él.</li>
+  <li>Cuando abrimos el Calendar Menu, Events vuelve temporalmente al calendario.</li>
+</ul>
+<h5>Si no queremos mostrar el label...</h5>
+<pre><code><span class="ͼv">if</span>(<span class="ͼy">this</span><span class="ͼv">.</span>showLabel<span class="ͼv">==</span><span class="ͼy">false</span>) {
+    <span class="ͼy">this</span><span class="ͼv">.</span>eventsCount<span class="ͼv">=</span><span class="ͼy">0</span>;
+}</code></pre>
+<p>
+  Esto conecta directamente con: <kbd class="inline-code">show-label</kbd> que cargamos en
+  <code data-start="2167" data-end="2186">loadPreferences()</code>:
+</p>
+<pre><samp><span class="ͼy">this</span><span class="ͼv">.</span>showLabel <span class="ͼv">=</span> <span class="ͼy">this</span><span class="ͼv">.</span>prefs<span class="ͼv">.</span>get_boolean(<span class="ͼz">"show-label"</span>);</samp></pre>
+<p>Si el usuario ha desactivado los labels:</p>
+<pre><samp>show-label = false
+       ↓
+eventsCount = 0</samp></pre>
+<p>
+  No está eliminando los eventos. Está eliminando
+  <strong data-start="2411" data-end="2485"
+    >el contador que Notification Center utilizaría para representar Events</strong
+  >. Después: <span class="ͼy">this</span><span class="ͼv">.</span>resetIndicator(); recalcula el indicador.
+</p>
+<h5>Sincroniza el MessageList</h5>
+<p>Nuevamente aparece <code data-start="2667" data-end="2676">_sync()</code>.</p>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>_messageList<span class="ͼv">.</span>_sync();</code></pre>
+<p>Ahora podemos ver que no es algo aislado:</p>
+<pre><samp>manageEvents()
+       ↓
+mueve Events
+       ↓
+_messageList._sync()</samp></pre>
+<p>El Date Menu acaba de cambiar su estructura, así que la extensión fuerza una sincronización.</p>
+<h5>hideEmptySpace</h5>
+<pre><code><span class="ͼv">if</span>(<span class="ͼy">this</span><span class="ͼv">.</span>hideEmptySpace) {
+    <span class="ͼy">this</span><span class="ͼv">.</span>_messageList<span class="ͼv">.</span>visible <span class="ͼv">=</span>
+        <span class="ͼv">!</span><span class="ͼy">this</span><span class="ͼv">.</span>_messageList<span class="ͼv">.</span>_placeholder<span class="ͼv">.</span>visible;
+}</code></pre>
+<p>
+  Aquí aparece otra preferencia que ya conocemos: <kbd class="inline-code">autohide-space-beside-calendar</kbd> que fue
+  cargada como:
+</p>
+<pre><samp><span class="ͼy">this</span><span class="ͼv">.</span>hideEmptySpace <span class="ͼv">=</span>
+    <span class="ͼy">this</span><span class="ͼv">.</span>prefs<span class="ͼv">.</span>get_boolean(<span class="ͼz">"autohide-space-beside-calendar"</span>);</samp></pre>
+<div class="row">
+  <div class="col">
+    <p>La lógica es:</p>
+    <pre><samp>hideEmptySpace = true
+        ↓
+¿placeholder está visible?
+        ↓
+        NO
+        ↓
+_messageList.visible = true</samp></pre>
+  </div>
+  <div class="col">
+    <p>Y:</p>
+    <pre><samp>placeholder visible
+        ↓
+_messageList.visible = false</samp></pre>
+  </div>
+</div>
+<p>
+  Por tanto, esta preferencia controla si el espacio vacío al lado del calendario debe desaparecer cuando realmente no
+  hay contenido útil.
+</p>
+<h5>El borde del Date Menu</h5>
+<p>Esto completa la operación anterior.</p>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>dateMenuVbox<span class="ͼv">.</span>style <span class="ͼv">=</span>
+    (<span class="ͼy">this</span><span class="ͼv">.</span>_messageList<span class="ͼv">.</span>visible) <span class="ͼv">?</span> <span class="ͼz">""</span> <span class="ͼv">:</span> <span class="ͼz">"border-width: 0px"</span>;</code></pre>
+<div class="row">
+  <div class="col">
+    <p>Si MessageList está visible:</p>
+    <pre><samp>style = ""</samp></pre>
+  </div>
+  <div class="col">
+    <p>Si MessageList está oculto:</p>
+    <pre><samp>style = "border-width: 0px"</samp></pre>
+  </div>
+</div>
+<h6>¿Por qué?</h6>
+<p>Porque si desaparece el MessageList, probablemente quedaría visualmente un borde alrededor de un espacio vacío.</p>
+<p>Así que:</p>
+<pre><samp>_messageList.visible = false
+          ↓
+dateMenuVbox
+          ↓
+border-width: 0px</samp></pre>
+<p>Y esto conecta directamente con el otro lugar que encontramos anteriormente:</p>
+<pre><samp><span class="ͼv">if</span>(<span class="ͼy">this</span><span class="ͼv">.</span>showingSections<span class="ͼv">.</span>length <span class="ͼv">==</span> <span class="ͼy">3</span> <span class="ͼv">&amp;&amp;</span>
+   <span class="ͼv">!</span><span class="ͼy">this</span><span class="ͼv">.</span>showEventsInCalendarAlso) {
+    <span class="ͼy">this</span><span class="ͼv">.</span>dateMenuVbox<span class="ͼv">.</span>style <span class="ͼv">=</span> <span class="ͼz">"border-width: 0px"</span>;
+}</samp></pre>
+<p>
+  Ahora vemos que <code data-start="4405" data-end="4425">dateMenuVbox.style</code> puede cambiar dinámicamente según el
+  estado de la interfaz.
+</p>
+<h4>Cuando se cierra el Date Menu</h4>
+<p>Ahora viene la segunda mitad:</p>
+<pre><code><span class="ͼv">else</span> {
+    <span class="ͼ11">Main</span><span class="ͼv">.</span>panel<span class="ͼv">.</span>statusArea<span class="ͼv">.</span>dateMenu<span class="ͼv">.</span>_calendar<span class="ͼv">.</span>setDate(<span class="ͼv">new</span> <span class="ͼ11">Date</span>());    
+    <span class="ͼy">this</span><span class="ͼv">.</span>eventsCount <span class="ͼv">=</span> (<span class="ͼy">this</span><span class="ͼv">.</span>seenEvents) <span class="ͼv">?</span> <span class="ͼy">0</span> <span class="ͼv">:</span> <span class="ͼy">this</span><span class="ͼv">.</span>eventsCount;
+    <span class="ͼy">this</span><span class="ͼv">.</span>resetIndicator();
+}</code></pre>
+<p>Primero: vuelve a la fecha actual</p>
+<pre><code>Main.panel.statusArea.dateMenu._calendar.setDate(new Date());</code></pre>
+<p>Esto es bastante importante. Cuando el usuario cierra el calendario, la extensión fuerza:</p>
+<pre><samp>_calendar
+   ↓
+setDate(new Date())
+   ↓
+fecha actual</samp></pre>
+<p>
+  Es decir, <strong data-start="5036" data-end="5096">el calendario no queda seleccionado en una fecha antigua</strong>.
+  Y esto conecta directamente con la señal anterior: <kbd class="inline-code">selected-date-changed</kbd> que acabamos
+  de estudiar.
+</p>
+<p>Por tanto tenemos un pequeño circuito:</p>
+<pre><samp>Date Menu se cierra
+       ↓
+_calendar.setDate(new Date())
+       ↓
+selected-date-changed
+       ↓
+unFreezeSig</samp></pre>
+<p>¡Ahí tenemos una conexión entre dos señales que hasta ahora parecían independientes!</p>
+<h5>seenEvents</h5>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>eventsCount <span class="ͼv">=</span>
+    (<span class="ͼy">this</span><span class="ͼv">.</span>seenEvents) <span class="ͼv">?</span> <span class="ͼy">0</span> <span class="ͼv">:</span> <span class="ͼy">this</span><span class="ͼv">.</span>eventsCount;</code></pre>
+<p>La extensión pregunta:</p>
+<blockquote>¿Ya fueron vistos los eventos?</blockquote>
+<p>
+  Si: <kbd class="inline-code">seenEvents</kbd> = <var class="inline-code">true</var>, entonces:
+  <kbd class="inline-code">eventsCount</kbd> = <var class="inline-code">0</var>.
+</p>
+<p>Si no: <kbd class="inline-code">eventsCount</kbd> permanece igual.</p>
+<p>
+  Y finalmente: <span class="ͼy">this</span><span class="ͼv">.</span>resetIndicator(); actualiza nuevamente el
+  indicador.
+</p>
+
+<div class="card">
+  <h4>Observaciones de este bloque</h4>
+  <hr />
+  <details>
+    <summary>Ahora sí tenemos el ciclo completo</summary>
+    <p>Este <code>dmSig</code> nos permitió unir muchas piezas:</p>
+    <pre><samp>                  DATE MENU
+                     │
+             open-state-changed
+                     │
+          ┌──────────┴──────────┐
+          │                     │
+        ABRIR                 CERRAR
+          │                     │
+          ▼                     ▼
+ events-position          calendar.setDate(now)
+          │                     │
+     != 1 ?                     ▼
+          │              selected-date-changed
+          ▼                     │
+ manageEvents(1)                ▼
+          │                 unFreezeSig
+          ▼
+ Events vuelve al
+ Calendar
+          │
+          ▼
+     resetIndicator()
+          │
+          ▼
+       _sync()
+          │
+          ▼
+ hideEmptySpace
+          │
+          ▼
+_messageList.visible
+          │
+          ▼
+ dateMenuVbox.style</samp></pre>
+    <p>Y hay una observación particularmente importante:</p>
+    <p>
+      <code>NotificationCenter</code> no reemplaza completamente el Date Menu. Más bien
+      <strong>redistribuye temporalmente sus componentes internos</strong>.
+    </p>
+    <div class="card">
+      <h5>Cuando el Notification Center está funcionando:</h5>
+      <blockquote>Events → Notification Center</blockquote>
+      <hr />
+      <h5>Cuando el usuario abre el calendario:</h5>
+      <blockquote>Events → Date Menu</blockquote>
+      <hr />
+      <h5>Cuando lo cierra:</h5>
+      <blockquote>Events → vuelve a Notification Center</blockquote>
+    </div>
+    <p>Eso explica muchísimo mejor la arquitectura de la extensión.</p>
+  </details>
+  <details>
+    <summary>Y una pequeña pieza que ya podemos entender mejor</summary>
+    <p>Ahora <code>eventsSectionhere</code>, que vimos en <code>manageEvents()</code>, tiene mucho más sentido.</p>
+    <p>Representa esencialmente:</p>
+    <div class="row">
+      <div class="col">
+        <pre><samp>eventsSectionhere = true
+    → Events está en Notification Center
+</samp></pre>
+      </div>
+      <div class="col">
+        <pre><samp>eventsSectionhere = false
+    → Events está en Calendar</samp></pre>
+      </div>
+    </div>
+    <p>
+      Por eso <code>manageEvents(1)</code> hace la transición hacia Calendar y <code>manageEvents(0)</code> hace la
+      transición de regreso.
+    </p>
+    <p>
+      Este bloque merece quedar marcado en nuestro
+      <strong>mapa de dependencias como una intersección importante</strong>, porque conecta:
+    </p>
+    <div class="card hint">
+      <div>
+        <p>
+          <code>events-position</code> → <code>manageEvents()</code> → <code>_messageList</code> →
+          <code>_sync()</code> → <code>eventsCount</code> → <code>seenEvents</code> → <code>resetIndicator()</code> →
+          <b>calendario</b>.
+        </p>
+      </div>
+    </div>
+    <p>
+      Y eso es justamente lo que buscábamos en este segundo repaso: ya no estamos viendo funciones individualmente, sino
+      <strong>el sistema que forman entre ellas</strong>.
+    </p>
+  </details>
+</div>
+
+<h3 id="section32" class="class-exts">El foco de la ventana activa.</h3>
+<hr />
+<p>
+  Este bloque es bastante más sencillo que <code data-start="45" data-end="52">dmSig</code>, pero es importante porque
+  introduce otra preferencia cuyo efecto es
+  <strong data-start="122" data-end="161">completamente externo al menú mismo</strong>: el foco de la ventana activa.
+</p>
+<h4>Primero consulta <code data-start="218" data-end="234">autoclose-menu</code></h4>
+<pre><code><span class="ͼv">if</span>(<span class="ͼy">this</span><span class="ͼv">.</span>prefs<span class="ͼv">.</span>get_boolean(<span class="ͼz">"autoclose-menu"</span>)) { ... }</code></pre>
+<p>
+  Esta es una preferencia propia de la extensión que ya vimos en
+  <code data-start="365" data-end="381">displayPrefs()</code>: <kbd class="inline-code">autoclose-menu</kbd>.
+</p>
+<p>Es un booleano:</p>
+<pre><samp>false → no autocerrar
+true  → autocerrar</samp></pre>
+<p>
+  Así que la extensión
+  <strong data-start="504" data-end="566">solo registra el listener si el usuario habilitó la opción</strong>.
+</p>
+<h4>La señal viene de <code data-start="598" data-end="614">global.display</code></h4>
+<p>Aquí cambia bastante el origen del evento.</p>
+<pre><code><span class="ͼy">this</span><span class="ͼv">.</span>cmsig <span class="ͼv">=</span> <span class="ͼ11">global</span><span class="ͼv">.</span>display<span class="ͼv">.</span>connect(
+    <span class="ͼz">'notify::focus-window'</span>,
+    () =&gt; {
+        ...
+    }
+);</code></pre>
+<p>No estamos escuchando:</p>
+<pre><samp>NotificationCenter
+Date Menu
+MessageList</samp></pre>
+<p>
+  Sino: <kbd class="inline-code">global.display</kbd> y la señal:
+  <var class="inline-code">notify::focus-window</var> indica que cambió la ventana que tiene el foco.
+</p>
+<p>Podemos representarlo:</p>
+<pre><samp>global.display
+      │
+      └── focus-window
+             │
+             ▼
+     cambió la ventana enfocada</samp></pre>
+<p>Esto permite que la extensión detecte que el usuario pasó a otra ventana.</p>
+<h4>Segunda condición: ¿existe una ventana enfocada?</h4>
+<pre><code><span class="ͼv">if</span>(<span class="ͼ11">global</span><span class="ͼv">.</span>display<span class="ͼv">.</span>focus_window<span class="ͼv">!=</span> <span class="ͼy">null</span> <span class="ͼv">&amp;&amp;</span> <span class="ͼy">this</span><span class="ͼv">.</span>menu<span class="ͼv">.</span>isOpen) { ... }</code></pre>
+<p>Hay dos condiciones simultáneas:</p>
+<pre><samp>focus_window != null
+          AND
+menu.isOpen</samp></pre>
+<p>Es decir:</p>
+<blockquote>
+  Si ahora existe una ventana con foco <strong data-start="1491" data-end="1496">y</strong> el menú de Notification
+  Center está abierto...
+</blockquote>
+<p>
+  Entonces: <span class="ͼy">this</span><span class="ͼv">.</span>menu<span class="ͼv">.</span>close(<span class="ͼy"
+    >1</span
+  >);
+</p>
+
+<div class="card">
+  <h4>Observaciones de este bloque</h4>
+  <hr />
+  <details>
+    <summary>¿Qué comportamiento produce?</summary>
+    <p>El flujo completo es:</p>
+    <pre><samp>autoclose-menu = true
+        │
+        ▼
+escuchar focus-window
+        │
+        ▼
+cambia la ventana enfocada
+        │
+        ▼
+¿hay ventana con foco?
+        │
+       sí
+        │
+        ▼
+¿Notification Center está abierto?
+        │
+       sí
+        │
+        ▼
+this.menu.close(1)</samp></pre>
+    <p>Por tanto, la intención es bastante clara:</p>
+    <blockquote>
+      Si el usuario cambia el foco a otra ventana mientras Notification Center está abierto, el menú se cierra
+      automáticamente.
+    </blockquote>
+    <p>Esto evita que el menú quede abierto mientras el usuario está interactuando con otra aplicación.</p>
+  </details>
+  <details>
+    <summary>Una diferencia interesante con <code>dmSig</code></summary>
+    <p>Aquí tenemos dos mecanismos distintos para cerrar el menú:</p>
+    <div class="row">
+      <div class="col">
+        <h5>Por el propio Date Menu</h5>
+        <pre><samp>open-state-changed
+       ↓
+estado del Date Menu</samp></pre>
+      </div>
+      <div class="col">
+        <h5>Por cambio de ventana</h5>
+        <pre><samp>focus-window
+       ↓
+autoclose-menu
+       ↓
+menu.close()</samp></pre>
+      </div>
+    </div>
+    <p>Son eventos completamente diferentes. Podemos ponerlos juntos:</p>
+    <pre><samp>                 Notification Center
+                         │
+             ┌───────────┴───────────┐
+             │                       │
+       Date Menu cambia        Window focus cambia
+             │                       │
+             ▼                       ▼
+        dmSig callback           cmsig callback
+             │                       │
+             ▼                       ▼
+       lógica calendario       ¿menu.isOpen?
+                                     │
+                                     ▼
+                                menu.close()</samp></pre>
+  </details>
+  <details>
+    <summary>¿Por qué guardar la conexión en <code>cmsig</code>?</summary>
+    <p>Por lo mismo que hemos visto con:</p>
+    <pre><samp><span class="ͼy">this</span><span class="ͼv">.</span>dmSig
+<span class="ͼy">this</span><span class="ͼv">.</span>dndSig
+<span class="ͼy">this</span><span class="ͼv">.</span>unFreezeSig
+<span class="ͼy">this</span><span class="ͼv">.</span>reloadSignal
+<span class="ͼy">this</span><span class="ͼv">.</span>reloadProfilesSignal</samp></pre>
+    <p>
+      La conexión queda almacenada: <span class="ͼy">this</span><span class="ͼv">.</span>cmsig
+      <span class="ͼv">=</span> ... para que posteriormente pueda ser desconectada durante la limpieza de la extensión.
+    </p>
+    <p>
+      Esto será especialmente importante cuando lleguemos a: <span class="ͼ11">undoChanges</span>(), porque allí
+      podremos comprobar
+      <strong data-start="3636" data-end="3729"
+        >si realmente todas estas conexiones que estamos identificando son liberadas correctamente</strong
+      >.
+    </p>
+  </details>
+  <details>
+    <summary>Dependencia que anotaría</summary>
+    <p>Aquí tenemos una dependencia externa bastante clara:</p>
+    <pre><samp>autoclose-menu
+      ↓
+global.display
+      ↓
+notify::focus-window
+      ↓
+NotificationCenter.menu.close()</samp></pre>
+    <p>
+      Y, a diferencia de <code>eventsSection</code>, aquí no hay manipulación de la estructura interna del
+      <code>Date Menu</code>. Es simplemente
+      <strong>un listener global que controla el ciclo de vida del menú de nuestra extensión</strong>.
+    </p>
+  </details>
+</div>
+<h3 id="section33" class="class-exts">Modifica o extrae elementos del Date Menu</h3>
+<hr />
+<p>
+  Este bloque continúa exactamente con la misma idea de
+  <code data-start="58" data-end="85">startNotificationCenter()</code>:
+  <strong data-start="87" data-end="203"
+    >no crea nuevos elementos para estas partes del Date Menu, sino que modifica o extrae elementos que GNOME ya
+    creó</strong
+  >.
+</p>
+<p>
+  Tenemos tres preferencias distintas y<span style="background-color: rgb(7, 10, 19)">
+    cada una afecta a un actor diferente:</span
+  >
+</p>
+<pre><samp>hide-date-section
+hide-weather-section
+hide-clock-section</samp></pre>
+<h4>Ocultar la fecha</h4>
+<pre><code><span class="ͼ11">Main</span><span class="ͼv">.</span>panel<span class="ͼv">.</span>statusArea<span class="ͼv">.</span>dateMenu<span class="ͼv">.</span>_date<span class="ͼv">.</span>visible <span class="ͼv">=</span>
+    <span class="ͼv">!</span><span class="ͼy">this</span><span class="ͼv">.</span>prefs<span class="ͼv">.</span>get_boolean(<span class="ͼz">"hide-date-section"</span>);</code></pre>
+<p>Aquí la relación es directa:</p>
+<pre><samp>hide-date-section = false
+        ↓
+_date.visible = true
+
+hide-date-section = true
+        ↓
+_date.visible = false</samp></pre>
+<p>
+  Es decir, la preferencia está expresada como <strong data-start="700" data-end="713">"ocultar"</strong>, mientras que
+  la propiedad que modificamos es <strong data-start="760" data-end="773">"visible"</strong>, de ahí el
+  <code data-start="785" data-end="788">!</code>. Y <code data-start="793" data-end="800">_date</code> pertenece al
+  <code data-start="814" data-end="824">dateMenu</code> original de GNOME:
+</p>
+<pre><samp>dateMenu
+   └── _date
+        └── visible</samp></pre>
+<h4>Ocultar Weather</h4>
+<p>Aquí cambia el mecanismo.</p>
+<pre><code><span class="ͼv">if</span>(<span class="ͼy">this</span><span class="ͼv">.</span>prefs<span class="ͼv">.</span>get_boolean(<span class="ͼz">"hide-weather-section"</span>)) {
+    <span class="ͼy">this</span><span class="ͼv">.</span>originalEventsSectionParent<span class="ͼv">.</span>remove_actor(
+        <span class="ͼ11">Main</span><span class="ͼv">.</span>panel<span class="ͼv">.</span>statusArea<span class="ͼv">.</span>dateMenu<span class="ͼv">.</span>_weatherItem
+    );
+}</code></pre>
+<div class="row">
+  <div class="col">
+    <p>No hace:</p>
+    <pre><samp><span class="ͼ11">_weatherItem</span><span class="ͼv">.</span>visible <span class="ͼv">=</span> <span class="ͼy">false</span>;</samp></pre>
+  </div>
+  <div class="col">
+    <p>Sino:</p>
+    <pre><samp><span class="ͼ11">remove_actor</span>(<span class="ͼ11">_weatherItem</span>);</samp></pre>
+  </div>
+</div>
+<p>Por tanto, <strong data-start="1264" data-end="1305">lo saca del árbol de actores de GNOME</strong>.</p>
+<p>
+  Y recordemos que: <span class="ͼy">this</span><span class="ͼv">.</span>originalEventsSectionParent
+  <span class="ͼv">=</span> <span class="ͼy">this</span><span class="ͼv">.</span>newEventsSectionParent; se estableció
+  en <code data-start="1427" data-end="1436">_init()</code> antes de empezar a mover cosas. Así que tenemos:
+</p>
+<pre><samp>originalEventsSectionParent
+        │
+        └── _weatherItem
+                ↓
+          remove_actor()
+                ↓
+        fuera del contenedor</samp></pre>
+<p>Esto es más invasivo que simplemente cambiar <code data-start="1699" data-end="1708">visible</code>.</p>
+<h4>Ocultar Clock</h4>
+<p>Exactamente el mismo mecanismo:</p>
+<pre><code><span class="ͼv">if</span>(<span class="ͼy">this</span><span class="ͼv">.</span>prefs<span class="ͼv">.</span>get_boolean(<span class="ͼz">"hide-clock-section"</span>)) {
+    <span class="ͼy">this</span><span class="ͼv">.</span>originalEventsSectionParent<span class="ͼv">.</span>remove_actor(
+        <span class="ͼ11">Main</span><span class="ͼv">.</span>panel<span class="ͼv">.</span>statusArea<span class="ͼv">.</span>dateMenu<span class="ͼv">.</span>_clocksItem
+    );
+}</code></pre>
+<p>La cadena es:</p>
+<pre><samp>hide-clock-section
+        ↓
+_clocksItem
+        ↓
+remove_actor()
+        ↓
+fuera del Date Menu</samp></pre>
+<h4>Una diferencia que vale la pena anotar</h4>
+<p>Tenemos dos estrategias distintas:</p>
+<table>
+  <thead>
+    <tr>
+      <th>Preferencia</th>
+      <th>Actor</th>
+      <th>Acción</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>hide-date-section</code></td>
+      <td><code>_date</code></td>
+      <td><code>.visible = false</code></td>
+    </tr>
+    <tr>
+      <td><code>hide-weather-section</code></td>
+      <td><code>_weatherItem</code></td>
+      <td><code>remove_actor()</code></td>
+    </tr>
+    <tr>
+      <td><code>hide-clock-section</code></td>
+      <td><code>_clocksItem</code></td>
+      <td><code>remove_actor()</code></td>
+    </tr>
+  </tbody>
+</table>
+<p>
+  Así que
+  <strong data-start="2397" data-end="2460">"ocultar" no significa necesariamente lo mismo internamente</strong>.
+</p>
+<div class="row">
+  <div class="col">
+    <p>Para Date:</p>
+    <pre><samp>ocultar → hacerlo invisible</samp></pre>
+  </div>
+  <div class="col">
+    <p>Para Weather y Clock:</p>
+    <pre><samp>ocultar → sacarlo del árbol de actores</samp></pre>
+  </div>
+</div>
+<p>
+  Eso puede tener consecuencias importantes para restaurarlos posteriormente. Y justamente por eso
+  <code data-start="2688" data-end="2717">originalEventsSectionParent</code> es relevante: si más adelante
+  <code data-start="2748" data-end="2763">undoChanges()</code> necesita devolver Weather y Clock a su lugar,
+  <strong data-start="2810" data-end="2860">necesita saber cuál era su contenedor original</strong>.
+</p>
+
+<div class="card">
+  <h4>Observaciones de este bloque</h4>
+  <hr />
+  <details>
+    <summary>Mapa actualizado</summary>
+    <pre><samp>Date Menu original
+│
+├── _date
+│     └── hide-date-section
+│           └── visible = !
+│
+├── _weatherItem
+│     └── hide-weather-section
+│           └── remove_actor()
+│
+├── _clocksItem
+│     └── hide-clock-section
+│           └── remove_actor()
+│
+└── _eventsItem
+      └── manipulado mediante manageEvents()</samp></pre>
+    <p>Y aquí empieza a quedar bastante clara una característica de esta extensión:</p>
+    <blockquote>
+      Notification Center no solamente construye su propia interfaz; modifica físicamente la estructura de la interfaz
+      que GNOME ya construyó.
+    </blockquote>
+    <p>Eso explica por qué en este archivo estamos encontrando tantas referencias como:</p>
+    <pre><samp>dateMenu._calendar
+dateMenu._weatherItem
+dateMenu._clocksItem
+dateMenu._eventsItem
+dateMenu._messageList
+_messageList._sectionList</samp></pre>
+    <p>
+      Para nuestra futura migración a GNOME moderno, estas referencias internas probablemente serán más importantes que
+      muchas de las funciones propias de la extensión. Pero, como acordamos,
+      <strong>por ahora solamente las catalogamos y entendemos; no tocamos nada</strong>.
+    </p>
+  </details>
+</div>
+<h3 id="section34" class="class-exts">Conclusión de startNotificationCenter()</h3>
+<hr />
+<p>
+  Fue una muy buena decisión recorrerlo completo, porque ahora tenemos una visión bastante diferente de lo que hace esta
+  función: no es simplemente una inicialización, sino prácticamente
+  <strong data-start="291" data-end="387"
+    >el punto donde la extensión toma posesión de la interfaz de GNOME y conecta todas las piezas</strong
+  >.
+</p>
+<h4>Lo que hace <code data-start="409" data-end="436">startNotificationCenter()</code>, visto como flujo</h4>
+<pre><samp>startNotificationCenter()
+│
+├─ 1. Verificación de current-version
+│     └─ mecanismo histórico de actualización
+│
+├─ 2. Construye el indicador
+│     ├─ eventsIcon
+│     ├─ eventsLabel
+│     ├─ mediaIcon
+│     ├─ notificationIcon
+│     └─ notificationLabel
+│
+├─ 3. Inserta Notification Center en el panel
+│
+├─ 4. Toma control de las secciones del Date Menu
+│     ├─ Events
+│     ├─ Media
+│     └─ Notifications
+│
+├─ 5. Reorganiza MessageList
+│
+├─ 6. Construye el menú propio
+│     ├─ ScrollView
+│     ├─ sections
+│     ├─ No Notifications
+│     └─ Clear
+│
+├─ 7. Integra DND
+│     └─ dndItem
+│
+├─ 8. Configura banner
+│     └─ banner-pos
+│
+├─ 9. Configura atajo de teclado
+│     └─ indicator-shortcut
+│
+├─ 10. Conecta señales
+│      ├─ Date Menu
+│      ├─ DND
+│      ├─ focus-window
+│      ├─ calendar
+│      └─ sections
+│
+└─ 11. Configura comportamiento dinámico
+       ├─ autohide
+       ├─ Events
+       ├─ labels
+       ├─ iconos
+       └─ contadores</samp></pre>
+<h4>Y nos deja una conclusión importante</h4>
+<p>Durante este segundo recorrido ya no estamos preguntándonos simplemente:</p>
+<blockquote>"¿Qué hace esta línea?"</blockquote>
+<p>Ahora podemos empezar a preguntar:</p>
+<blockquote>"¿Qué componente de GNOME está modificando esta línea y quién depende de ese cambio?"</blockquote>
+<p>
+  Ese cambio de perspectiva es precisamente el objetivo de esta segunda pasada. Y hemos identificado varias zonas que
+  serán especialmente valiosas cuando llegue la etapa de modernización:
+</p>
+<div class="row">
+  <div class="col">
+    <ul>
+      <li><code>_sectionList</code></li>
+      <li><code>_messageList</code></li>
+      <li><code>_mediaSection</code></li>
+      <li><code>_notificationSection</code></li>
+      <li><code>_eventsItem</code></li>
+    </ul>
+  </div>
+  <div class="col">
+    <ul>
+      <li><code>_calendar</code></li>
+      <li><code>_weatherItem</code></li>
+      <li><code>_clocksItem</code></li>
+      <li><code>_dndButton</code></li>
+      <li><code>_dndSwitch</code></li>
+    </ul>
+  </div>
+  <div class="col">
+    <ul>
+      <li><code>layout_manager.frozen</code></li>
+      <li><code>Main.messageTray._bannerBin</code></li>
+      <li><code>Main.panel.statusArea.dateMenu</code></li>
+      <li><code>Main.messageTray.bannerAlignment</code></li>
+    </ul>
+  </div>
+</div>
+<p>
+  <strong data-start="2185" data-end="2220">Pero ninguna se modifica ahora.</strong> Quedan como dependencias conocidas
+  del código original.
+</p>
+<p>
+  Y también queda reafirmado nuestro criterio con <code data-start="2326" data-end="2343">current-version</code>:
+  <strong data-start="2345" data-end="2525"
+    >lo entendimos, sabemos para qué está ahí y por qué probablemente será candidato a eliminación en la fase
+    correspondiente, pero permanece intacto durante esta etapa de análisis.</strong
+  >
+</p>
+<blockquote>
+  Así que sí:
+  <strong data-start="2539" data-end="2598"
+    ><code data-start="2541" data-end="2568">startNotificationCenter()</code> queda oficialmente cerrado.</strong
+  >
+</blockquote>
+<p>
+  El siguiente paso natural es continuar con el método que sigue en el archivo, manteniendo exactamente este mismo
+  enfoque: entender qué recibe, qué modifica, qué depende de él y qué otras partes de la extensión lo alimentan.
+</p>
